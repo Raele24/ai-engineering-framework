@@ -1310,24 +1310,12 @@
       "source_location": "L164"
     },
     {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_resolve_dial",
-      "label": "_resolve_dial()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "DesignSystemGenerator",
-      "file_type": "code",
-      "norm_label": "_resolve_dial()",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L67"
-    },
-    {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_ansi_ljust",
       "label": "ansi_ljust()",
       "_callable": true,
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "code",
       "norm_label": "ansi_ljust()",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
@@ -1339,11 +1327,35 @@
       "_callable": true,
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "code",
       "norm_label": "format_ascii_box()",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L363"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_format_markdown",
+      "label": "format_markdown()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 102,
+      "community_name": "design_system.py",
+      "file_type": "code",
+      "norm_label": "format_markdown()",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L526"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_generate_design_system",
+      "label": "generate_design_system()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 102,
+      "community_name": "design_system.py",
+      "file_type": "code",
+      "norm_label": "generate_design_system()",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L666"
     },
     {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_hex_to_ansi",
@@ -1351,11 +1363,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "code",
       "norm_label": "hex_to_ansi()",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L334"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_resolve_dial",
+      "label": "_resolve_dial()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 102,
+      "community_name": "design_system.py",
+      "file_type": "code",
+      "norm_label": "_resolve_dial()",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L67"
     },
     {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_section_header",
@@ -1363,7 +1387,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "code",
       "norm_label": "section_header()",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
@@ -2942,6 +2966,126 @@
       "source_location": "L348"
     },
     {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_checkmanifest",
+      "label": "checkManifest()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "checkmanifest()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L187"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_formatbytes",
+      "label": "formatBytes()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "formatbytes()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L229"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_formatoutput",
+      "label": "formatOutput()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "formatoutput()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L311"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_main",
+      "label": "main()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L351"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_parsefilename",
+      "label": "parseFilename()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "parsefilename()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L53"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_suggestfilename",
+      "label": "suggestFilename()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "suggestfilename()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L214"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validateasset",
+      "label": "validateAsset()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "validateasset()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L240"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validatefilename",
+      "label": "validateFilename()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "validatefilename()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L73"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validatefilesize",
+      "label": "validateFileSize()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "validatefilesize()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L122"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validateformat",
+      "label": "validateFormat()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 14,
+      "community_name": "validate-asset.cjs",
+      "file_type": "code",
+      "norm_label": "validateformat()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L158"
+    },
+    {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_core_bm25_fit",
       "label": ".fit()",
       "_callable": true,
@@ -3336,282 +3480,6 @@
       "norm_label": "rgbtohex()",
       "source_file": "skills/optional/growth-media/brand-strategy/scripts/extract-colors.cjs",
       "source_location": "L97"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractcolorsfromtable",
-      "label": "extractColorsFromTable()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "extractcolorsfromtable()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L32"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractcoreattributes",
-      "label": "extractCoreAttributes()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "extractcoreattributes()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L155"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extracthexcolors",
-      "label": "extractHexColors()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "extracthexcolors()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L24"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractimagestyle",
-      "label": "extractImageStyle()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "extractimagestyle()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L184"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extracttypography",
-      "label": "extractTypography()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "extracttypography()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L65"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractvoice",
-      "label": "extractVoice()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "extractvoice()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L98"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_generatepromptaddition",
-      "label": "generatePromptAddition()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "generatepromptaddition()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L268"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L310"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_adjustbrightness",
-      "label": "adjustBrightness()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "adjustbrightness()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L101"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_extractcolorsfrommarkdown",
-      "label": "extractColorsFromMarkdown()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "extractcolorsfrommarkdown()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L25"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_generatecolorscale",
-      "label": "generateColorScale()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "generatecolorscale()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L82"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L190"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_updatedesigntokens",
-      "label": "updateDesignTokens()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "updatedesigntokens()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L113"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_checkmanifest",
-      "label": "checkManifest()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "checkmanifest()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L187"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_formatbytes",
-      "label": "formatBytes()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "formatbytes()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L229"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_formatoutput",
-      "label": "formatOutput()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "formatoutput()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L311"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_main",
-      "label": "main()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "main()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L351"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_parsefilename",
-      "label": "parseFilename()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "parsefilename()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L53"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_suggestfilename",
-      "label": "suggestFilename()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "suggestfilename()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L214"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validateasset",
-      "label": "validateAsset()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "validateasset()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L240"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validatefilename",
-      "label": "validateFilename()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "validatefilename()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L73"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validatefilesize",
-      "label": "validateFileSize()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "validatefilesize()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L122"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_validateformat",
-      "label": "validateFormat()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "validateformat()",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L158"
     },
     {
       "id": "skills_optional_agent_architecture_multi_agent_patterns_scripts_coordination_consensusmanager_init",
@@ -4741,35 +4609,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 209,
-      "community_name": "design_system.py",
+      "community_name": "_generate_intelligent_overrides",
       "file_type": "code",
       "norm_label": "_detect_page_type()",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L1293"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_format_markdown",
-      "label": "format_markdown()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "code",
-      "norm_label": "format_markdown()",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L526"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_format_master_md",
-      "label": "format_master_md()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "code",
-      "norm_label": "format_master_md()",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L761"
     },
     {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_format_page_override_md",
@@ -4777,23 +4621,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 209,
-      "community_name": "design_system.py",
+      "community_name": "_generate_intelligent_overrides",
       "file_type": "code",
       "norm_label": "format_page_override_md()",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L1078"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_generate_design_system",
-      "label": "generate_design_system()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "code",
-      "norm_label": "generate_design_system()",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L666"
     },
     {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_generate_intelligent_overrides",
@@ -4801,35 +4633,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 209,
-      "community_name": "design_system.py",
+      "community_name": "_generate_intelligent_overrides",
       "file_type": "code",
       "norm_label": "_generate_intelligent_overrides()",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L1187"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_persist_design_system",
-      "label": "persist_design_system()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "code",
-      "norm_label": "persist_design_system()",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L710"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_safe_slug",
-      "label": "safe_slug()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "code",
-      "norm_label": "safe_slug()",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L699"
     },
     {
       "id": "scripts_platform_capabilities_get_platform",
@@ -5316,6 +5124,102 @@
       "norm_label": ".savechangesasync()",
       "source_file": "skills/optional/backend-dotnet/dotnet-backend-patterns/assets/repository-template.cs",
       "source_location": "L396"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractcolorsfromtable",
+      "label": "extractColorsFromTable()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "extractcolorsfromtable()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L32"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractcoreattributes",
+      "label": "extractCoreAttributes()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "extractcoreattributes()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L155"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extracthexcolors",
+      "label": "extractHexColors()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "extracthexcolors()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L24"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractimagestyle",
+      "label": "extractImageStyle()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "extractimagestyle()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L184"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extracttypography",
+      "label": "extractTypography()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "extracttypography()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L65"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_extractvoice",
+      "label": "extractVoice()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "extractvoice()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L98"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_generatepromptaddition",
+      "label": "generatePromptAddition()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "generatepromptaddition()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L268"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_main",
+      "label": "main()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 222,
+      "community_name": "inject-brand-context.cjs",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L310"
     },
     {
       "id": "skills_optional_context_engineering_session_handoff_scripts_list_handoffs_check_completion_status",
@@ -6290,6 +6194,66 @@
       "source_location": "L125"
     },
     {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_adjustbrightness",
+      "label": "adjustBrightness()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 307,
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "adjustbrightness()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L101"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_extractcolorsfrommarkdown",
+      "label": "extractColorsFromMarkdown()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 307,
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "extractcolorsfrommarkdown()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L25"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_generatecolorscale",
+      "label": "generateColorScale()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 307,
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "generatecolorscale()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L82"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_main",
+      "label": "main()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 307,
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "main()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L190"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_updatedesigntokens",
+      "label": "updateDesignTokens()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 307,
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "updatedesigntokens()",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L113"
+    },
+    {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_tailwind_config_gen_testtailwindconfiggenerator_test_recommend_plugins",
       "label": ".test_recommend_plugins()",
       "_callable": true,
@@ -6350,16 +6314,16 @@
       "source_location": "L212"
     },
     {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_add_components_dry_run",
-      "label": ".test_add_components_dry_run()",
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_add_components_already_installed",
+      "label": ".test_add_components_already_installed()",
       "_callable": true,
       "_origin": "ast",
       "community": 336,
       "community_name": "TestShadcnInstaller",
       "file_type": "code",
-      "norm_label": ".test_add_components_dry_run()",
+      "norm_label": ".test_add_components_already_installed()",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L146"
+      "source_location": "L111"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_add_components_no_config",
@@ -6372,18 +6336,6 @@
       "norm_label": ".test_add_components_no_config()",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
       "source_location": "L103"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_get_installed_components_empty",
-      "label": ".test_get_installed_components_empty()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 336,
-      "community_name": "TestShadcnInstaller",
-      "file_type": "code",
-      "norm_label": ".test_get_installed_components_empty()",
-      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L70"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_get_installed_components_with_files",
@@ -6408,6 +6360,18 @@
       "norm_label": ".test_list_installed_empty()",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
       "source_location": "L247"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_list_installed_no_config",
+      "label": ".test_list_installed_no_config()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 336,
+      "community_name": "TestShadcnInstaller",
+      "file_type": "code",
+      "norm_label": ".test_list_installed_no_config()",
+      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
+      "source_location": "L239"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_list_installed_with_components",
@@ -6878,28 +6842,28 @@
       "source_location": "L204"
     },
     {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_add_components_already_installed",
-      "label": ".test_add_components_already_installed()",
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_get_installed_components_empty",
+      "label": ".test_get_installed_components_empty()",
       "_callable": true,
       "_origin": "ast",
       "community": 344,
       "community_name": "ShadcnInstaller",
       "file_type": "code",
-      "norm_label": ".test_add_components_already_installed()",
+      "norm_label": ".test_get_installed_components_empty()",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L111"
+      "source_location": "L70"
     },
     {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_list_installed_no_config",
-      "label": ".test_list_installed_no_config()",
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_init_dry_run",
+      "label": ".test_init_dry_run()",
       "_callable": true,
       "_origin": "ast",
       "community": 344,
       "community_name": "ShadcnInstaller",
       "file_type": "code",
-      "norm_label": ".test_list_installed_no_config()",
+      "norm_label": ".test_init_dry_run()",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L239"
+      "source_location": "L55"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_tailwind_config_gen_strip_to_object",
@@ -7316,6 +7280,42 @@
       "source_location": "L25"
     },
     {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_format_master_md",
+      "label": "format_master_md()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 361,
+      "community_name": "persist_design_system",
+      "file_type": "code",
+      "norm_label": "format_master_md()",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L761"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_persist_design_system",
+      "label": "persist_design_system()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 361,
+      "community_name": "persist_design_system",
+      "file_type": "code",
+      "norm_label": "persist_design_system()",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L710"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_safe_slug",
+      "label": "safe_slug()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 361,
+      "community_name": "persist_design_system",
+      "file_type": "code",
+      "norm_label": "safe_slug()",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L699"
+    },
+    {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_temp_project",
       "label": ".temp_project()",
       "_callable": true,
@@ -7338,18 +7338,6 @@
       "norm_label": ".__init__()",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/shadcn_add.py",
       "source_location": "L20"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_init_dry_run",
-      "label": ".test_init_dry_run()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 380,
-      "community_name": ".test_init_dry_run",
-      "file_type": "code",
-      "norm_label": ".test_init_dry_run()",
-      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L55"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_init_default_project_root",
@@ -7614,6 +7602,18 @@
       "norm_label": ".test_add_colors()",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_tailwind_config_gen.py",
       "source_location": "L87"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_testshadcninstaller_test_add_components_dry_run",
+      "label": ".test_add_components_dry_run()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 405,
+      "community_name": ".test_add_components_dry_run",
+      "file_type": "code",
+      "norm_label": ".test_add_components_dry_run()",
+      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
+      "source_location": "L146"
     },
     {
       "id": "aief_cli_cli_build_parser",
@@ -9415,11 +9415,44 @@
       "source_location": "L115"
     },
     {
+      "id": "core_schemas_agent_role_schema_allowed_tools_items",
+      "label": "items",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "items",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L48"
+    },
+    {
+      "id": "core_schemas_agent_role_schema_allowed_tools_minitems",
+      "label": "minItems",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "minitems",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L63"
+    },
+    {
+      "id": "core_schemas_agent_role_schema_allowed_tools_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L47"
+    },
+    {
       "id": "core_schemas_agent_role_schema_approval_gates_items",
       "label": "items",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "items",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -9430,7 +9463,7 @@
       "label": "type",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -9441,40 +9474,84 @@
       "label": "items",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "items",
       "source_file": "core/schemas/agent-role.schema.json",
       "source_location": "L73"
     },
     {
+      "id": "core_schemas_agent_role_schema_delegation_targets_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L72"
+    },
+    {
       "id": "core_schemas_agent_role_schema_items_type",
       "label": "type",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/agent-role.schema.json",
       "source_location": "L40"
     },
     {
+      "id": "core_schemas_agent_role_schema_properties",
+      "label": "properties",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "properties",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L18"
+    },
+    {
+      "id": "core_schemas_agent_role_schema_properties_allowed_tools",
+      "label": "allowed_tools",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "allowed_tools",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L46"
+    },
+    {
       "id": "core_schemas_agent_role_schema_properties_approval_gates",
       "label": "approval_gates",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "approval_gates",
       "source_file": "core/schemas/agent-role.schema.json",
       "source_location": "L77"
     },
     {
+      "id": "core_schemas_agent_role_schema_properties_delegation_targets",
+      "label": "delegation_targets",
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "delegation_targets",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L71"
+    },
+    {
       "id": "core_schemas_agent_role_schema_properties_required_skills",
       "label": "required_skills",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "required_skills",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -9485,7 +9562,7 @@
       "label": "items",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "items",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -9496,7 +9573,7 @@
       "label": "type",
       "_origin": "ast",
       "community": 1,
-      "community_name": "type",
+      "community_name": "properties",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -9668,17 +9745,6 @@
       "source_location": "L207"
     },
     {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_68",
-      "label": "Bucket a 1-10 dial value into its tier config. Returns None if value is None.",
-      "_origin": "ast",
-      "community": 100,
-      "community_name": "DesignSystemGenerator",
-      "file_type": "rationale",
-      "norm_label": "bucket a 1-10 dial value into its tier config. returns none if value is none.",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L68"
-    },
-    {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_80",
       "label": "Generates design system recommendations from aggregated searches.",
       "_origin": "ast",
@@ -9710,18 +9776,6 @@
       "norm_label": "execute searches across multiple domains.",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L94"
-    },
-    {
-      "id": "templates_prd_template",
-      "label": "PRD.template.md",
-      "_origin": "ast",
-      "community": 101,
-      "community_name": "Discovery & Product Requirements Brief (`01-discovery-brief.md`)",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "prd.template.md",
-      "source_file": "templates/PRD.template.md",
-      "source_location": "L1"
     },
     {
       "id": "templates_prd_template_1_problem_statement",
@@ -9796,11 +9850,22 @@
       "source_location": "L1"
     },
     {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system",
+      "label": "design_system.py",
+      "_origin": "ast",
+      "community": 102,
+      "community_name": "design_system.py",
+      "file_type": "code",
+      "norm_label": "design_system.py",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L1"
+    },
+    {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_335",
       "label": "Convert hex color to ANSI True Color swatch (\u2588\u2588) with fallback.",
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "rationale",
       "norm_label": "convert hex color to ansi true color swatch (\u2588\u2588) with fallback.",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
@@ -9811,7 +9876,7 @@
       "label": "Like str.ljust but accounts for zero-width ANSI escape sequences.",
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "rationale",
       "norm_label": "like str.ljust but accounts for zero-width ansi escape sequences.",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
@@ -9822,7 +9887,7 @@
       "label": "Create a Unicode section separator: \u251c\u2500\u2500\u2500 NAME \u2500\u2500\u2500...\u2524",
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "rationale",
       "norm_label": "create a unicode section separator: \u251c\u2500\u2500\u2500 name \u2500\u2500\u2500...\u2524",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
@@ -9833,11 +9898,44 @@
       "label": "Format design system as Unicode box with ANSI color swatches.",
       "_origin": "ast",
       "community": 102,
-      "community_name": "format_ascii_box",
+      "community_name": "design_system.py",
       "file_type": "rationale",
       "norm_label": "format design system as unicode box with ansi color swatches.",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L364"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_527",
+      "label": "Format design system as markdown.",
+      "_origin": "ast",
+      "community": 102,
+      "community_name": "design_system.py",
+      "file_type": "rationale",
+      "norm_label": "format design system as markdown.",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L527"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_669",
+      "label": "Main entry point for design system generation. Args: query: Search query (e.g.,\u2026",
+      "_origin": "ast",
+      "community": 102,
+      "community_name": "design_system.py",
+      "file_type": "rationale",
+      "norm_label": "main entry point for design system generation. args: query: search query (e.g.,...",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L669"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_68",
+      "label": "Bucket a 1-10 dial value into its tier config. Returns None if value is None.",
+      "_origin": "ast",
+      "community": 102,
+      "community_name": "design_system.py",
+      "file_type": "rationale",
+      "norm_label": "bucket a 1-10 dial value into its tier config. returns none if value is none.",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L68"
     },
     {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_data_sync_all",
@@ -10744,6 +10842,28 @@
       "source_location": "L84"
     },
     {
+      "id": "core_schemas_handoff_packet_schema_human_approval_required",
+      "label": "required",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "required",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L83"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_human_approval_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L82"
+    },
+    {
       "id": "core_schemas_handoff_packet_schema_notes_type",
       "label": "type",
       "_origin": "ast",
@@ -10777,6 +10897,17 @@
       "source_location": "L85"
     },
     {
+      "id": "core_schemas_handoff_packet_schema_properties_human_approval",
+      "label": "human_approval",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "properties",
+      "file_type": "code",
+      "norm_label": "human_approval",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L81"
+    },
+    {
       "id": "core_schemas_handoff_packet_schema_properties_notes",
       "label": "notes",
       "_origin": "ast",
@@ -10808,6 +10939,39 @@
       "norm_label": "type",
       "source_file": "core/schemas/handoff-packet.schema.json",
       "source_location": "L86"
+    },
+    {
+      "id": "ref_approved",
+      "label": "approved",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "properties",
+      "file_type": "concept",
+      "norm_label": "approved",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L83"
+    },
+    {
+      "id": "ref_gate_id",
+      "label": "gate_id",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "properties",
+      "file_type": "concept",
+      "norm_label": "gate_id",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L83"
+    },
+    {
+      "id": "ref_required",
+      "label": "required",
+      "_origin": "ast",
+      "community": 11,
+      "community_name": "properties",
+      "file_type": "concept",
+      "norm_label": "required",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L83"
     },
     {
       "id": "skills_optional_context_engineering_context_optimization_references_optimization_techniques_alert_thresholds",
@@ -12207,6 +12371,29 @@
       "source_location": "L120"
     },
     {
+      "id": "agents_security_engineer",
+      "label": "agents/security-engineer.md",
+      "_origin": "ast",
+      "community": 119,
+      "community_name": "Role: Application & DevSecOps Security Engineer (`security-engineer`)",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "security-engineer",
+        "title": "Application &amp; DevSecOps Security Engineer",
+        "description": "Conducts threat modeling, static secret and dependency audits, security code review, and strictly gated authorized security testing (Strix).",
+        "version": "1.0.0",
+        "phases": "[12]",
+        "allowed_tools": "[read_file, write_file, run_command, ask_question]",
+        "required_skills": "[anti-slop]",
+        "delegation_targets": "[devops-release-engineer, implementation-engineer]",
+        "approval_gates": "[Gate-Sec]"
+      },
+      "node_kind": "page",
+      "norm_label": "agents/security-engineer.md",
+      "source_file": "agents/security-engineer.md",
+      "source_location": "L1"
+    },
+    {
       "id": "agents_security_engineer_1_responsibilities",
       "label": "1. Responsibilities",
       "_origin": "ast",
@@ -12743,6 +12930,18 @@
       "norm_label": "when to activate",
       "source_file": "skills/optional/context-engineering/context-optimization/UPSTREAM_SKILL.md",
       "source_location": "L10"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_angular_animations",
+      "label": "angular-animations.md",
+      "_origin": "ast",
+      "community": 122,
+      "community_name": "2. Advanced CSS Animations",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "angular-animations.md",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/angular-animations.md",
+      "source_location": "L1"
     },
     {
       "id": "skills_optional_frontend_design_angular_developer_references_angular_animations_1_native_css_animations_v20_2_recommended",
@@ -14562,18 +14761,6 @@
       "source_location": "L46"
     },
     {
-      "id": "skills_optional_frontend_design_angular_developer_references_component_styling",
-      "label": "component-styling.md",
-      "_origin": "ast",
-      "community": 133,
-      "community_name": "Component Styling",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "component-styling.md",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/component-styling.md",
-      "source_location": "L1"
-    },
-    {
       "id": "skills_optional_frontend_design_angular_developer_references_component_styling_component_styling",
       "label": "Component Styling",
       "_origin": "ast",
@@ -15515,92 +15702,48 @@
       "source_location": "L10"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_items_properties",
-      "label": "properties",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset",
+      "label": "validate-asset.cjs",
       "_origin": "ast",
       "community": 14,
-      "community_name": "properties",
+      "community_name": "validate-asset.cjs",
       "file_type": "code",
-      "norm_label": "properties",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L56"
+      "norm_label": "validate-asset.cjs",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L1"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_output_artifacts_items",
-      "label": "items",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_fs",
+      "label": "fs",
       "_origin": "ast",
       "community": 14,
-      "community_name": "properties",
+      "community_name": "validate-asset.cjs",
       "file_type": "code",
-      "norm_label": "items",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L64"
+      "norm_label": "fs",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L16"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_output_artifacts_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L63"
-    },
-    {
-      "id": "core_schemas_handoff_packet_schema_path_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L57"
-    },
-    {
-      "id": "core_schemas_handoff_packet_schema_properties_output_artifacts",
-      "label": "output_artifacts",
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "output_artifacts",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L62"
-    },
-    {
-      "id": "core_schemas_handoff_packet_schema_properties_path",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_path",
       "label": "path",
       "_origin": "ast",
       "community": 14,
-      "community_name": "properties",
+      "community_name": "validate-asset.cjs",
       "file_type": "code",
       "norm_label": "path",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L57"
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L17"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_properties_sha256",
-      "label": "sha256",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_rules",
+      "label": "RULES",
       "_origin": "ast",
       "community": 14,
-      "community_name": "properties",
+      "community_name": "validate-asset.cjs",
       "file_type": "code",
-      "norm_label": "sha256",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L58"
-    },
-    {
-      "id": "core_schemas_handoff_packet_schema_sha256_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 14,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L58"
+      "norm_label": "rules",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
+      "source_location": "L20"
     },
     {
       "id": "skills_optional_context_engineering_filesystem_context_skill_core_concepts",
@@ -16695,6 +16838,50 @@
       "source_location": "L22"
     },
     {
+      "id": "core_schemas_handoff_packet_schema",
+      "label": "handoff-packet.schema.json",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "required",
+      "file_type": "code",
+      "norm_label": "handoff-packet.schema.json",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L1"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_additionalproperties",
+      "label": "additionalProperties",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "required",
+      "file_type": "code",
+      "norm_label": "additionalproperties",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L92"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_description",
+      "label": "description",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "required",
+      "file_type": "code",
+      "norm_label": "description",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L5"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_id",
+      "label": "$id",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "required",
+      "file_type": "code",
+      "norm_label": "$id",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L3"
+    },
+    {
       "id": "core_schemas_handoff_packet_schema_required",
       "label": "required",
       "_origin": "ast",
@@ -16704,6 +16891,39 @@
       "norm_label": "required",
       "source_file": "core/schemas/handoff-packet.schema.json",
       "source_location": "L7"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_schema",
+      "label": "$schema",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "required",
+      "file_type": "code",
+      "norm_label": "$schema",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L2"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_title",
+      "label": "title",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "required",
+      "file_type": "code",
+      "norm_label": "title",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L4"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 15,
+      "community_name": "required",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L6"
     },
     {
       "id": "ref_decisions_locked",
@@ -19234,17 +19454,6 @@
       "source_location": "L10"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_items_required",
-      "label": "required",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "required",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L55"
-    },
-    {
       "id": "skills_optional_growth_media_brand_strategy_scripts_extract_colors",
       "label": "extract-colors.cjs",
       "_origin": "ast",
@@ -19276,149 +19485,6 @@
       "norm_label": "path",
       "source_file": "skills/optional/growth-media/brand-strategy/scripts/extract-colors.cjs",
       "source_location": "L22"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context",
-      "label": "inject-brand-context.cjs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "inject-brand-context.cjs",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_fs",
-      "label": "fs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "fs",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L15"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_path",
-      "label": "path",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "path",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
-      "source_location": "L16"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens",
-      "label": "sync-brand-to-tokens.cjs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "sync-brand-to-tokens.cjs",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_execfilesync",
-      "label": "{ execFileSync }",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "{ execfilesync }",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L14"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_fs",
-      "label": "fs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "fs",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L12"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_path",
-      "label": "path",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "path",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
-      "source_location": "L13"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset",
-      "label": "validate-asset.cjs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "validate-asset.cjs",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_fs",
-      "label": "fs",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "fs",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L16"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_path",
-      "label": "path",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "path",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L17"
-    },
-    {
-      "id": "skills_optional_growth_media_brand_strategy_scripts_validate_asset_rules",
-      "label": "RULES",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "code",
-      "norm_label": "rules",
-      "source_file": "skills/optional/growth-media/brand-strategy/scripts/validate-asset.cjs",
-      "source_location": "L20"
-    },
-    {
-      "id": "ref_path",
-      "label": "path",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "concept",
-      "norm_label": "path",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L55"
-    },
-    {
-      "id": "ref_sha256",
-      "label": "sha256",
-      "_origin": "ast",
-      "community": 17,
-      "community_name": "extract-colors.cjs",
-      "file_type": "concept",
-      "norm_label": "sha256",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L55"
     },
     {
       "id": "docs_adr_adr_0001_open_source_license_adr_0001_open_source_licensing_under_apache_license_2_0",
@@ -21456,88 +21522,11 @@
       "source_location": "L37"
     },
     {
-      "id": "core_schemas_agent_role_schema_delegation_targets_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 189,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L72"
-    },
-    {
-      "id": "core_schemas_agent_role_schema_name_description",
-      "label": "description",
-      "_origin": "ast",
-      "community": 189,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "description",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L22"
-    },
-    {
-      "id": "core_schemas_agent_role_schema_name_pattern",
-      "label": "pattern",
-      "_origin": "ast",
-      "community": 189,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "pattern",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L21"
-    },
-    {
-      "id": "core_schemas_agent_role_schema_name_type",
-      "label": "type",
-      "_origin": "ast",
-      "community": 189,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L20"
-    },
-    {
-      "id": "core_schemas_agent_role_schema_properties",
-      "label": "properties",
-      "_origin": "ast",
-      "community": 189,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "properties",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L18"
-    },
-    {
-      "id": "core_schemas_agent_role_schema_properties_delegation_targets",
-      "label": "delegation_targets",
-      "_origin": "ast",
-      "community": 189,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "delegation_targets",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L71"
-    },
-    {
-      "id": "core_schemas_agent_role_schema_properties_name",
-      "label": "name",
-      "_origin": "ast",
-      "community": 189,
-      "community_name": "properties",
-      "file_type": "code",
-      "norm_label": "name",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L19"
-    },
-    {
       "id": "core_schemas_agent_role_schema_properties_title",
       "label": "title",
       "_origin": "ast",
       "community": 189,
-      "community_name": "properties",
+      "community_name": "title",
       "file_type": "code",
       "norm_label": "title",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -21548,7 +21537,7 @@
       "label": "version",
       "_origin": "ast",
       "community": 189,
-      "community_name": "properties",
+      "community_name": "title",
       "file_type": "code",
       "norm_label": "version",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -21559,7 +21548,7 @@
       "label": "minLength",
       "_origin": "ast",
       "community": 189,
-      "community_name": "properties",
+      "community_name": "title",
       "file_type": "code",
       "norm_label": "minlength",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -21570,7 +21559,7 @@
       "label": "type",
       "_origin": "ast",
       "community": 189,
-      "community_name": "properties",
+      "community_name": "title",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -21581,7 +21570,7 @@
       "label": "pattern",
       "_origin": "ast",
       "community": 189,
-      "community_name": "properties",
+      "community_name": "title",
       "file_type": "code",
       "norm_label": "pattern",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -21592,7 +21581,7 @@
       "label": "type",
       "_origin": "ast",
       "community": 189,
-      "community_name": "properties",
+      "community_name": "title",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/agent-role.schema.json",
@@ -22924,6 +22913,29 @@
       "source_location": "L896"
     },
     {
+      "id": "agents_qa_engineer",
+      "label": "agents/qa-engineer.md",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "Role: Quality Assurance & Automated Test Engineer (`qa-engineer`)",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "qa-engineer",
+        "title": "Quality Assurance &amp; Automated Test Engineer",
+        "description": "Executes integration, end-to-end (Playwright/Browser), boundary, and regression testing suites independent of unit implementation.",
+        "version": "1.0.0",
+        "phases": "[11]",
+        "allowed_tools": "[read_file, write_file, edit_file, run_command, manage_task, invoke_subagent]",
+        "required_skills": "[tdd-cycle, agent-browser, evaluation]",
+        "delegation_targets": "[security-engineer, ui-ux-designer, backend-engineer, frontend-engineer, data-engineer, ai-engineer, implementation-engineer]",
+        "approval_gates": "[]"
+      },
+      "node_kind": "page",
+      "norm_label": "agents/qa-engineer.md",
+      "source_file": "agents/qa-engineer.md",
+      "source_location": "L1"
+    },
+    {
       "id": "agents_qa_engineer_1_responsibilities",
       "label": "1. Responsibilities",
       "_origin": "ast",
@@ -23278,16 +23290,88 @@
       "source_location": "L1"
     },
     {
-      "id": "skills_optional_frontend_design_angular_developer_references_angular_animations",
-      "label": "angular-animations.md",
+      "id": "skills_optional_frontend_design_angular_developer_references_component_styling",
+      "label": "component-styling.md",
       "_origin": "ast",
       "community": 203,
       "community_name": "angular-developer/SKILL.md",
       "file_type": "document",
       "node_kind": "page",
-      "norm_label": "angular-animations.md",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/angular-animations.md",
+      "norm_label": "component-styling.md",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/component-styling.md",
       "source_location": "L1"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors",
+      "label": "hierarchical-injectors.md",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "hierarchical-injectors.md",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_hierarchical_injectors",
+      "label": "Hierarchical Injectors",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "hierarchical injectors",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_providers_vs_viewproviders",
+      "label": "`providers` vs `viewProviders`",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "`providers` vs `viewproviders`",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
+      "source_location": "L38"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_resolution_modifiers",
+      "label": "Resolution Modifiers",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "resolution modifiers",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
+      "source_location": "L18"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_resolution_rules",
+      "label": "Resolution Rules",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "resolution rules",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
+      "source_location": "L10"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_types_of_injector_hierarchies",
+      "label": "Types of Injector Hierarchies",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "types of injector hierarchies",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
+      "source_location": "L5"
     },
     {
       "id": "skills_optional_frontend_design_angular_developer_references_injection_context",
@@ -23410,78 +23494,6 @@
       "source_location": "L24"
     },
     {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle",
-      "label": "router-lifecycle.md",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "router-lifecycle.md",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_common_router_events_chronological",
-      "label": "Common Router Events (Chronological)",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "common router events (chronological)",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
-      "source_location": "L5"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_common_use_cases",
-      "label": "Common Use Cases",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "common use cases",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
-      "source_location": "L41"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_debugging",
-      "label": "Debugging",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "debugging",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
-      "source_location": "L33"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_router_lifecycle_and_events",
-      "label": "Router Lifecycle and Events",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "router lifecycle and events",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_subscribing_to_events",
-      "label": "Subscribing to Events",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "subscribing to events",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
-      "source_location": "L15"
-    },
-    {
       "id": "skills_optional_frontend_design_angular_developer_references_router_testing",
       "label": "router-testing.md",
       "_origin": "ast",
@@ -23494,6 +23506,18 @@
       "source_location": "L1"
     },
     {
+      "id": "skills_optional_frontend_design_angular_developer_references_router_testing_best_practices",
+      "label": "Best Practices",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "best practices",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-testing.md",
+      "source_location": "L82"
+    },
+    {
       "id": "skills_optional_frontend_design_angular_developer_references_router_testing_example_setup",
       "label": "Example Setup",
       "_origin": "ast",
@@ -23504,6 +23528,18 @@
       "norm_label": "example setup",
       "source_file": "skills/optional/frontend-design/angular-developer/references/router-testing.md",
       "source_location": "L11"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_router_testing_example_testing_navigation",
+      "label": "Example: Testing Navigation",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "example: testing navigation",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-testing.md",
+      "source_location": "L50"
     },
     {
       "id": "skills_optional_frontend_design_angular_developer_references_router_testing_key_concepts",
@@ -23542,6 +23578,18 @@
       "source_location": "L1"
     },
     {
+      "id": "skills_optional_frontend_design_angular_developer_references_router_testing_writing_router_tests",
+      "label": "Writing Router Tests",
+      "_origin": "ast",
+      "community": 203,
+      "community_name": "angular-developer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "writing router tests",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-testing.md",
+      "source_location": "L46"
+    },
+    {
       "id": "skills_optional_frontend_design_angular_developer_references_signal_forms",
       "label": "signal-forms.md",
       "_origin": "ast",
@@ -23551,66 +23599,6 @@
       "node_kind": "page",
       "norm_label": "signal-forms.md",
       "source_file": "skills/optional/frontend-design/angular-developer/references/signal-forms.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals",
-      "label": "testing-fundamentals.md",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "testing-fundamentals.md",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_basic_test_structure_example",
-      "label": "Basic Test Structure Example",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "basic test structure example",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
-      "source_location": "L16"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_core_philosophy_zoneless_async_first",
-      "label": "Core Philosophy: Zoneless & Async-First",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "core philosophy: zoneless & async-first",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
-      "source_location": "L5"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_testbed_and_componentfixture",
-      "label": "TestBed and ComponentFixture",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "testbed and componentfixture",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
-      "source_location": "L60"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_testing_fundamentals",
-      "label": "Testing Fundamentals",
-      "_origin": "ast",
-      "community": 203,
-      "community_name": "angular-developer/SKILL.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "testing fundamentals",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
       "source_location": "L1"
     },
     {
@@ -24450,22 +24438,11 @@
       "source_location": "L251"
     },
     {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system",
-      "label": "design_system.py",
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "code",
-      "norm_label": "design_system.py",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L1"
-    },
-    {
       "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_1079",
       "label": "Format a page-specific override file with intelligent AI-generated content.",
       "_origin": "ast",
       "community": 209,
-      "community_name": "design_system.py",
+      "community_name": "_generate_intelligent_overrides",
       "file_type": "rationale",
       "norm_label": "format a page-specific override file with intelligent ai-generated content.",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
@@ -24476,7 +24453,7 @@
       "label": "Generate intelligent overrides based on page type using layered search. Uses\u2026",
       "_origin": "ast",
       "community": 209,
-      "community_name": "design_system.py",
+      "community_name": "_generate_intelligent_overrides",
       "file_type": "rationale",
       "norm_label": "generate intelligent overrides based on page type using layered search. uses...",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
@@ -24487,66 +24464,11 @@
       "label": "Detect page type from context and search results.",
       "_origin": "ast",
       "community": 209,
-      "community_name": "design_system.py",
+      "community_name": "_generate_intelligent_overrides",
       "file_type": "rationale",
       "norm_label": "detect page type from context and search results.",
       "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
       "source_location": "L1294"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_527",
-      "label": "Format design system as markdown.",
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "rationale",
-      "norm_label": "format design system as markdown.",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L527"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_669",
-      "label": "Main entry point for design system generation. Args: query: Search query (e.g.,\u2026",
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "rationale",
-      "norm_label": "main entry point for design system generation. args: query: search query (e.g.,...",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L669"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_700",
-      "label": "Slugify a name into a single safe path segment. Only [a-z0-9_-] survives; every\u2026",
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "rationale",
-      "norm_label": "slugify a name into a single safe path segment. only [a-z0-9_-] survives; every...",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L700"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_711",
-      "label": "Persist design system to design-system/<project>/ folder using Master +\u2026",
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "rationale",
-      "norm_label": "persist design system to design-system/<project>/ folder using master +...",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L711"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_762",
-      "label": "Format design system as MASTER.md with hierarchical override logic.",
-      "_origin": "ast",
-      "community": 209,
-      "community_name": "design_system.py",
-      "file_type": "rationale",
-      "norm_label": "format design system as master.md with hierarchical override logic.",
-      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
-      "source_location": "L762"
     },
     {
       "id": "docs_skill_compatibility_matrix_1_installation_policy_optional_packs",
@@ -25665,70 +25587,37 @@
       "source_location": "L15"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_human_approval_required",
-      "label": "required",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context",
+      "label": "inject-brand-context.cjs",
       "_origin": "ast",
       "community": 222,
-      "community_name": "required",
+      "community_name": "inject-brand-context.cjs",
       "file_type": "code",
-      "norm_label": "required",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L83"
+      "norm_label": "inject-brand-context.cjs",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L1"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_human_approval_type",
-      "label": "type",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_fs",
+      "label": "fs",
       "_origin": "ast",
       "community": 222,
-      "community_name": "required",
+      "community_name": "inject-brand-context.cjs",
       "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L82"
+      "norm_label": "fs",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L15"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_properties_human_approval",
-      "label": "human_approval",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_inject_brand_context_path",
+      "label": "path",
       "_origin": "ast",
       "community": 222,
-      "community_name": "required",
+      "community_name": "inject-brand-context.cjs",
       "file_type": "code",
-      "norm_label": "human_approval",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L81"
-    },
-    {
-      "id": "ref_approved",
-      "label": "approved",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "required",
-      "file_type": "concept",
-      "norm_label": "approved",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L83"
-    },
-    {
-      "id": "ref_gate_id",
-      "label": "gate_id",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "required",
-      "file_type": "concept",
-      "norm_label": "gate_id",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L83"
-    },
-    {
-      "id": "ref_required",
-      "label": "required",
-      "_origin": "ast",
-      "community": 222,
-      "community_name": "required",
-      "file_type": "concept",
-      "norm_label": "required",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L83"
+      "norm_label": "path",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/inject-brand-context.cjs",
+      "source_location": "L16"
     },
     {
       "id": "skills_optional_frontend_design_angular_new_app_skill",
@@ -26299,7 +26188,7 @@
       "node_kind": "heading",
       "norm_label": "3. synchronize platform adapters after editing canonical rules",
       "source_file": "README.md",
-      "source_location": "L114"
+      "source_location": "L118"
     },
     {
       "id": "readme_ai_engineering_framework",
@@ -26347,7 +26236,7 @@
       "node_kind": "heading",
       "norm_label": "documentation index (`docs/readme.md`)",
       "source_file": "README.md",
-      "source_location": "L142"
+      "source_location": "L146"
     },
     {
       "id": "readme_license_rationale",
@@ -26359,7 +26248,7 @@
       "node_kind": "heading",
       "norm_label": "license & rationale",
       "source_file": "README.md",
-      "source_location": "L163"
+      "source_location": "L167"
     },
     {
       "id": "readme_quick_start",
@@ -26383,7 +26272,7 @@
       "node_kind": "heading",
       "norm_label": "repository structure",
       "source_file": "README.md",
-      "source_location": "L122"
+      "source_location": "L126"
     },
     {
       "id": "readme_supported_platforms",
@@ -26396,6 +26285,27 @@
       "norm_label": "supported platforms",
       "source_file": "README.md",
       "source_location": "L61"
+    },
+    {
+      "id": "skills_core_agent_browser_skill",
+      "label": "agent-browser/SKILL.md",
+      "_origin": "ast",
+      "community": 230,
+      "community_name": "Agent Browser \u2014 Live Web & UI Verification Skill",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "agent-browser",
+        "description": "Standardized browser automation and live UI inspection protocol for research and Phase 11 E2E verification across native subagents and Playwright MCP.",
+        "version": "1.0.0",
+        "tier": "core",
+        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
+        "requires_tools": "[invoke_subagent, run_command, read_file]",
+        "security_scope": "network-external"
+      },
+      "node_kind": "page",
+      "norm_label": "agent-browser/skill.md",
+      "source_file": "skills/core/agent-browser/SKILL.md",
+      "source_location": "L1"
     },
     {
       "id": "skills_core_agent_browser_skill_1_purpose",
@@ -28969,7 +28879,7 @@
       "node_kind": "heading",
       "norm_label": "[0.1.0] - 2026-11-16",
       "source_file": "CHANGELOG.md",
-      "source_location": "L106"
+      "source_location": "L130"
     },
     {
       "id": "changelog_0_3_0_2026_11_16",
@@ -28981,7 +28891,7 @@
       "node_kind": "heading",
       "norm_label": "[0.3.0] - 2026-11-16",
       "source_file": "CHANGELOG.md",
-      "source_location": "L97"
+      "source_location": "L121"
     },
     {
       "id": "changelog_0_3_1_2026_11_19_release_candidate_pending_gate_04",
@@ -28993,7 +28903,7 @@
       "node_kind": "heading",
       "norm_label": "[0.3.1] - 2026-11-19 (release candidate \u2014 pending `gate-04`)",
       "source_file": "CHANGELOG.md",
-      "source_location": "L79"
+      "source_location": "L103"
     },
     {
       "id": "changelog_0_4_0_2026_11_19",
@@ -29005,7 +28915,7 @@
       "node_kind": "heading",
       "norm_label": "[0.4.0] - 2026-11-19",
       "source_file": "CHANGELOG.md",
-      "source_location": "L61"
+      "source_location": "L85"
     },
     {
       "id": "changelog_0_5_0_2026_11_20",
@@ -29017,7 +28927,7 @@
       "node_kind": "heading",
       "norm_label": "[0.5.0] - 2026-11-20",
       "source_file": "CHANGELOG.md",
-      "source_location": "L47"
+      "source_location": "L71"
     },
     {
       "id": "changelog_0_6_0_2026_11_22",
@@ -29029,7 +28939,7 @@
       "node_kind": "heading",
       "norm_label": "[0.6.0] - 2026-11-22",
       "source_file": "CHANGELOG.md",
-      "source_location": "L35"
+      "source_location": "L59"
     },
     {
       "id": "changelog_0_7_0_2026_11_24",
@@ -29041,7 +28951,7 @@
       "node_kind": "heading",
       "norm_label": "[0.7.0] - 2026-11-24",
       "source_file": "CHANGELOG.md",
-      "source_location": "L20"
+      "source_location": "L44"
     },
     {
       "id": "changelog_0_7_1_2026_11_24",
@@ -29052,6 +28962,18 @@
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "[0.7.1] - 2026-11-24",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L32"
+    },
+    {
+      "id": "changelog_0_7_2_2026_11_30",
+      "label": "[0.7.2] - 2026-11-30",
+      "_origin": "ast",
+      "community": 257,
+      "community_name": "Changelog",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "[0.7.2] - 2026-11-30",
       "source_file": "CHANGELOG.md",
       "source_location": "L8"
     },
@@ -29065,10 +28987,10 @@
       "node_kind": "heading",
       "norm_label": "added",
       "source_file": "CHANGELOG.md",
-      "source_location": "L22"
+      "source_location": "L46"
     },
     {
-      "id": "changelog_added_108",
+      "id": "changelog_added_105",
       "label": "Added",
       "_origin": "ast",
       "community": 257,
@@ -29077,10 +28999,10 @@
       "node_kind": "heading",
       "norm_label": "added",
       "source_file": "CHANGELOG.md",
-      "source_location": "L108"
+      "source_location": "L105"
     },
     {
-      "id": "changelog_added_37",
+      "id": "changelog_added_123",
       "label": "Added",
       "_origin": "ast",
       "community": 257,
@@ -29089,10 +29011,10 @@
       "node_kind": "heading",
       "norm_label": "added",
       "source_file": "CHANGELOG.md",
-      "source_location": "L37"
+      "source_location": "L123"
     },
     {
-      "id": "changelog_added_49",
+      "id": "changelog_added_132",
       "label": "Added",
       "_origin": "ast",
       "community": 257,
@@ -29101,10 +29023,10 @@
       "node_kind": "heading",
       "norm_label": "added",
       "source_file": "CHANGELOG.md",
-      "source_location": "L49"
+      "source_location": "L132"
     },
     {
-      "id": "changelog_added_63",
+      "id": "changelog_added_61",
       "label": "Added",
       "_origin": "ast",
       "community": 257,
@@ -29113,10 +29035,10 @@
       "node_kind": "heading",
       "norm_label": "added",
       "source_file": "CHANGELOG.md",
-      "source_location": "L63"
+      "source_location": "L61"
     },
     {
-      "id": "changelog_added_81",
+      "id": "changelog_added_73",
       "label": "Added",
       "_origin": "ast",
       "community": 257,
@@ -29125,10 +29047,10 @@
       "node_kind": "heading",
       "norm_label": "added",
       "source_file": "CHANGELOG.md",
-      "source_location": "L81"
+      "source_location": "L73"
     },
     {
-      "id": "changelog_added_99",
+      "id": "changelog_added_87",
       "label": "Added",
       "_origin": "ast",
       "community": 257,
@@ -29137,7 +29059,19 @@
       "node_kind": "heading",
       "norm_label": "added",
       "source_file": "CHANGELOG.md",
-      "source_location": "L99"
+      "source_location": "L87"
+    },
+    {
+      "id": "changelog_added_fixed",
+      "label": "Added & Fixed",
+      "_origin": "ast",
+      "community": 257,
+      "community_name": "Changelog",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "added & fixed",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L10"
     },
     {
       "id": "changelog_changed",
@@ -29149,10 +29083,10 @@
       "node_kind": "heading",
       "norm_label": "changed",
       "source_file": "CHANGELOG.md",
-      "source_location": "L28"
+      "source_location": "L52"
     },
     {
-      "id": "changelog_changed_56",
+      "id": "changelog_changed_112",
       "label": "Changed",
       "_origin": "ast",
       "community": 257,
@@ -29161,10 +29095,10 @@
       "node_kind": "heading",
       "norm_label": "changed",
       "source_file": "CHANGELOG.md",
-      "source_location": "L56"
+      "source_location": "L112"
     },
     {
-      "id": "changelog_changed_73",
+      "id": "changelog_changed_80",
       "label": "Changed",
       "_origin": "ast",
       "community": 257,
@@ -29173,10 +29107,10 @@
       "node_kind": "heading",
       "norm_label": "changed",
       "source_file": "CHANGELOG.md",
-      "source_location": "L73"
+      "source_location": "L80"
     },
     {
-      "id": "changelog_changed_88",
+      "id": "changelog_changed_97",
       "label": "Changed",
       "_origin": "ast",
       "community": 257,
@@ -29185,7 +29119,7 @@
       "node_kind": "heading",
       "norm_label": "changed",
       "source_file": "CHANGELOG.md",
-      "source_location": "L88"
+      "source_location": "L97"
     },
     {
       "id": "changelog_changelog",
@@ -29209,7 +29143,7 @@
       "node_kind": "heading",
       "norm_label": "documentation",
       "source_file": "CHANGELOG.md",
-      "source_location": "L15"
+      "source_location": "L39"
     },
     {
       "id": "changelog_fixed",
@@ -29221,10 +29155,10 @@
       "node_kind": "heading",
       "norm_label": "fixed",
       "source_file": "CHANGELOG.md",
-      "source_location": "L10"
+      "source_location": "L34"
     },
     {
-      "id": "changelog_fixed_40",
+      "id": "changelog_fixed_64",
       "label": "Fixed",
       "_origin": "ast",
       "community": 257,
@@ -29233,61 +29167,31 @@
       "node_kind": "heading",
       "norm_label": "fixed",
       "source_file": "CHANGELOG.md",
-      "source_location": "L40"
+      "source_location": "L64"
     },
     {
-      "id": "skills_optional_communication_humanizer_skill",
-      "label": "humanizer/SKILL.md",
+      "id": "changelog_migration_guide_git_pypi_package",
+      "label": "Migration Guide (Git -> PyPI Package)",
       "_origin": "ast",
-      "community": 258,
-      "community_name": "Humanizer: Remove AI Writing Patterns",
+      "community": 257,
+      "community_name": "Changelog",
       "file_type": "document",
-      "frontmatter": {
-        "name": "humanizer",
-        "description": "Removes AI-generated writing tells from prose (inflated symbolism, -ing analyses, negative parallelisms, rule of three, em dash overuse, filler) based on Wikipedia Signs of AI writing.",
-        "version": "2.10.2",
-        "source": "https://github.com/blader/humanizer",
-        "license": "MIT",
-        "category": "token-optimization",
-        "tier": "optional-communication",
-        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
-        "requires_tools": "[read_file, edit_file]",
-        "dependencies": "[]",
-        "security_scope": "workspace-write"
-      },
-      "node_kind": "page",
-      "norm_label": "humanizer/skill.md",
-      "source_file": "skills/optional/communication/humanizer/SKILL.md",
-      "source_location": "L1"
+      "node_kind": "heading",
+      "norm_label": "migration guide (git -> pypi package)",
+      "source_file": "CHANGELOG.md",
+      "source_location": "L14"
     },
     {
-      "id": "skills_optional_communication_humanizer_upstream_skill",
-      "label": "humanizer/UPSTREAM_SKILL.md",
-      "_origin": "ast",
-      "community": 258,
-      "community_name": "Humanizer: Remove AI Writing Patterns",
-      "file_type": "document",
-      "frontmatter": {
-        "name": "humanizer",
-        "description": "|",
-        "license": "MIT"
-      },
-      "node_kind": "page",
-      "norm_label": "humanizer/upstream_skill.md",
-      "source_file": "skills/optional/communication/humanizer/UPSTREAM_SKILL.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_communication_humanizer_skill_framework_provenance_activation_security",
-      "label": "Framework Provenance, Activation & Security",
+      "id": "skills_optional_communication_humanizer_skill_detection_guidance",
+      "label": "DETECTION GUIDANCE",
       "_origin": "ast",
       "community": 258,
       "community_name": "Humanizer: Remove AI Writing Patterns",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "framework provenance, activation & security",
+      "norm_label": "detection guidance",
       "source_file": "skills/optional/communication/humanizer/SKILL.md",
-      "source_location": "L15"
+      "source_location": "L400"
     },
     {
       "id": "skills_optional_communication_humanizer_skill_humanizer_remove_ai_writing_patterns",
@@ -29350,6 +29254,18 @@
       "source_location": "L456"
     },
     {
+      "id": "skills_optional_communication_humanizer_skill_signs_of_human_writing_preserve_these",
+      "label": "Signs of human writing (preserve these)",
+      "_origin": "ast",
+      "community": 258,
+      "community_name": "Humanizer: Remove AI Writing Patterns",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "signs of human writing (preserve these)",
+      "source_file": "skills/optional/communication/humanizer/SKILL.md",
+      "source_location": "L425"
+    },
+    {
       "id": "skills_optional_communication_humanizer_skill_voice_calibration",
       "label": "Voice Calibration",
       "_origin": "ast",
@@ -29360,6 +29276,18 @@
       "norm_label": "voice calibration",
       "source_file": "skills/optional/communication/humanizer/SKILL.md",
       "source_location": "L41"
+    },
+    {
+      "id": "skills_optional_communication_humanizer_skill_what_not_to_flag_false_positives",
+      "label": "What NOT to flag (false positives)",
+      "_origin": "ast",
+      "community": 258,
+      "community_name": "Humanizer: Remove AI Writing Patterns",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "what not to flag (false positives)",
+      "source_file": "skills/optional/communication/humanizer/SKILL.md",
+      "source_location": "L402"
     },
     {
       "id": "skills_optional_communication_humanizer_skill_your_task",
@@ -29494,6 +29422,27 @@
       "source_location": "L19"
     },
     {
+      "id": "skills_core_tdd_cycle_skill",
+      "label": "tdd-cycle/SKILL.md",
+      "_origin": "ast",
+      "community": 26,
+      "community_name": "README.md",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "tdd-cycle",
+        "description": "Enforces strict Red-Green-Refactor Test-Driven Development during Phase 9 implementation with specification traceability and circuit-breaker recovery.",
+        "version": "1.0.0",
+        "tier": "core",
+        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
+        "requires_tools": "[read_file, write_file, edit_file, run_command]",
+        "security_scope": "workspace-write"
+      },
+      "node_kind": "page",
+      "norm_label": "tdd-cycle/skill.md",
+      "source_file": "skills/core/tdd-cycle/SKILL.md",
+      "source_location": "L1"
+    },
+    {
       "id": "adapters_compatibility_matrix",
       "label": "compatibility-matrix.md",
       "_origin": "ast",
@@ -29502,54 +29451,6 @@
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "compatibility-matrix.md",
-      "source_file": "adapters/compatibility-matrix.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "adapters_compatibility_matrix_1_configuration_capability_mapping_across_supported_platforms",
-      "label": "1. Configuration & Capability Mapping Across Supported Platforms",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "1. configuration & capability mapping across supported platforms",
-      "source_file": "adapters/compatibility-matrix.md",
-      "source_location": "L8"
-    },
-    {
-      "id": "adapters_compatibility_matrix_2_unsupported_or_partially_supported_platform_features_fallbacks",
-      "label": "2. Unsupported or Partially Supported Platform Features & Fallbacks",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "2. unsupported or partially supported platform features & fallbacks",
-      "source_file": "adapters/compatibility-matrix.md",
-      "source_location": "L24"
-    },
-    {
-      "id": "adapters_compatibility_matrix_3_platform_capabilities_prerequisites",
-      "label": "3. Platform Capabilities & Prerequisites",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "3. platform capabilities & prerequisites",
-      "source_file": "adapters/compatibility-matrix.md",
-      "source_location": "L43"
-    },
-    {
-      "id": "adapters_compatibility_matrix_platform_compatibility_matrix_compatibility_matrix_md",
-      "label": "Platform Compatibility Matrix (`compatibility-matrix.md`)",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "platform compatibility matrix (`compatibility-matrix.md`)",
       "source_file": "adapters/compatibility-matrix.md",
       "source_location": "L1"
     },
@@ -29758,54 +29659,6 @@
       "source_location": "L1"
     },
     {
-      "id": "github_pull_request_template",
-      "label": "PULL_REQUEST_TEMPLATE.md",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "pull_request_template.md",
-      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "github_pull_request_template_related_issue_specification_adr",
-      "label": "Related Issue / Specification / ADR",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "related issue / specification / adr",
-      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
-      "source_location": "L4"
-    },
-    {
-      "id": "github_pull_request_template_summary",
-      "label": "Summary",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "summary",
-      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "github_pull_request_template_verification_checklist",
-      "label": "Verification Checklist",
-      "_origin": "ast",
-      "community": 26,
-      "community_name": "README.md",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "verification checklist",
-      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
-      "source_location": "L9"
-    },
-    {
       "id": "project_charter",
       "label": "PROJECT_CHARTER.md",
       "_origin": "ast",
@@ -29827,6 +29680,18 @@
       "node_kind": "page",
       "norm_label": "readme.md",
       "source_file": "README.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "workflows_05_review_qa_and_security",
+      "label": "05-review-qa-and-security.md",
+      "_origin": "ast",
+      "community": 26,
+      "community_name": "README.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "05-review-qa-and-security.md",
+      "source_file": "workflows/05-review-qa-and-security.md",
       "source_location": "L1"
     },
     {
@@ -33023,6 +32888,29 @@
       "source_location": "L337"
     },
     {
+      "id": "agents_code_reviewer",
+      "label": "agents/code-reviewer.md",
+      "_origin": "ast",
+      "community": 29,
+      "community_name": "Role: Independent Code & Architecture Reviewer (`code-reviewer`)",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "code-reviewer",
+        "title": "Independent Code &amp; Architecture Reviewer",
+        "description": "Performs adversarial, read-only review of code diffs against specifications, ADRs, Graphify architecture boundaries, and anti-slop rubrics.",
+        "version": "1.0.0",
+        "phases": "[10]",
+        "allowed_tools": "[read_file, write_file, run_command]",
+        "required_skills": "[ponytail, graphify, evaluation, anti-slop]",
+        "delegation_targets": "[qa-engineer, backend-engineer, frontend-engineer, data-engineer, ai-engineer, implementation-engineer, devops-release-engineer]",
+        "approval_gates": "[]"
+      },
+      "node_kind": "page",
+      "norm_label": "agents/code-reviewer.md",
+      "source_file": "agents/code-reviewer.md",
+      "source_location": "L1"
+    },
+    {
       "id": "agents_code_reviewer_1_responsibilities",
       "label": "1. Responsibilities",
       "_origin": "ast",
@@ -33460,6 +33348,27 @@
       "norm_label": "adr writer \u2014 architecture decision record skill",
       "source_file": "skills/core/adr-writer/SKILL.md",
       "source_location": "L11"
+    },
+    {
+      "id": "skills_core_grill_me_skill",
+      "label": "grill-me/SKILL.md",
+      "_origin": "ast",
+      "community": 296,
+      "community_name": "Grill Me \u2014 Requirement Clarification Skill",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "grill-me",
+        "description": "Structured stakeholder interview methodology for Phase 2 requirement clarification that resolves ambiguities, edge cases, and non-goals before coding.",
+        "version": "1.0.0",
+        "tier": "core",
+        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
+        "requires_tools": "[read_file, write_file, ask_question]",
+        "security_scope": "workspace-write"
+      },
+      "node_kind": "page",
+      "norm_label": "grill-me/skill.md",
+      "source_file": "skills/core/grill-me/SKILL.md",
+      "source_location": "L1"
     },
     {
       "id": "skills_core_grill_me_skill_1_purpose",
@@ -34735,40 +34644,48 @@
       "source_location": "L297"
     },
     {
-      "id": "skills_optional_communication_humanizer_skill_detection_guidance",
-      "label": "DETECTION GUIDANCE",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens",
+      "label": "sync-brand-to-tokens.cjs",
       "_origin": "ast",
       "community": 307,
-      "community_name": "DETECTION GUIDANCE",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "detection guidance",
-      "source_file": "skills/optional/communication/humanizer/SKILL.md",
-      "source_location": "L400"
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "sync-brand-to-tokens.cjs",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L1"
     },
     {
-      "id": "skills_optional_communication_humanizer_skill_signs_of_human_writing_preserve_these",
-      "label": "Signs of human writing (preserve these)",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_execfilesync",
+      "label": "{ execFileSync }",
       "_origin": "ast",
       "community": 307,
-      "community_name": "DETECTION GUIDANCE",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "signs of human writing (preserve these)",
-      "source_file": "skills/optional/communication/humanizer/SKILL.md",
-      "source_location": "L425"
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "{ execfilesync }",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L14"
     },
     {
-      "id": "skills_optional_communication_humanizer_skill_what_not_to_flag_false_positives",
-      "label": "What NOT to flag (false positives)",
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_fs",
+      "label": "fs",
       "_origin": "ast",
       "community": 307,
-      "community_name": "DETECTION GUIDANCE",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "what not to flag (false positives)",
-      "source_file": "skills/optional/communication/humanizer/SKILL.md",
-      "source_location": "L402"
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "fs",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L12"
+    },
+    {
+      "id": "skills_optional_growth_media_brand_strategy_scripts_sync_brand_to_tokens_path",
+      "label": "path",
+      "_origin": "ast",
+      "community": 307,
+      "community_name": "sync-brand-to-tokens.cjs",
+      "file_type": "code",
+      "norm_label": "path",
+      "source_file": "skills/optional/growth-media/brand-strategy/scripts/sync-brand-to-tokens.cjs",
+      "source_location": "L13"
     },
     {
       "id": "pkg_ai_engineering_framework",
@@ -34782,7 +34699,7 @@
       "source_file": "pyproject.toml",
       "source_location": "L1",
       "type": "package",
-      "version": "0.7.1"
+      "version": "0.7.2"
     },
     {
       "id": "adapters_claude_code_agents_backend_engineer",
@@ -36489,15 +36406,15 @@
       "source_location": "L104"
     },
     {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_147",
-      "label": "Test adding components in dry run mode.",
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_112",
+      "label": "Test adding components that are already installed.",
       "_origin": "ast",
       "community": 336,
       "community_name": "TestShadcnInstaller",
       "file_type": "rationale",
-      "norm_label": "test adding components in dry run mode.",
+      "norm_label": "test adding components that are already installed.",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L147"
+      "source_location": "L112"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_18",
@@ -36522,6 +36439,17 @@
       "source_location": "L213"
     },
     {
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_240",
+      "label": "Test listing installed components without config.",
+      "_origin": "ast",
+      "community": 336,
+      "community_name": "TestShadcnInstaller",
+      "file_type": "rationale",
+      "norm_label": "test listing installed components without config.",
+      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
+      "source_location": "L240"
+    },
+    {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_248",
       "label": "Test listing installed components when none exist.",
       "_origin": "ast",
@@ -36542,17 +36470,6 @@
       "norm_label": "test listing installed components when they exist.",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
       "source_location": "L256"
-    },
-    {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_71",
-      "label": "Test getting installed components when none exist.",
-      "_origin": "ast",
-      "community": 336,
-      "community_name": "TestShadcnInstaller",
-      "file_type": "rationale",
-      "norm_label": "test getting installed components when none exist.",
-      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L71"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_77",
@@ -37341,17 +37258,6 @@
       "source_location": "L1"
     },
     {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_112",
-      "label": "Test adding components that are already installed.",
-      "_origin": "ast",
-      "community": 344,
-      "community_name": "ShadcnInstaller",
-      "file_type": "rationale",
-      "norm_label": "test adding components that are already installed.",
-      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L112"
-    },
-    {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_205",
       "label": "Test adding all components without config.",
       "_origin": "ast",
@@ -37363,15 +37269,26 @@
       "source_location": "L205"
     },
     {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_240",
-      "label": "Test listing installed components without config.",
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_56",
+      "label": "Test initialization with dry run mode.",
       "_origin": "ast",
       "community": 344,
       "community_name": "ShadcnInstaller",
       "file_type": "rationale",
-      "norm_label": "test listing installed components without config.",
+      "norm_label": "test initialization with dry run mode.",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L240"
+      "source_location": "L56"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_71",
+      "label": "Test getting installed components when none exist.",
+      "_origin": "ast",
+      "community": 344,
+      "community_name": "ShadcnInstaller",
+      "file_type": "rationale",
+      "norm_label": "test getting installed components when none exist.",
+      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
+      "source_location": "L71"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_skill_accessibility_patterns",
@@ -37912,7 +37829,7 @@
       "label": "items",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "items",
       "source_file": "core/schemas/handoff-packet.schema.json",
@@ -37923,7 +37840,7 @@
       "label": "type",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/handoff-packet.schema.json",
@@ -37934,7 +37851,7 @@
       "label": "items",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "items",
       "source_file": "core/schemas/handoff-packet.schema.json",
@@ -37945,18 +37862,40 @@
       "label": "type",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/handoff-packet.schema.json",
       "source_location": "L52"
     },
     {
+      "id": "core_schemas_handoff_packet_schema_items_properties",
+      "label": "properties",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "properties",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L56"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_items_required",
+      "label": "required",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "required",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L55"
+    },
+    {
       "id": "core_schemas_handoff_packet_schema_items_type",
       "label": "type",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/handoff-packet.schema.json",
@@ -37967,7 +37906,7 @@
       "label": "items",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "items",
       "source_file": "core/schemas/handoff-packet.schema.json",
@@ -37978,18 +37917,51 @@
       "label": "type",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "type",
       "source_file": "core/schemas/handoff-packet.schema.json",
       "source_location": "L78"
     },
     {
+      "id": "core_schemas_handoff_packet_schema_output_artifacts_items",
+      "label": "items",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "items",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L64"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_output_artifacts_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L63"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_path_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L57"
+    },
+    {
       "id": "core_schemas_handoff_packet_schema_properties_decisions_locked",
       "label": "decisions_locked",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "decisions_locked",
       "source_file": "core/schemas/handoff-packet.schema.json",
@@ -38000,7 +37972,7 @@
       "label": "input_artifacts",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "input_artifacts",
       "source_file": "core/schemas/handoff-packet.schema.json",
@@ -38011,11 +37983,77 @@
       "label": "open_risks",
       "_origin": "ast",
       "community": 35,
-      "community_name": "items",
+      "community_name": "path",
       "file_type": "code",
       "norm_label": "open_risks",
       "source_file": "core/schemas/handoff-packet.schema.json",
       "source_location": "L77"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_properties_output_artifacts",
+      "label": "output_artifacts",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "output_artifacts",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L62"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_properties_path",
+      "label": "path",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "path",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L57"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_properties_sha256",
+      "label": "sha256",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "sha256",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L58"
+    },
+    {
+      "id": "core_schemas_handoff_packet_schema_sha256_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L58"
+    },
+    {
+      "id": "ref_path",
+      "label": "path",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "concept",
+      "norm_label": "path",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L55"
+    },
+    {
+      "id": "ref_sha256",
+      "label": "sha256",
+      "_origin": "ast",
+      "community": 35,
+      "community_name": "path",
+      "file_type": "concept",
+      "norm_label": "sha256",
+      "source_file": "core/schemas/handoff-packet.schema.json",
+      "source_location": "L55"
     },
     {
       "id": "patch",
@@ -38669,81 +38707,76 @@
       "source_location": "L13"
     },
     {
-      "id": "core_schemas_handoff_packet_schema",
-      "label": "handoff-packet.schema.json",
+      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle",
+      "label": "router-lifecycle.md",
       "_origin": "ast",
       "community": 357,
-      "community_name": "handoff-packet.schema.json",
-      "file_type": "code",
-      "norm_label": "handoff-packet.schema.json",
-      "source_file": "core/schemas/handoff-packet.schema.json",
+      "community_name": "Router Lifecycle and Events",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "router-lifecycle.md",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
       "source_location": "L1"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_additionalproperties",
-      "label": "additionalProperties",
+      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_common_router_events_chronological",
+      "label": "Common Router Events (Chronological)",
       "_origin": "ast",
       "community": 357,
-      "community_name": "handoff-packet.schema.json",
-      "file_type": "code",
-      "norm_label": "additionalproperties",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L92"
-    },
-    {
-      "id": "core_schemas_handoff_packet_schema_description",
-      "label": "description",
-      "_origin": "ast",
-      "community": 357,
-      "community_name": "handoff-packet.schema.json",
-      "file_type": "code",
-      "norm_label": "description",
-      "source_file": "core/schemas/handoff-packet.schema.json",
+      "community_name": "Router Lifecycle and Events",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "common router events (chronological)",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
       "source_location": "L5"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_id",
-      "label": "$id",
+      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_common_use_cases",
+      "label": "Common Use Cases",
       "_origin": "ast",
       "community": 357,
-      "community_name": "handoff-packet.schema.json",
-      "file_type": "code",
-      "norm_label": "$id",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L3"
+      "community_name": "Router Lifecycle and Events",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "common use cases",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
+      "source_location": "L41"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_schema",
-      "label": "$schema",
+      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_debugging",
+      "label": "Debugging",
       "_origin": "ast",
       "community": 357,
-      "community_name": "handoff-packet.schema.json",
-      "file_type": "code",
-      "norm_label": "$schema",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L2"
+      "community_name": "Router Lifecycle and Events",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "debugging",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
+      "source_location": "L33"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_title",
-      "label": "title",
+      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_router_lifecycle_and_events",
+      "label": "Router Lifecycle and Events",
       "_origin": "ast",
       "community": 357,
-      "community_name": "handoff-packet.schema.json",
-      "file_type": "code",
-      "norm_label": "title",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L4"
+      "community_name": "Router Lifecycle and Events",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "router lifecycle and events",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
+      "source_location": "L1"
     },
     {
-      "id": "core_schemas_handoff_packet_schema_type",
-      "label": "type",
+      "id": "skills_optional_frontend_design_angular_developer_references_router_lifecycle_subscribing_to_events",
+      "label": "Subscribing to Events",
       "_origin": "ast",
       "community": 357,
-      "community_name": "handoff-packet.schema.json",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/handoff-packet.schema.json",
-      "source_location": "L6"
+      "community_name": "Router Lifecycle and Events",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "subscribing to events",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/router-lifecycle.md",
+      "source_location": "L15"
     },
     {
       "id": "skills_optional_communication_prompt_master_references_patterns_agentic_patterns",
@@ -39335,83 +39368,11 @@
       "source_location": "L119"
     },
     {
-      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors",
-      "label": "hierarchical-injectors.md",
-      "_origin": "ast",
-      "community": 360,
-      "community_name": "Hierarchical Injectors",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "hierarchical-injectors.md",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_hierarchical_injectors",
-      "label": "Hierarchical Injectors",
-      "_origin": "ast",
-      "community": 360,
-      "community_name": "Hierarchical Injectors",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "hierarchical injectors",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_providers_vs_viewproviders",
-      "label": "`providers` vs `viewProviders`",
-      "_origin": "ast",
-      "community": 360,
-      "community_name": "Hierarchical Injectors",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "`providers` vs `viewproviders`",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
-      "source_location": "L38"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_resolution_modifiers",
-      "label": "Resolution Modifiers",
-      "_origin": "ast",
-      "community": 360,
-      "community_name": "Hierarchical Injectors",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "resolution modifiers",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
-      "source_location": "L18"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_resolution_rules",
-      "label": "Resolution Rules",
-      "_origin": "ast",
-      "community": 360,
-      "community_name": "Hierarchical Injectors",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "resolution rules",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
-      "source_location": "L10"
-    },
-    {
-      "id": "skills_optional_frontend_design_angular_developer_references_hierarchical_injectors_types_of_injector_hierarchies",
-      "label": "Types of Injector Hierarchies",
-      "_origin": "ast",
-      "community": 360,
-      "community_name": "Hierarchical Injectors",
-      "file_type": "document",
-      "node_kind": "heading",
-      "norm_label": "types of injector hierarchies",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/hierarchical-injectors.md",
-      "source_location": "L5"
-    },
-    {
       "id": "skills_optional_frontend_design_angular_developer_references_host_elements",
       "label": "host-elements.md",
       "_origin": "ast",
       "community": 360,
-      "community_name": "Hierarchical Injectors",
+      "community_name": "Component Host Elements",
       "file_type": "document",
       "node_kind": "page",
       "norm_label": "host-elements.md",
@@ -39423,7 +39384,7 @@
       "label": "Binding Collisions",
       "_origin": "ast",
       "community": 360,
-      "community_name": "Hierarchical Injectors",
+      "community_name": "Component Host Elements",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "binding collisions",
@@ -39435,7 +39396,7 @@
       "label": "Binding to the Host Element",
       "_origin": "ast",
       "community": 360,
-      "community_name": "Hierarchical Injectors",
+      "community_name": "Component Host Elements",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "binding to the host element",
@@ -39447,7 +39408,7 @@
       "label": "Component Host Elements",
       "_origin": "ast",
       "community": 360,
-      "community_name": "Hierarchical Injectors",
+      "community_name": "Component Host Elements",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "component host elements",
@@ -39459,7 +39420,7 @@
       "label": "Injecting Host Attributes",
       "_origin": "ast",
       "community": 360,
-      "community_name": "Hierarchical Injectors",
+      "community_name": "Component Host Elements",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "injecting host attributes",
@@ -39471,7 +39432,7 @@
       "label": "Legacy Decorators",
       "_origin": "ast",
       "community": 360,
-      "community_name": "Hierarchical Injectors",
+      "community_name": "Component Host Elements",
       "file_type": "document",
       "node_kind": "heading",
       "norm_label": "legacy decorators",
@@ -39479,48 +39440,37 @@
       "source_location": "L33"
     },
     {
-      "id": "core_schemas_agent_role_schema_allowed_tools_items",
-      "label": "items",
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_700",
+      "label": "Slugify a name into a single safe path segment. Only [a-z0-9_-] survives; every\u2026",
       "_origin": "ast",
       "community": 361,
-      "community_name": "allowed_tools",
-      "file_type": "code",
-      "norm_label": "items",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L48"
+      "community_name": "persist_design_system",
+      "file_type": "rationale",
+      "norm_label": "slugify a name into a single safe path segment. only [a-z0-9_-] survives; every...",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L700"
     },
     {
-      "id": "core_schemas_agent_role_schema_allowed_tools_minitems",
-      "label": "minItems",
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_711",
+      "label": "Persist design system to design-system/<project>/ folder using Master +\u2026",
       "_origin": "ast",
       "community": 361,
-      "community_name": "allowed_tools",
-      "file_type": "code",
-      "norm_label": "minitems",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L63"
+      "community_name": "persist_design_system",
+      "file_type": "rationale",
+      "norm_label": "persist design system to design-system/<project>/ folder using master +...",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L711"
     },
     {
-      "id": "core_schemas_agent_role_schema_allowed_tools_type",
-      "label": "type",
+      "id": "skills_optional_frontend_design_ui_ux_pro_max_scripts_design_system_rationale_762",
+      "label": "Format design system as MASTER.md with hierarchical override logic.",
       "_origin": "ast",
       "community": 361,
-      "community_name": "allowed_tools",
-      "file_type": "code",
-      "norm_label": "type",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L47"
-    },
-    {
-      "id": "core_schemas_agent_role_schema_properties_allowed_tools",
-      "label": "allowed_tools",
-      "_origin": "ast",
-      "community": 361,
-      "community_name": "allowed_tools",
-      "file_type": "code",
-      "norm_label": "allowed_tools",
-      "source_file": "core/schemas/agent-role.schema.json",
-      "source_location": "L46"
+      "community_name": "persist_design_system",
+      "file_type": "rationale",
+      "norm_label": "format design system as master.md with hierarchical override logic.",
+      "source_file": "skills/optional/frontend-design/ui-ux-pro-max/scripts/design_system.py",
+      "source_location": "L762"
     },
     {
       "id": "skills_optional_agent_architecture_tool_design_references_best_practices_anti_patterns_to_avoid",
@@ -39679,40 +39629,64 @@
       "source_location": "L24"
     },
     {
-      "id": "github_copilot_instructions",
-      "label": "copilot-instructions.md",
+      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals",
+      "label": "testing-fundamentals.md",
       "_origin": "ast",
       "community": 365,
-      "community_name": "copilot-instructions.md",
+      "community_name": "testing-fundamentals.md",
       "file_type": "document",
       "node_kind": "page",
-      "norm_label": "copilot-instructions.md",
-      "source_file": ".github/copilot-instructions.md",
+      "norm_label": "testing-fundamentals.md",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
       "source_location": "L1"
     },
     {
-      "id": "github_copilot_instructions_github_copilot_workspace_instructions",
-      "label": "GitHub Copilot Workspace Instructions",
+      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_basic_test_structure_example",
+      "label": "Basic Test Structure Example",
       "_origin": "ast",
       "community": 365,
-      "community_name": "copilot-instructions.md",
+      "community_name": "testing-fundamentals.md",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "github copilot workspace instructions",
-      "source_file": ".github/copilot-instructions.md",
-      "source_location": "L2"
+      "norm_label": "basic test structure example",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
+      "source_location": "L16"
     },
     {
-      "id": "github_copilot_instructions_mandatory_guardrails",
-      "label": "Mandatory Guardrails",
+      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_core_philosophy_zoneless_async_first",
+      "label": "Core Philosophy: Zoneless & Async-First",
       "_origin": "ast",
       "community": 365,
-      "community_name": "copilot-instructions.md",
+      "community_name": "testing-fundamentals.md",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "mandatory guardrails",
-      "source_file": ".github/copilot-instructions.md",
-      "source_location": "L6"
+      "norm_label": "core philosophy: zoneless & async-first",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
+      "source_location": "L5"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_testbed_and_componentfixture",
+      "label": "TestBed and ComponentFixture",
+      "_origin": "ast",
+      "community": 365,
+      "community_name": "testing-fundamentals.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "testbed and componentfixture",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
+      "source_location": "L60"
+    },
+    {
+      "id": "skills_optional_frontend_design_angular_developer_references_testing_fundamentals_testing_fundamentals",
+      "label": "Testing Fundamentals",
+      "_origin": "ast",
+      "community": 365,
+      "community_name": "testing-fundamentals.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "testing fundamentals",
+      "source_file": "skills/optional/frontend-design/angular-developer/references/testing-fundamentals.md",
+      "source_location": "L1"
     },
     {
       "id": "skills_optional_agent_architecture_tool_design_references_best_practices_consolidation_guidelines",
@@ -39953,29 +39927,6 @@
       "source_location": "L1"
     },
     {
-      "id": "agents_qa_engineer",
-      "label": "agents/qa-engineer.md",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "AGENTS.md",
-      "file_type": "document",
-      "frontmatter": {
-        "name": "qa-engineer",
-        "title": "Quality Assurance &amp; Automated Test Engineer",
-        "description": "Executes integration, end-to-end (Playwright/Browser), boundary, and regression testing suites independent of unit implementation.",
-        "version": "1.0.0",
-        "phases": "[11]",
-        "allowed_tools": "[read_file, write_file, edit_file, run_command, manage_task, invoke_subagent]",
-        "required_skills": "[tdd-cycle, agent-browser, evaluation]",
-        "delegation_targets": "[security-engineer, ui-ux-designer, backend-engineer, frontend-engineer, data-engineer, ai-engineer, implementation-engineer]",
-        "approval_gates": "[]"
-      },
-      "node_kind": "page",
-      "norm_label": "agents/qa-engineer.md",
-      "source_file": "agents/qa-engineer.md",
-      "source_location": "L1"
-    },
-    {
       "id": "agents_data_engineer",
       "label": "agents/data-engineer.md",
       "_origin": "ast",
@@ -40160,52 +40111,6 @@
       "source_location": "L1"
     },
     {
-      "id": "agents_security_engineer",
-      "label": "agents/security-engineer.md",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "AGENTS.md",
-      "file_type": "document",
-      "frontmatter": {
-        "name": "security-engineer",
-        "title": "Application &amp; DevSecOps Security Engineer",
-        "description": "Conducts threat modeling, static secret and dependency audits, security code review, and strictly gated authorized security testing (Strix).",
-        "version": "1.0.0",
-        "phases": "[12]",
-        "allowed_tools": "[read_file, write_file, run_command, ask_question]",
-        "required_skills": "[anti-slop]",
-        "delegation_targets": "[devops-release-engineer, implementation-engineer]",
-        "approval_gates": "[Gate-Sec]"
-      },
-      "node_kind": "page",
-      "norm_label": "agents/security-engineer.md",
-      "source_file": "agents/security-engineer.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "agents_code_reviewer",
-      "label": "agents/code-reviewer.md",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "AGENTS.md",
-      "file_type": "document",
-      "frontmatter": {
-        "name": "code-reviewer",
-        "title": "Independent Code &amp; Architecture Reviewer",
-        "description": "Performs adversarial, read-only review of code diffs against specifications, ADRs, Graphify architecture boundaries, and anti-slop rubrics.",
-        "version": "1.0.0",
-        "phases": "[10]",
-        "allowed_tools": "[read_file, write_file, run_command]",
-        "required_skills": "[ponytail, graphify, evaluation, anti-slop]",
-        "delegation_targets": "[qa-engineer, backend-engineer, frontend-engineer, data-engineer, ai-engineer, implementation-engineer, devops-release-engineer]",
-        "approval_gates": "[]"
-      },
-      "node_kind": "page",
-      "norm_label": "agents/code-reviewer.md",
-      "source_file": "agents/code-reviewer.md",
-      "source_location": "L1"
-    },
-    {
       "id": "adapters_copilot_framework_instructions",
       "label": "framework.instructions.md",
       "_origin": "ast",
@@ -40286,69 +40191,6 @@
       "node_kind": "page",
       "norm_label": "find-skills/skill.md",
       "source_file": "skills/core/find-skills/SKILL.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_core_tdd_cycle_skill",
-      "label": "tdd-cycle/SKILL.md",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "AGENTS.md",
-      "file_type": "document",
-      "frontmatter": {
-        "name": "tdd-cycle",
-        "description": "Enforces strict Red-Green-Refactor Test-Driven Development during Phase 9 implementation with specification traceability and circuit-breaker recovery.",
-        "version": "1.0.0",
-        "tier": "core",
-        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
-        "requires_tools": "[read_file, write_file, edit_file, run_command]",
-        "security_scope": "workspace-write"
-      },
-      "node_kind": "page",
-      "norm_label": "tdd-cycle/skill.md",
-      "source_file": "skills/core/tdd-cycle/SKILL.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_core_agent_browser_skill",
-      "label": "agent-browser/SKILL.md",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "AGENTS.md",
-      "file_type": "document",
-      "frontmatter": {
-        "name": "agent-browser",
-        "description": "Standardized browser automation and live UI inspection protocol for research and Phase 11 E2E verification across native subagents and Playwright MCP.",
-        "version": "1.0.0",
-        "tier": "core",
-        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
-        "requires_tools": "[invoke_subagent, run_command, read_file]",
-        "security_scope": "network-external"
-      },
-      "node_kind": "page",
-      "norm_label": "agent-browser/skill.md",
-      "source_file": "skills/core/agent-browser/SKILL.md",
-      "source_location": "L1"
-    },
-    {
-      "id": "skills_core_grill_me_skill",
-      "label": "grill-me/SKILL.md",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "AGENTS.md",
-      "file_type": "document",
-      "frontmatter": {
-        "name": "grill-me",
-        "description": "Structured stakeholder interview methodology for Phase 2 requirement clarification that resolves ambiguities, edge cases, and non-goals before coding.",
-        "version": "1.0.0",
-        "tier": "core",
-        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
-        "requires_tools": "[read_file, write_file, ask_question]",
-        "security_scope": "workspace-write"
-      },
-      "node_kind": "page",
-      "norm_label": "grill-me/skill.md",
-      "source_file": "skills/core/grill-me/SKILL.md",
       "source_location": "L1"
     },
     {
@@ -40538,6 +40380,42 @@
       "source_location": "L7"
     },
     {
+      "id": "github_copilot_instructions",
+      "label": "copilot-instructions.md",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "AGENTS.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "copilot-instructions.md",
+      "source_file": ".github/copilot-instructions.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "github_copilot_instructions_github_copilot_workspace_instructions",
+      "label": "GitHub Copilot Workspace Instructions",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "AGENTS.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "github copilot workspace instructions",
+      "source_file": ".github/copilot-instructions.md",
+      "source_location": "L2"
+    },
+    {
+      "id": "github_copilot_instructions_mandatory_guardrails",
+      "label": "Mandatory Guardrails",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "AGENTS.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "mandatory guardrails",
+      "source_file": ".github/copilot-instructions.md",
+      "source_location": "L6"
+    },
+    {
       "id": "templates_adr_template",
       "label": "ADR.template.md",
       "_origin": "ast",
@@ -40547,6 +40425,18 @@
       "node_kind": "page",
       "norm_label": "adr.template.md",
       "source_file": "templates/ADR.template.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "templates_prd_template",
+      "label": "PRD.template.md",
+      "_origin": "ast",
+      "community": 37,
+      "community_name": "AGENTS.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "prd.template.md",
+      "source_file": "templates/PRD.template.md",
       "source_location": "L1"
     },
     {
@@ -40598,18 +40488,6 @@
       "source_location": "L1"
     },
     {
-      "id": "workflows_05_review_qa_and_security",
-      "label": "05-review-qa-and-security.md",
-      "_origin": "ast",
-      "community": 37,
-      "community_name": "AGENTS.md",
-      "file_type": "document",
-      "node_kind": "page",
-      "norm_label": "05-review-qa-and-security.md",
-      "source_file": "workflows/05-review-qa-and-security.md",
-      "source_location": "L1"
-    },
-    {
       "id": "workflows_06_release_and_retrospective",
       "label": "06-release-and-retrospective.md",
       "_origin": "ast",
@@ -40622,40 +40500,52 @@
       "source_location": "L1"
     },
     {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_testing_best_practices",
-      "label": "Best Practices",
+      "id": "adapters_compatibility_matrix_1_configuration_capability_mapping_across_supported_platforms",
+      "label": "1. Configuration & Capability Mapping Across Supported Platforms",
       "_origin": "ast",
       "community": 370,
-      "community_name": "Writing Router Tests",
+      "community_name": "Platform Compatibility Matrix (`compatibility-matrix.md`)",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "best practices",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-testing.md",
-      "source_location": "L82"
+      "norm_label": "1. configuration & capability mapping across supported platforms",
+      "source_file": "adapters/compatibility-matrix.md",
+      "source_location": "L8"
     },
     {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_testing_example_testing_navigation",
-      "label": "Example: Testing Navigation",
+      "id": "adapters_compatibility_matrix_2_unsupported_or_partially_supported_platform_features_fallbacks",
+      "label": "2. Unsupported or Partially Supported Platform Features & Fallbacks",
       "_origin": "ast",
       "community": 370,
-      "community_name": "Writing Router Tests",
+      "community_name": "Platform Compatibility Matrix (`compatibility-matrix.md`)",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "example: testing navigation",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-testing.md",
-      "source_location": "L50"
+      "norm_label": "2. unsupported or partially supported platform features & fallbacks",
+      "source_file": "adapters/compatibility-matrix.md",
+      "source_location": "L24"
     },
     {
-      "id": "skills_optional_frontend_design_angular_developer_references_router_testing_writing_router_tests",
-      "label": "Writing Router Tests",
+      "id": "adapters_compatibility_matrix_3_platform_capabilities_prerequisites",
+      "label": "3. Platform Capabilities & Prerequisites",
       "_origin": "ast",
       "community": 370,
-      "community_name": "Writing Router Tests",
+      "community_name": "Platform Compatibility Matrix (`compatibility-matrix.md`)",
       "file_type": "document",
       "node_kind": "heading",
-      "norm_label": "writing router tests",
-      "source_file": "skills/optional/frontend-design/angular-developer/references/router-testing.md",
-      "source_location": "L46"
+      "norm_label": "3. platform capabilities & prerequisites",
+      "source_file": "adapters/compatibility-matrix.md",
+      "source_location": "L43"
+    },
+    {
+      "id": "adapters_compatibility_matrix_platform_compatibility_matrix_compatibility_matrix_md",
+      "label": "Platform Compatibility Matrix (`compatibility-matrix.md`)",
+      "_origin": "ast",
+      "community": 370,
+      "community_name": "Platform Compatibility Matrix (`compatibility-matrix.md`)",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "platform compatibility matrix (`compatibility-matrix.md`)",
+      "source_file": "adapters/compatibility-matrix.md",
+      "source_location": "L1"
     },
     {
       "id": "fixture",
@@ -41091,15 +40981,48 @@
       "source_location": "L7"
     },
     {
-      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_56",
-      "label": "Test initialization with dry run mode.",
+      "id": "core_schemas_agent_role_schema_name_description",
+      "label": "description",
       "_origin": "ast",
       "community": 380,
-      "community_name": ".test_init_dry_run",
-      "file_type": "rationale",
-      "norm_label": "test initialization with dry run mode.",
-      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
-      "source_location": "L56"
+      "community_name": "name",
+      "file_type": "code",
+      "norm_label": "description",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L22"
+    },
+    {
+      "id": "core_schemas_agent_role_schema_name_pattern",
+      "label": "pattern",
+      "_origin": "ast",
+      "community": 380,
+      "community_name": "name",
+      "file_type": "code",
+      "norm_label": "pattern",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L21"
+    },
+    {
+      "id": "core_schemas_agent_role_schema_name_type",
+      "label": "type",
+      "_origin": "ast",
+      "community": 380,
+      "community_name": "name",
+      "file_type": "code",
+      "norm_label": "type",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L20"
+    },
+    {
+      "id": "core_schemas_agent_role_schema_properties_name",
+      "label": "name",
+      "_origin": "ast",
+      "community": 380,
+      "community_name": "name",
+      "file_type": "code",
+      "norm_label": "name",
+      "source_file": "core/schemas/agent-role.schema.json",
+      "source_location": "L19"
     },
     {
       "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_45",
@@ -41677,6 +41600,119 @@
       "norm_label": "test adding custom colors.",
       "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_tailwind_config_gen.py",
       "source_location": "L88"
+    },
+    {
+      "id": "github_pull_request_template",
+      "label": "PULL_REQUEST_TEMPLATE.md",
+      "_origin": "ast",
+      "community": 403,
+      "community_name": "PULL_REQUEST_TEMPLATE.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "norm_label": "pull_request_template.md",
+      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "github_pull_request_template_related_issue_specification_adr",
+      "label": "Related Issue / Specification / ADR",
+      "_origin": "ast",
+      "community": 403,
+      "community_name": "PULL_REQUEST_TEMPLATE.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "related issue / specification / adr",
+      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
+      "source_location": "L4"
+    },
+    {
+      "id": "github_pull_request_template_summary",
+      "label": "Summary",
+      "_origin": "ast",
+      "community": 403,
+      "community_name": "PULL_REQUEST_TEMPLATE.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "summary",
+      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "github_pull_request_template_verification_checklist",
+      "label": "Verification Checklist",
+      "_origin": "ast",
+      "community": 403,
+      "community_name": "PULL_REQUEST_TEMPLATE.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "verification checklist",
+      "source_file": ".github/PULL_REQUEST_TEMPLATE.md",
+      "source_location": "L9"
+    },
+    {
+      "id": "skills_optional_communication_humanizer_skill",
+      "label": "humanizer/SKILL.md",
+      "_origin": "ast",
+      "community": 404,
+      "community_name": "humanizer/SKILL.md",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "humanizer",
+        "description": "Removes AI-generated writing tells from prose (inflated symbolism, -ing analyses, negative parallelisms, rule of three, em dash overuse, filler) based on Wikipedia Signs of AI writing.",
+        "version": "2.10.2",
+        "source": "https://github.com/blader/humanizer",
+        "license": "MIT",
+        "category": "token-optimization",
+        "tier": "optional-communication",
+        "platforms": "[antigravity, copilot, claude-code, codex, gemini-cli]",
+        "requires_tools": "[read_file, edit_file]",
+        "dependencies": "[]",
+        "security_scope": "workspace-write"
+      },
+      "node_kind": "page",
+      "norm_label": "humanizer/skill.md",
+      "source_file": "skills/optional/communication/humanizer/SKILL.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "skills_optional_communication_humanizer_upstream_skill",
+      "label": "humanizer/UPSTREAM_SKILL.md",
+      "_origin": "ast",
+      "community": 404,
+      "community_name": "humanizer/SKILL.md",
+      "file_type": "document",
+      "frontmatter": {
+        "name": "humanizer",
+        "description": "|",
+        "license": "MIT"
+      },
+      "node_kind": "page",
+      "norm_label": "humanizer/upstream_skill.md",
+      "source_file": "skills/optional/communication/humanizer/UPSTREAM_SKILL.md",
+      "source_location": "L1"
+    },
+    {
+      "id": "skills_optional_communication_humanizer_skill_framework_provenance_activation_security",
+      "label": "Framework Provenance, Activation & Security",
+      "_origin": "ast",
+      "community": 404,
+      "community_name": "humanizer/SKILL.md",
+      "file_type": "document",
+      "node_kind": "heading",
+      "norm_label": "framework provenance, activation & security",
+      "source_file": "skills/optional/communication/humanizer/SKILL.md",
+      "source_location": "L15"
+    },
+    {
+      "id": "skills_optional_frontend_design_ui_styling_scripts_tests_test_shadcn_add_rationale_147",
+      "label": "Test adding components in dry run mode.",
+      "_origin": "ast",
+      "community": 405,
+      "community_name": ".test_add_components_dry_run",
+      "file_type": "rationale",
+      "norm_label": "test adding components in dry run mode.",
+      "source_file": "skills/optional/frontend-design/ui-styling/scripts/tests/test_shadcn_add.py",
+      "source_location": "L147"
     },
     {
       "id": "skills_optional_agent_architecture_self_improvement_loops_skill",
@@ -66125,62 +66161,73 @@
     },
     {
       "source": "changelog_0_1_0_2026_11_16",
-      "target": "changelog_added_108",
+      "target": "changelog_added_132",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L108",
+      "source_location": "L132",
       "weight": 1.0
     },
     {
       "source": "changelog_0_3_0_2026_11_16",
-      "target": "changelog_added_99",
+      "target": "changelog_added_123",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L99",
+      "source_location": "L123",
       "weight": 1.0
     },
     {
       "source": "changelog_0_3_1_2026_11_19_release_candidate_pending_gate_04",
-      "target": "changelog_added_81",
+      "target": "changelog_added_105",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L81",
+      "source_location": "L105",
       "weight": 1.0
     },
     {
       "source": "changelog_0_3_1_2026_11_19_release_candidate_pending_gate_04",
-      "target": "changelog_changed_88",
+      "target": "changelog_changed_112",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L88",
+      "source_location": "L112",
       "weight": 1.0
     },
     {
       "source": "changelog_0_4_0_2026_11_19",
-      "target": "changelog_added_63",
+      "target": "changelog_added_87",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L63",
+      "source_location": "L87",
       "weight": 1.0
     },
     {
       "source": "changelog_0_4_0_2026_11_19",
-      "target": "changelog_changed_73",
+      "target": "changelog_changed_97",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L97",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_0_5_0_2026_11_20",
+      "target": "changelog_added_73",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -66191,46 +66238,35 @@
     },
     {
       "source": "changelog_0_5_0_2026_11_20",
-      "target": "changelog_added_49",
+      "target": "changelog_changed_80",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L49",
-      "weight": 1.0
-    },
-    {
-      "source": "changelog_0_5_0_2026_11_20",
-      "target": "changelog_changed_56",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "CHANGELOG.md",
-      "source_location": "L56",
+      "source_location": "L80",
       "weight": 1.0
     },
     {
       "source": "changelog_0_6_0_2026_11_22",
-      "target": "changelog_added_37",
+      "target": "changelog_added_61",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L37",
+      "source_location": "L61",
       "weight": 1.0
     },
     {
       "source": "changelog_0_6_0_2026_11_22",
-      "target": "changelog_fixed_40",
+      "target": "changelog_fixed_64",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L40",
+      "source_location": "L64",
       "weight": 1.0
     },
     {
@@ -66241,7 +66277,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L22",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -66252,7 +66288,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L28",
+      "source_location": "L52",
       "weight": 1.0
     },
     {
@@ -66263,7 +66299,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L10",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -66274,62 +66310,29 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L15",
+      "source_location": "L39",
       "weight": 1.0
     },
     {
-      "source": "changelog_changelog",
-      "target": "changelog_0_1_0_2026_11_16",
+      "source": "changelog_0_7_2_2026_11_30",
+      "target": "changelog_added_fixed",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L106",
+      "source_location": "L10",
       "weight": 1.0
     },
     {
-      "source": "changelog_changelog",
-      "target": "changelog_0_7_0_2026_11_24",
+      "source": "changelog_0_7_2_2026_11_30",
+      "target": "changelog_migration_guide_git_pypi_package",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L20",
-      "weight": 1.0
-    },
-    {
-      "source": "changelog_changelog",
-      "target": "changelog_0_6_0_2026_11_22",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "CHANGELOG.md",
-      "source_location": "L35",
-      "weight": 1.0
-    },
-    {
-      "source": "changelog_changelog",
-      "target": "changelog_0_5_0_2026_11_20",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "CHANGELOG.md",
-      "source_location": "L47",
-      "weight": 1.0
-    },
-    {
-      "source": "changelog_changelog",
-      "target": "changelog_0_4_0_2026_11_19",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "CHANGELOG.md",
-      "source_location": "L61",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -66340,18 +66343,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L79",
-      "weight": 1.0
-    },
-    {
-      "source": "changelog_changelog",
-      "target": "changelog_0_7_1_2026_11_24",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "CHANGELOG.md",
-      "source_location": "L8",
+      "source_location": "L103",
       "weight": 1.0
     },
     {
@@ -66362,7 +66354,84 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "CHANGELOG.md",
-      "source_location": "L97",
+      "source_location": "L121",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_changelog",
+      "target": "changelog_0_1_0_2026_11_16",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L130",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_changelog",
+      "target": "changelog_0_7_1_2026_11_24",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_changelog",
+      "target": "changelog_0_7_0_2026_11_24",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L44",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_changelog",
+      "target": "changelog_0_6_0_2026_11_22",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L59",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_changelog",
+      "target": "changelog_0_5_0_2026_11_20",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L71",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_changelog",
+      "target": "changelog_0_7_2_2026_11_30",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "changelog_changelog",
+      "target": "changelog_0_4_0_2026_11_19",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "CHANGELOG.md",
+      "source_location": "L85",
       "weight": 1.0
     },
     {
@@ -71917,7 +71986,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L122",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -71939,7 +72008,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L142",
+      "source_location": "L146",
       "weight": 1.0
     },
     {
@@ -71950,7 +72019,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L163",
+      "source_location": "L167",
       "weight": 1.0
     },
     {
@@ -71994,7 +72063,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L114",
+      "source_location": "L118",
       "weight": 1.0
     },
     {
@@ -107711,7 +107780,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L148",
+      "source_location": "L152",
       "weight": 1.0
     },
     {
@@ -107722,7 +107791,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L149",
+      "source_location": "L153",
       "weight": 1.0
     },
     {
@@ -107733,7 +107802,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L152",
+      "source_location": "L156",
       "weight": 1.0
     },
     {
@@ -107744,7 +107813,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L153",
+      "source_location": "L157",
       "weight": 1.0
     },
     {
@@ -107755,7 +107824,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L154",
+      "source_location": "L158",
       "weight": 1.0
     },
     {
@@ -107766,7 +107835,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L155",
+      "source_location": "L159",
       "weight": 1.0
     },
     {
@@ -107777,7 +107846,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L156",
+      "source_location": "L160",
       "weight": 1.0
     },
     {
@@ -107788,7 +107857,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L157",
+      "source_location": "L161",
       "weight": 1.0
     },
     {
@@ -107799,7 +107868,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L158",
+      "source_location": "L162",
       "weight": 1.0
     },
     {
@@ -107810,7 +107879,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "README.md",
-      "source_location": "L159",
+      "source_location": "L163",
       "weight": 1.0
     },
     {
@@ -109877,5 +109946,5 @@
     }
   ],
   "hyperedges": [],
-  "built_at_commit": "f13e4c814dc4d744b056173300fea94c47fe6f95"
+  "built_at_commit": "56499c20a03fb04d162cbca2ce3044aef56a6e2f"
 }

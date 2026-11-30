@@ -130,11 +130,41 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.check-version.outputs.tag }}
           VERSION: ${{ needs.check-version.outputs.version }}
+          PYPI_ENABLED: ${{ vars.PYPI_PUBLISH_ENABLED }}
         run: |
           sha256sum dist/* > dist/SHA256SUMS.txt
+          python -c '
+          import os, pathlib, re
+          ver = os.environ["VERSION"]
+          tag = os.environ["TAG"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          pypi_on = os.environ.get("PYPI_ENABLED") == "true"
+          changelog = pathlib.Path("CHANGELOG.md").read_text(encoding="utf-8")
+          m = re.search(rf"^## \[{re.escape(ver)}\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S)
+          section = m.group(1).strip() if m else f"Automated release for `{tag}`."
+          install_block = (
+              "### Install / Upgrade (`PyPI`)\n"
+              "```bash\n"
+              "pipx install ai-engineering-framework          # New install\n"
+              "pipx upgrade ai-engineering-framework          # Upgrade existing PyPI install\n"
+              "pipx install --force ai-engineering-framework  # One-time migration from git+https://...\n"
+              "uvx ai-engineering-framework init .            # Zero-install run\n"
+              "```\n"
+              "Inside any existing consumer repo, run `aief update .` afterwards (non-destructive).\n"
+              if pypi_on else
+              "### Install / Upgrade (`GitHub`)\n"
+              "```bash\n"
+              f"pipx install --force git+https://github.com/{repo}.git@{tag}\n"
+              f"uvx --refresh --from git+https://github.com/{repo}.git@{tag} aief init .\n"
+              "```\n"
+              "*(Once `PYPI_PUBLISH_ENABLED=true` is enabled, migrate with `pipx install --force ai-engineering-framework` and then use `pipx upgrade ai-engineering-framework`.)*\n"
+          )
+          notes = f"{section}\n\n---\n\n{install_block}"
+          pathlib.Path("release_notes.md").write_text(notes, encoding="utf-8")
+          '
           gh release create "$TAG" dist/* \
             --title "AI Engineering Framework ${TAG}" \
-            --notes "Automated release triggered by version bump to \`${VERSION}\` on \`main\`. Run this release via \`uvx --refresh --from git+https://github.com/${GITHUB_REPOSITORY}.git@${TAG} aief init .\` (or \`aief update .\`), or install/upgrade globally to latest \`main\` via \`pipx install --force git+https://github.com/${GITHUB_REPOSITORY}.git\` (pin \`@${TAG}\` for this exact tag)."
+            --notes-file release_notes.md
 
   publish-pypi:
     name: Publish to PyPI (OIDC Trusted Publisher)

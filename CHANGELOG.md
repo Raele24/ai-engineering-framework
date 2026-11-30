@@ -5,6 +5,30 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ---
 
+## [0.7.2] - 2026-11-30
+
+### Added & Fixed
+- **Mandatory Subagent Skill Propagation & UI Anti-Slop (`anti-slop/SKILL.md`, `compose.py`, `sync_adapters.py`, `agents/*.md`, `test_22`):** Expanded `skills/core/anti-slop/SKILL.md` with explicit **Banned UI & Interface Slop Patterns** (forbidding unrequested colored status banners, obvious explanatory subtitles, and template callout boxes); required parent orchestrators to pass `<role>.md` and active `required_skills` `SKILL.md` paths (`tdd-cycle`, `anti-slop`, UI/stack skills) inside every subagent prompt before editing; filtered `render_platform_agent_files()` per role and `disabled.*` controls; fixed `_resolve_skill_source_dir()` so standalone `compose.py` preserves fresh projected skills instead of overwriting them from stale `~/.cache/aief` bundles (`91/91` automated tests passing).
+- **PyPI Package Release Notes & Migration Guide (`.github/workflows/release-on-version-bump.yml`):** GitHub Releases now render the matching `CHANGELOG.md` section plus PyPI install/upgrade commands.
+
+### Migration Guide (Git -> PyPI Package)
+If you previously installed `aief` from GitHub (`pipx install git+https://github.com/Raele24/ai-engineering-framework.git`):
+1. **One-time switch to PyPI:**
+   ```bash
+   pipx install --force ai-engineering-framework
+   ```
+2. **All future CLI upgrades:**
+   ```bash
+   pipx upgrade ai-engineering-framework
+   ```
+3. **Update each consumer project (non-destructive, preserves `.aief/custom/` & `config.json`):**
+   ```bash
+   aief update .
+   ```
+*(Zero-install option: `uvx ai-engineering-framework init .` or `uvx ai-engineering-framework update .`.)*
+
+---
+
 ## [0.7.1] - 2026-11-24
 
 ### Fixed

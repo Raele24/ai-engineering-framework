@@ -9,7 +9,7 @@ import shutil
 import tempfile
 import zipfile
 
-__version__ = "0.7.1"
+__version__ = "0.7.2"
 
 
 def _default_cache_root() -> Path:

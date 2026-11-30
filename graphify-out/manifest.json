@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "scripts/bootstrap.py": {
-    "mtime": 1795870409.7208116,
-    "seen": 1795870801.1658547,
-    "ast_hash": "f9b95ff12b7675a8b3506cae2844a8aa",
+    "mtime": 1796035003.5261774,
+    "seen": 1796035127.813956,
+    "ast_hash": "01e7cec42d4b8636a000b1233b699b7a",
     "semantic_hash": ""
   },
   "scripts/sync_adapters.py": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "skills/registry.json": {
-    "mtime": 1795870665.8534148,
-    "seen": 1795870801.1658762,
-    "ast_hash": "54f488fdc7281ff1122f6ca8d34b840c",
+    "mtime": 1796035006.4270217,
+    "seen": 1796035127.8139873,
+    "ast_hash": "fb4c2bd956c796e1eae7aa750dd49ae1",
     "semantic_hash": ""
   },
   "templates/HANDOFF_PACKET.template.json": {
@@ -78,9 +78,9 @@
     "semantic_hash": ""
   },
   "templates/project.framework.json": {
-    "mtime": 1795870409.7354174,
-    "seen": 1795870801.1658773,
-    "ast_hash": "a6d34e7ef30f237491c3ad2c2d3bc4b2",
+    "mtime": 1796035004.9745388,
+    "seen": 1796035127.8139894,
+    "ast_hash": "532fe17264bcfa6df8836f6598ee4f7e",
     "semantic_hash": ""
   },
   "tests/test_framework.py": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   ".github/copilot-instructions.md": {
-    "mtime": 1795871127.513546,
-    "seen": 1795885238.4237988,
-    "ast_hash": "a0c52e48f4ccb19c4837c45fc9fc8902",
+    "mtime": 1796035016.637135,
+    "seen": 1796035127.8139997,
+    "ast_hash": "f459f2a17940cd131e0c45cdb1e3e910",
     "semantic_hash": ""
   },
   ".github/workflows/ci-validate.yml": {
@@ -126,21 +126,21 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1795871127.5145473,
-    "seen": 1795885238.4238017,
-    "ast_hash": "7b56ea568a08df0adc4abf14e2a33528",
+    "mtime": 1796035016.637135,
+    "seen": 1796035127.8140023,
+    "ast_hash": "b21f9635eb6bf460cb112318af200887",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795871127.5145473,
-    "seen": 1795885238.4238029,
-    "ast_hash": "78d4c907dde4b154654792b900d4033c",
+    "mtime": 1796035016.637135,
+    "seen": 1796035127.814004,
+    "ast_hash": "1ad6261dae61c9949dd18106729310f9",
     "semantic_hash": ""
   },
   "GEMINI.md": {
-    "mtime": 1795871127.5150514,
-    "seen": 1795885238.4238033,
-    "ast_hash": "ddfaf9d9bac6aaf8326db3ee23006911",
+    "mtime": 1796035016.6386461,
+    "seen": 1796035127.8140044,
+    "ast_hash": "e494728928b3301e005a5232a4594a3c",
     "semantic_hash": ""
   },
   "PROJECT_CHARTER.md": {
@@ -150,15 +150,15 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "mtime": 1795870409.6505728,
-    "seen": 1795870801.165889,
-    "ast_hash": "d007b17dea0c1bc151d35f8b67ccf118",
+    "mtime": 1796035009.2969105,
+    "seen": 1796035127.8140059,
+    "ast_hash": "93787055f7a0a676cb69770626bcccd9",
     "semantic_hash": ""
   },
   "adapters/antigravity/rules/framework-core.md": {
-    "mtime": 1795871127.5150514,
-    "seen": 1795885238.4238055,
-    "ast_hash": "181f67177f896eb9c6d8daee3f020c7a",
+    "mtime": 1796035016.6386461,
+    "seen": 1796035127.8140063,
+    "ast_hash": "2a31db8e44d8f26660c55d88186df8da",
     "semantic_hash": ""
   },
   "adapters/claude-code/agents/code-reviewer.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "adapters/copilot/framework.instructions.md": {
-    "mtime": 1795871127.522559,
-    "seen": 1795885238.4238222,
-    "ast_hash": "83ec46b459982b4c4f6a3f00c58977b0",
+    "mtime": 1796035016.6431968,
+    "seen": 1796035127.8140223,
+    "ast_hash": "886c791b3a229b98b138d567b0ea1d57",
     "semantic_hash": ""
   },
   "adapters/copilot/grill-me.prompt.md": {
@@ -1200,15 +1200,15 @@
     "semantic_hash": ""
   },
   ".agents/rules/framework-core.md": {
-    "mtime": 1795871127.513546,
-    "seen": 1795885238.4237957,
-    "ast_hash": "cebd0363f19e1219ada7179b418376d6",
+    "mtime": 1796035016.636621,
+    "seen": 1796035127.8139963,
+    "ast_hash": "a60bf1c3364f259ceed2d780735f912b",
     "semantic_hash": ""
   },
   "aief_cli/__init__.py": {
-    "mtime": 1795870409.6759148,
-    "seen": 1795870801.165849,
-    "ast_hash": "ee1b1023461269cad4cdbabb84f8eb9c",
+    "mtime": 1796035002.5909958,
+    "seen": 1796035127.8139477,
+    "ast_hash": "902fc52f3e158590b7b24d6787d19d1e",
     "semantic_hash": ""
   },
   "aief_cli/cli.py": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "pyproject.toml": {
-    "mtime": 1795870409.7198112,
-    "seen": 1795870801.1658542,
-    "ast_hash": "86d4e17b4509be566c2f926279cc2ad2",
+    "mtime": 1796035001.3712692,
+    "seen": 1796035127.813955,
+    "ast_hash": "0c22e1e787ef0d960ef36efbd00a4eff",
     "semantic_hash": ""
   },
   "scripts/compose.py": {
@@ -1314,15 +1314,15 @@
     "semantic_hash": ""
   },
   ".github/workflows/release-on-version-bump.yml": {
-    "mtime": 1795870409.600741,
-    "seen": 1795870801.1658852,
-    "ast_hash": "428062c727681ca1c484c555cc8f2730",
+    "mtime": 1796035000.5305738,
+    "seen": 1796035127.8140008,
+    "ast_hash": "a984acceb39b6de64e6f4918becafe10",
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1795870409.622271,
-    "seen": 1795870801.1658869,
-    "ast_hash": "890ba0e0da27788e008782d27c01c86f",
+    "mtime": 1796035007.8567684,
+    "seen": 1796035127.814003,
+    "ast_hash": "015d9532242fc2004d5805fefe8b047b",
     "semantic_hash": ""
   },
   "docs/CUSTOMIZATION_GUIDE.md": {

@@ -36,22 +36,21 @@ python -m unittest discover -s tests -v
 The framework ships standard PEP 517 metadata ([`pyproject.toml`](../pyproject.toml), [`setup.py`](../setup.py)) exposing the zero-dependency **`aief`** CLI ([`aief_cli/cli.py`](../aief_cli/cli.py)):
 
 ```bash
-# Zero-install run directly from latest GitHub `main` (with uvx --refresh)
-uvx --refresh --from git+https://github.com/Raele24/ai-engineering-framework.git aief init .
+# PyPI package (recommended):
+pipx install ai-engineering-framework          # First-time global install
+pipx upgrade ai-engineering-framework          # Future upgrades
+pipx install --force ai-engineering-framework  # One-time migration from git+https://...
+uvx ai-engineering-framework init .            # Zero-install run
 
-# Or install / upgrade globally in isolation to latest `main` via pipx (--force refreshes same-version builds)
-pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git
+# Fallback from GitHub main or specific release tag:
+# pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git
+# pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git@v0.7.2
+
 aief init .                  # Interactive wizard on TTY (or --yes / non-TTY for zero-flag defaults)
 aief init . --yes --no-import # Non-interactive bootstrap without legacy instruction auto-import
 aief compose .               # Re-compose after editing .aief/custom/ or .aief/config.json
 aief update .                # Non-destructively upgrade consumer framework files
 aief validate . --mode consumer
-
-# Pin a specific release tag if needed:
-# pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git@v0.7.1
-
-# Or from PyPI once published (when vars.PYPI_PUBLISH_ENABLED == 'true')
-uvx ai-engineering-framework init .
 ```
 
 > [!NOTE]

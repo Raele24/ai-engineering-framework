@@ -47,8 +47,8 @@ Defaults applied automatically when flags are omitted:
 ### Updating Later Without Losing Customizations
 ```powershell
 python /path/to/ai-engineering-framework/scripts/bootstrap.py /path/to/my-project --update
-# Or refresh global `aief` CLI to latest `main` and update:
-pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git
+# Or upgrade global `aief` CLI from PyPI (one-time switch from git+https://: `pipx install --force ai-engineering-framework`):
+pipx upgrade ai-engineering-framework
 aief update /path/to/my-project
 ```
 - Preserves `.aief/custom/` and `.aief/config.json` (`disabled.*`, `customizations.*`).
