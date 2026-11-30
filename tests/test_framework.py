@@ -68,7 +68,7 @@ class TestAIEngineeringFramework(unittest.TestCase):
         ]:
             self.assertIn(expected_role, agent_names, f"Missing canonical agent '{expected_role}'")
         skills = registry.get("skills", [])
-        self.assertEqual(len(skills), 37, "Expected 37 curated skills in skills/registry.json")
+        self.assertEqual(len(skills), 39, "Expected 39 curated skills in skills/registry.json")
 
         skill_names = {s["name"] for s in skills}
         for must_have in [

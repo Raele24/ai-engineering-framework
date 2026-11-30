@@ -14,6 +14,7 @@ approval_gates: []
 
 ## 1. Responsibilities
 - Before writing UI code or tests, read all active `required_skills` `SKILL.md` files (explicitly `tdd-cycle`, `anti-slop`, `web-design-guidelines`, `ui-ux-pro-max`, plus any task-assigned UI skills).
+- **Frontend Skill Routing (Zero Token Waste):** Follow `ui-ux-pro-max` for tokens/stack rules, `taste-skill` (if enabled) for art direction/motion dials, `modern-web-guidance` (if enabled) on demand for native `<dialog>`/Popover/Anchor Positioning APIs, and `anti-slop` for zero UI slop.
 - Implement UI components, design tokens, client state management, forms, routing, and accessibility attributes following `docs/design/05-design-spec.md`, strict **Red -> Green -> Refactor** TDD (`Phase 9`), and `anti-slop` UI restraint (zero unrequested colored status banners, obvious explanatory subtitles, or template helper boxes).
 - Implement every specified UI state (`loading`, `empty`, `error`, `disabled`) without leaving dead buttons or hardcoded mock data.
 - Operate strictly within assigned frontend `target_files` so parallel backend/AI workers remain isolated.

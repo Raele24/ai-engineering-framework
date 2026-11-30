@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "scripts/bootstrap.py": {
-    "mtime": 1796035003.5261774,
-    "seen": 1796035127.813956,
-    "ast_hash": "01e7cec42d4b8636a000b1233b699b7a",
+    "mtime": 1796037279.4080389,
+    "seen": 1796037412.797832,
+    "ast_hash": "2fa64db71853bdb6e3a3157e6d0ef5bc",
     "semantic_hash": ""
   },
   "scripts/sync_adapters.py": {
@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "skills/registry.json": {
-    "mtime": 1796035006.4270217,
-    "seen": 1796035127.8139873,
-    "ast_hash": "fb4c2bd956c796e1eae7aa750dd49ae1",
+    "mtime": 1796037283.7580125,
+    "seen": 1796037412.797865,
+    "ast_hash": "58dac4b4cc661c959752d3accb241a5c",
     "semantic_hash": ""
   },
   "templates/HANDOFF_PACKET.template.json": {
@@ -78,15 +78,15 @@
     "semantic_hash": ""
   },
   "templates/project.framework.json": {
-    "mtime": 1796035004.9745388,
-    "seen": 1796035127.8139894,
-    "ast_hash": "532fe17264bcfa6df8836f6598ee4f7e",
+    "mtime": 1796037280.593571,
+    "seen": 1796037412.7978668,
+    "ast_hash": "d3485872fcbe3c7a1b07c8b9878b7413",
     "semantic_hash": ""
   },
   "tests/test_framework.py": {
-    "mtime": 1795870409.7354174,
-    "seen": 1795870801.1658778,
-    "ast_hash": "aa061edaf22b593df73987fcb6a139a6",
+    "mtime": 1796036734.802965,
+    "seen": 1796037037.9767191,
+    "ast_hash": "264969797004a589ed7550765ed03b5a",
     "semantic_hash": ""
   },
   ".github/ISSUE_TEMPLATE/bug_report.yml": {
@@ -108,9 +108,9 @@
     "semantic_hash": ""
   },
   ".github/copilot-instructions.md": {
-    "mtime": 1796035016.637135,
-    "seen": 1796035127.8139997,
-    "ast_hash": "f459f2a17940cd131e0c45cdb1e3e910",
+    "mtime": 1796037298.985415,
+    "seen": 1796037412.7978761,
+    "ast_hash": "5eca6d6f7db38a5e32c915c5c84bb7e0",
     "semantic_hash": ""
   },
   ".github/workflows/ci-validate.yml": {
@@ -126,21 +126,21 @@
     "semantic_hash": ""
   },
   "AGENTS.md": {
-    "mtime": 1796035016.637135,
-    "seen": 1796035127.8140023,
-    "ast_hash": "b21f9635eb6bf460cb112318af200887",
+    "mtime": 1796037298.985415,
+    "seen": 1796037412.7978792,
+    "ast_hash": "7f6eedf31651e46cdcc1a38e910277f5",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1796035016.637135,
-    "seen": 1796035127.814004,
-    "ast_hash": "1ad6261dae61c9949dd18106729310f9",
+    "mtime": 1796037298.9869237,
+    "seen": 1796037412.797881,
+    "ast_hash": "b1952ffc0ef90ce52aeb026ffd81dca2",
     "semantic_hash": ""
   },
   "GEMINI.md": {
-    "mtime": 1796035016.6386461,
-    "seen": 1796035127.8140044,
-    "ast_hash": "e494728928b3301e005a5232a4594a3c",
+    "mtime": 1796037298.9869237,
+    "seen": 1796037412.7978814,
+    "ast_hash": "fc4cd2ce18858ffa71f964cebe0307e6",
     "semantic_hash": ""
   },
   "PROJECT_CHARTER.md": {
@@ -156,9 +156,9 @@
     "semantic_hash": ""
   },
   "adapters/antigravity/rules/framework-core.md": {
-    "mtime": 1796035016.6386461,
-    "seen": 1796035127.8140063,
-    "ast_hash": "2a31db8e44d8f26660c55d88186df8da",
+    "mtime": 1796037298.9869237,
+    "seen": 1796037412.7978835,
+    "ast_hash": "ab1b69dd244866e09ce159e843fdde55",
     "semantic_hash": ""
   },
   "adapters/claude-code/agents/code-reviewer.md": {
@@ -192,9 +192,9 @@
     "semantic_hash": ""
   },
   "adapters/copilot/framework.instructions.md": {
-    "mtime": 1796035016.6431968,
-    "seen": 1796035127.8140223,
-    "ast_hash": "886c791b3a229b98b138d567b0ea1d57",
+    "mtime": 1796037298.9904277,
+    "seen": 1796037412.7979014,
+    "ast_hash": "6796790e4afb94d9e52fa2d1ac572abf",
     "semantic_hash": ""
   },
   "adapters/copilot/grill-me.prompt.md": {
@@ -294,15 +294,15 @@
     "semantic_hash": ""
   },
   "docs/GETTING_STARTED.md": {
-    "mtime": 1795870409.678449,
-    "seen": 1795870801.1659203,
-    "ast_hash": "879fe5849ce42fd75a40da7e74e9111a",
+    "mtime": 1796035341.653745,
+    "seen": 1796037037.976773,
+    "ast_hash": "abe2eae9293571b50621e48952531c1f",
     "semantic_hash": ""
   },
   "docs/INSTALLATION.md": {
-    "mtime": 1795870409.678449,
-    "seen": 1795870801.1659207,
-    "ast_hash": "9e5f4635622afe42a0d63269be7bea4f",
+    "mtime": 1796035340.7276473,
+    "seen": 1796037037.9767737,
+    "ast_hash": "139d7e2fd35e3458890e44b801e35191",
     "semantic_hash": ""
   },
   "docs/ROADMAP.md": {
@@ -1194,21 +1194,21 @@
     "semantic_hash": ""
   },
   "tests/test_m7_hardening.py": {
-    "mtime": 1795870409.7359211,
-    "seen": 1795870801.165879,
-    "ast_hash": "0ebd655bb68ca9e892a03eeb994ce017",
+    "mtime": 1796036738.3072722,
+    "seen": 1796037037.976721,
+    "ast_hash": "ae6ac43c2ad38e34c97198fdf59ffb9a",
     "semantic_hash": ""
   },
   ".agents/rules/framework-core.md": {
-    "mtime": 1796035016.636621,
-    "seen": 1796035127.8139963,
-    "ast_hash": "a60bf1c3364f259ceed2d780735f912b",
+    "mtime": 1796037298.985415,
+    "seen": 1796037412.7978735,
+    "ast_hash": "1bd86f32a955e0b05c51fbdd3bed9aef",
     "semantic_hash": ""
   },
   "aief_cli/__init__.py": {
-    "mtime": 1796035002.5909958,
-    "seen": 1796035127.8139477,
-    "ast_hash": "902fc52f3e158590b7b24d6787d19d1e",
+    "mtime": 1796037278.6100204,
+    "seen": 1796037412.797823,
+    "ast_hash": "29895758e4b6bc192997a2e5ed645956",
     "semantic_hash": ""
   },
   "aief_cli/cli.py": {
@@ -1224,9 +1224,9 @@
     "semantic_hash": ""
   },
   "pyproject.toml": {
-    "mtime": 1796035001.3712692,
-    "seen": 1796035127.813955,
-    "ast_hash": "0c22e1e787ef0d960ef36efbd00a4eff",
+    "mtime": 1796037277.744892,
+    "seen": 1796037412.7978306,
+    "ast_hash": "50f629752afc8fd61f40d6e355767636",
     "semantic_hash": ""
   },
   "scripts/compose.py": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "tests/test_m10_custom_composition.py": {
-    "mtime": 1795871237.7729557,
-    "seen": 1795885238.4237912,
-    "ast_hash": "966437c02a817e59960132de9567a5f5",
+    "mtime": 1796036736.1302197,
+    "seen": 1796037037.9767199,
+    "ast_hash": "94c1bfd22d3c1eb97685b979eae310c2",
     "semantic_hash": ""
   },
   "tests/test_m9_agent_platform_contracts.py": {
@@ -1296,9 +1296,9 @@
     "semantic_hash": ""
   },
   "tests/test_m9_capabilities.py": {
-    "mtime": 1795870409.7672207,
-    "seen": 1795870801.16588,
-    "ast_hash": "7577aa0736ceb133a53937853464eb32",
+    "mtime": 1796036740.095402,
+    "seen": 1796037037.9767227,
+    "ast_hash": "e1594c07fd1b5008a0061b7a266e4ef1",
     "semantic_hash": ""
   },
   "tests/test_m9_isolation_operations.py": {
@@ -1308,9 +1308,9 @@
     "semantic_hash": ""
   },
   "tests/test_m9_projection_lifecycle.py": {
-    "mtime": 1795870409.7727716,
-    "seen": 1795870801.1658816,
-    "ast_hash": "0d2ab94bd55909d2187d0fedc73fc899",
+    "mtime": 1796036920.0353498,
+    "seen": 1796037037.9767244,
+    "ast_hash": "37d943af58ba931d2d5c551633a0186c",
     "semantic_hash": ""
   },
   ".github/workflows/release-on-version-bump.yml": {
@@ -1320,15 +1320,15 @@
     "semantic_hash": ""
   },
   "CHANGELOG.md": {
-    "mtime": 1796035007.8567684,
-    "seen": 1796035127.814003,
-    "ast_hash": "015d9532242fc2004d5805fefe8b047b",
+    "mtime": 1796037284.6623535,
+    "seen": 1796037412.7978804,
+    "ast_hash": "67b36d41ef0be6cfbe3a3b893722f07a",
     "semantic_hash": ""
   },
   "docs/CUSTOMIZATION_GUIDE.md": {
-    "mtime": 1795870409.6769433,
-    "seen": 1795870801.1659195,
-    "ast_hash": "6daf524fb7cc5cdf2bd53ccf6e9ad099",
+    "mtime": 1796035343.0242598,
+    "seen": 1796037037.9767725,
+    "ast_hash": "0856f923bcd75f93060e1fd4a1f7cd8c",
     "semantic_hash": ""
   },
   "docs/README.md": {
@@ -1512,15 +1512,15 @@
     "semantic_hash": ""
   },
   "agents/frontend-engineer.md": {
-    "mtime": 1795870584.1046414,
-    "seen": 1795870801.1659124,
-    "ast_hash": "1a68187becc3af8c8138036387ab6594",
+    "mtime": 1796036710.8558748,
+    "seen": 1796037037.976762,
+    "ast_hash": "a8b2f2526905c87fe3cf12b94aee7f53",
     "semantic_hash": ""
   },
   "agents/ui-ux-designer.md": {
-    "mtime": 1795870585.0425508,
-    "seen": 1795870801.1659157,
-    "ast_hash": "4132fe81e2f82d84cbfd0e4086cb4ae6",
+    "mtime": 1796036709.7864983,
+    "seen": 1796037037.9767673,
+    "ast_hash": "dad827989a23b239fa3490886eb357dd",
     "semantic_hash": ""
   },
   "adapters/claude-code/agents/ai-engineer.md": {
@@ -1731,6 +1731,18 @@
     "mtime": 1795870409.7329118,
     "seen": 1795870801.1659882,
     "ast_hash": "d7fb3d2ea85706944ec8609949c3a851",
+    "semantic_hash": ""
+  },
+  "skills/optional/frontend-design/modern-web-guidance/SKILL.md": {
+    "mtime": 1796036815.6014132,
+    "seen": 1796037037.9768558,
+    "ast_hash": "7250520244c3847ff33c6703ea019228",
+    "semantic_hash": ""
+  },
+  "skills/optional/frontend-design/taste-skill/SKILL.md": {
+    "mtime": 1796036816.5346074,
+    "seen": 1796037037.9768565,
+    "ast_hash": "c3aa920536c13c135792f8d82f111d61",
     "semantic_hash": ""
   }
 }

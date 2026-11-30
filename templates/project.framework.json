@@ -1,6 +1,6 @@
 {
   "$schema": "./core/schemas/framework-config.schema.json",
-  "frameworkVersion": "0.7.2",
+  "frameworkVersion": "0.7.3",
   "projectName": "ai-engineering-framework",
   "workflowProfile": "full",
   "enabledPlatforms": [
@@ -35,7 +35,9 @@
       "angular-new-app",
       "web-design-guidelines",
       "canvas-design",
-      "ui-styling"
+      "ui-styling",
+      "modern-web-guidance",
+      "taste-skill"
     ],
     "growthMedia": [],
     "backendDotnet": [

@@ -1,8 +1,8 @@
 {
   "schema_version": "2.0.0",
-  "framework_version": "0.7.2",
+  "framework_version": "0.7.3",
   "description": "Central registry of First-Party, Vendored Third-Party, and External Tool Bridge skills in the AI Engineering Framework",
-  "total_skills": 37,
+  "total_skills": 39,
   "skills": [
     {
       "name": "grill-me",
@@ -1323,6 +1323,75 @@
         10
       ],
       "sha256": "485829f0641994e26835fd997ee9df19ce716f20077ba40fcdac470091881ec3"
+    },
+    {
+      "name": "modern-web-guidance",
+      "description": "Query-on-demand Google Chrome Modern Web Guidance for Baseline HTML/CSS/Web APIs (<dialog>, Popover API, CSS Anchor Positioning, INP/LCP, CSP/WebAuthn) without legacy JS hacks.",
+      "version": "1.0.0",
+      "source": "https://developer.chrome.com/docs/modern-web-guidance",
+      "license": "Apache-2.0",
+      "category": "ui-ux-design",
+      "tier": "optional-frontend",
+      "origin_type": "external-bridge",
+      "priority": "P1",
+      "path": "skills/optional/frontend-design/modern-web-guidance/SKILL.md",
+      "upstream_preserved_path": null,
+      "platforms": [
+        "antigravity",
+        "copilot",
+        "claude-code",
+        "codex",
+        "gemini-cli"
+      ],
+      "requires_tools": [
+        "read_file",
+        "run_command"
+      ],
+      "dependencies": [],
+      "security_scope": "read-only",
+      "default_enabled": false,
+      "workflow_phases": [
+        4,
+        5,
+        9,
+        10,
+        11
+      ],
+      "sha256": "de28ff6b98e323fee4bc1963a657baf1b844c7b39c662cee766633ce3ee4ed0a"
+    },
+    {
+      "name": "taste-skill",
+      "description": "High-craft frontend art direction skill (brief inference, variance/motion/density dials, authentic typography, anti-template layout) for landing pages and modern UI redesigns.",
+      "version": "1.0.0",
+      "source": "https://github.com/leonxlnx/taste-skill",
+      "license": "MIT",
+      "category": "ui-ux-design",
+      "tier": "optional-frontend",
+      "origin_type": "vendored-third-party",
+      "priority": "P1",
+      "path": "skills/optional/frontend-design/taste-skill/SKILL.md",
+      "upstream_preserved_path": null,
+      "platforms": [
+        "antigravity",
+        "copilot",
+        "claude-code",
+        "codex",
+        "gemini-cli"
+      ],
+      "requires_tools": [
+        "read_file",
+        "write_file",
+        "edit_file"
+      ],
+      "dependencies": [],
+      "security_scope": "workspace-write",
+      "default_enabled": false,
+      "workflow_phases": [
+        4,
+        5,
+        9
+      ],
+      "sha256": "200ff6c08fb86b0ae334dae704425ecb9ae2123e3eadb628d191ffbd2aba3c4f"
     }
   ]
 }

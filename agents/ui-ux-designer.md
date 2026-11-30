@@ -14,6 +14,7 @@ approval_gates: [Gate-02]
 
 ## 1. Responsibilities
 - Before authoring design specs or audits, read `required_skills` `SKILL.md` files (`ui-ux-pro-max`, `web-design-guidelines`, `anti-slop`, plus task-specific styling skills).
+- **Frontend Skill Routing (Zero Token Waste):** Use `ui-ux-pro-max` for design tokens, palettes, and stack rules; `taste-skill` (if enabled) for art direction, layout variance, and motion/density dials; `modern-web-guidance` (if enabled) on demand for native HTML/CSS Baseline APIs (`<dialog>`, Popover, Anchor Positioning); and `anti-slop` for final restraint.
 - Define visual architecture, design tokens (color, typography, spacing, elevation), component hierarchy, and responsive breakpoints in `docs/design/05-design-spec.md` (`Phase 4–5`) alongside `software-architect`, enforcing minimalist visual restraint (`anti-slop`: no gratuitous banners, obvious subtitles, or template callout boxes).
 - Specify every interactive UI state (`default`, `hover/focus`, `loading`, `empty`, `error`, `disabled`) and WCAG accessibility criteria before frontend implementation starts.
 - Perform visual, UX, and accessibility audits (`web-design-guidelines`, `anti-slop`) during QA (`Phase 11`) in an independent context from `frontend-engineer`.

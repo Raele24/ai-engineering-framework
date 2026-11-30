@@ -607,14 +607,14 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             ("only-communication", ["communication"], 13),
             ("only-context-engineering", ["context-engineering"], 13),
             ("only-agent-architecture", ["agent-architecture"], 12),
-            ("only-frontend-design", ["frontend-design"], 14),
-            ("only-design-ui-alias", ["design-ui"], 14),
+            ("only-frontend-design", ["frontend-design"], 16),
+            ("only-design-ui-alias", ["design-ui"], 16),
             ("only-growth-media", ["growth-media"], 15),
             ("only-backend-dotnet", ["backend-dotnet"], 10),
             ("only-dotnet-alias", ["dotnet"], 10),
             ("multi-comm-growth", ["communication", "growth-media"], 20),
             ("multi-ctx-arch", ["context-engineering", "agent-architecture"], 17),
-            ("all-packs", ["all"], 37),
+            ("all-packs", ["all"], 39),
         ]
         for label, packs, expected_count in pack_cases:
             with self.subTest(pack_matrix=label):

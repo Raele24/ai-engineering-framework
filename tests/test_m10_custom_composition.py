@@ -432,7 +432,7 @@ class TestM10CustomComposition(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
             reg = json.loads((target / ".aief" / "skills" / "registry.json").read_text(encoding="utf-8"))
-            self.assertEqual(reg["total_skills"], 37)
+            self.assertEqual(reg["total_skills"], 39)
             for sk in ("ui-styling", "dotnet-backend-patterns", "dotnet-best-practices"):
                 self.assertTrue((target / ".agents" / "skills" / sk / "SKILL.md").exists(), f"Missing .agents skill {sk}")
                 self.assertTrue((target / ".claude" / "skills" / sk / "SKILL.md").exists(), f"Missing .claude skill {sk}")

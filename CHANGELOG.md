@@ -5,6 +5,16 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ---
 
+## [0.7.3] - 2026-11-30
+
+### Added
+- **Frontend Design Pack Expansion (`37 -> 39` Skills):**
+  - Integrated **`modern-web-guidance`** (`skills/optional/frontend-design/modern-web-guidance/SKILL.md`, Apache-2.0): token-efficient query-on-demand CLI bridge (`npx modern-web-guidance@latest search/retrieve`) for native Baseline HTML/CSS/Web APIs (`<dialog>`, Popover API, CSS Anchor Positioning, INP/LCP, CSP/WebAuthn).
+  - Integrated **`taste-skill`** (`skills/optional/frontend-design/taste-skill/SKILL.md`, MIT): compact art direction, variance/motion/density dials, and anti-template layout rules.
+- **Zero-Token-Waste Frontend Skill Routing (`agents/ui-ux-designer.md`, `agents/frontend-engineer.md`):** Separated `ui-ux-pro-max` (tokens/palettes/stack), `taste-skill` (art direction/motion), `modern-web-guidance` (native browser APIs on demand), and `anti-slop` (restraint), with all `91/91` automated tests passing.
+
+---
+
 ## [0.7.2] - 2026-11-30
 
 ### Added & Fixed

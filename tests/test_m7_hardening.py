@@ -89,7 +89,7 @@ class TestM7FrameworkHardening(unittest.TestCase):
     def test_m7_02_optional_pack_filtering_four_scenarios(self) -> None:
         scenarios = [
             ("core-only", [], 8, {"ponytail", "grill-me", "tdd-cycle", "graphify"}, {"caveman", "ui-ux-pro-max", "evaluation", "seo-audit"}),
-            ("core-plus-design-ui", ["design-ui"], 14, {"ponytail", "ui-ux-pro-max", "angular-developer", "ui-styling"}, {"caveman", "evaluation", "seo-audit"}),
+            ("core-plus-design-ui", ["design-ui"], 16, {"ponytail", "ui-ux-pro-max", "angular-developer", "ui-styling"}, {"caveman", "evaluation", "seo-audit"}),
             (
                 "core-plus-context-and-agent",
                 ["context-engineering", "agent-architecture"],
@@ -100,7 +100,7 @@ class TestM7FrameworkHardening(unittest.TestCase):
             (
                 "all-packs",
                 ["communication", "context-engineering", "agent-architecture", "frontend-design", "growth-media", "backend-dotnet"],
-                37,
+                39,
                 {
                     "ponytail",
                     "caveman",
