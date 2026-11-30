@@ -67,7 +67,7 @@ The framework includes a deterministic, non-destructive installer (`scripts/boot
 ### 4.1 Command Syntax
 
 ```bash
-# Zero-flag install (all 5 platforms, all 37 skills, auto-detected stacks)
+# Zero-flag install (all 5 platforms, all 39 skills, auto-detected stacks)
 python scripts/bootstrap.py <PATH_TO_TARGET_PROJECT>
 
 # Full explicit syntax
@@ -96,7 +96,7 @@ python scripts/bootstrap.py \
 5. **Native Platform Skill Projections:** Derived dynamically from `core/platform-capabilities.json`, `bootstrap.py` projects physical copies of installed skills into `.agents/skills/<skill-name>/` (when any `.agents/skills`-consuming platform is enabled) and `.claude/skills/<skill-name>/` (when `claude-code` is enabled), excluding `UPSTREAM_SKILL.md` and `__pycache__/` while keeping attribution in `skills/`.
 
 *Supported pack names:* `all` *(default — all `37` skills across `6` optional packs + `8` core)*, `communication`, `context-engineering`, `agent-architecture`, `frontend-design` (alias `design-ui`), `growth-media`, `backend-dotnet` (alias `dotnet`), or `none` (core-only `8` skills).  
-*CLI Defaults (when flags are omitted):* positional target or `--target`, all `5` platforms (`antigravity,copilot,claude-code,codex,gemini-cli`), `--profile standard`, `--optional-packs all` (`37` skills; disable unwanted items via `disabled.*` in `.aief/config.json` or legacy `project.framework.json`), `--stacks auto` (auto-detects `dotnet`, `node-angular`, `python`).  
+*CLI Defaults (when flags are omitted):* positional target or `--target`, all `5` platforms (`antigravity,copilot,claude-code,codex,gemini-cli`), `--profile standard`, `--optional-packs all` (`39` skills; disable unwanted items via `disabled.*` in `.aief/config.json` or legacy `project.framework.json`), `--stacks auto` (auto-detects `dotnet`, `node-angular`, `node-react`, `node-vue`, `node-web`, `python`, `rust`, `go`, `java-kotlin`).  
 *Stack Naming Note:* `bootstrap.py --stacks` accepts `node/angular` (normalizing it automatically to `node-angular`), whereas `scripts/preflight.py --stacks` and `.aief/config.json` (or legacy `project.framework.json`) use `node-angular`.
 
 ### 4.3 Adapter & Projected Skill Link Rewriting

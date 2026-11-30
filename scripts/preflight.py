@@ -33,15 +33,41 @@ def _default_repo_root() -> Path:
 STACK_ALIASES: Dict[str, str] = {
     "dotnet": "dotnet",
     ".net": "dotnet",
-    "node": "node-angular",
+    "node": "node-web",
+    "web": "node-web",
+    "node-web": "node-web",
+    "react": "node-react",
+    "nextjs": "node-react",
+    "node-react": "node-react",
+    "vue": "node-vue",
+    "nuxt": "node-vue",
+    "node-vue": "node-vue",
     "angular": "node-angular",
     "node-angular": "node-angular",
     "node/angular": "node-angular",
     "python": "python",
     "py": "python",
+    "rust": "rust",
+    "cargo": "rust",
+    "go": "go",
+    "golang": "go",
+    "java": "java-kotlin",
+    "kotlin": "java-kotlin",
+    "jvm": "java-kotlin",
+    "java-kotlin": "java-kotlin",
 }
 
-SUPPORTED_STACKS: Set[str] = {"dotnet", "node-angular", "python"}
+SUPPORTED_STACKS: Set[str] = {
+    "dotnet",
+    "node-angular",
+    "node-react",
+    "node-vue",
+    "node-web",
+    "python",
+    "rust",
+    "go",
+    "java-kotlin",
+}
 
 
 def normalize_stacks(raw_stacks: List[str]) -> List[str]:
@@ -318,10 +344,20 @@ def run_preflight_checks(
     for st in normalized:
         if st == "dotnet":
             results[st] = detect_dotnet_sdk(env=env, home_dir=home_dir)
-        elif st == "node-angular":
-            results[st] = detect_node_angular(env=env, project_root=project_root)
+        elif st in {"node-angular", "node-react", "node-vue", "node-web"}:
+            res = detect_node_angular(env=env, project_root=project_root)
+            res["stack"] = st
+            results[st] = res
         elif st == "python":
             results[st] = detect_python()
+        elif st in {"rust", "go", "java-kotlin"}:
+            bins = {"rust": ("cargo", "rustc"), "go": ("go",), "java-kotlin": ("java", "mvn", "gradle")}[st]
+            found = {b: shutil.which(b) for b in bins if shutil.which(b)}
+            results[st] = {
+                "stack": st,
+                "status": "AVAILABLE" if found else "MISSING",
+                "detected_binaries": found,
+            }
     all_ready = all(r["status"] in ("AVAILABLE", "AVAILABLE_USER_SPACE") for r in results.values())
     return {
         "overall_status": "READY" if all_ready else "ACTION_REQUIRED",

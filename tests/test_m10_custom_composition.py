@@ -1210,6 +1210,50 @@ class TestM10CustomComposition(unittest.TestCase):
             )
             self.assertTrue(passed2, report2)
 
+    def test_23_stack_detection_distinguishes_node_web_and_node_angular(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            react_app = root / "react-web-app"
+            react_app.mkdir()
+            (react_app / "package.json").write_text(
+                json.dumps({"name": "web-app", "dependencies": {"react": "^19.0.0"}}),
+                encoding="utf-8",
+            )
+            self.assertEqual(bootstrap.detect_project_stacks(react_app), ["node-react"])
+
+            plain_web = root / "plain-web"
+            plain_web.mkdir()
+            (plain_web / "package.json").write_text(json.dumps({"name": "express-api"}), encoding="utf-8")
+            self.assertEqual(bootstrap.detect_project_stacks(plain_web), ["node-web"])
+
+            rust_app = root / "rust-app"
+            rust_app.mkdir()
+            (rust_app / "Cargo.toml").write_text("[package]\nname='x'\n", encoding="utf-8")
+            self.assertEqual(bootstrap.detect_project_stacks(rust_app), ["rust"])
+
+            angular_app = root / "ng-app"
+            angular_app.mkdir()
+            (angular_app / "package.json").write_text(
+                json.dumps({"name": "ng-app", "dependencies": {"@angular/core": "^19.0.0"}}),
+                encoding="utf-8",
+            )
+            self.assertEqual(bootstrap.detect_project_stacks(angular_app), ["node-angular"])
+
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+            bootstrap.bootstrap_project(
+                target_dir=react_app,
+                platforms=["antigravity"],
+                optional_packs=["frontend-design"],
+                stacks=bootstrap.detect_project_stacks(react_app),
+            )
+            cfg = json.loads((react_app / ".aief" / "config.json").read_text(encoding="utf-8"))
+            self.assertEqual(cfg["stacks"], ["node-react"])
+            passed, report, _, _ = validate.run_validation_full(
+                react_app, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed, report)
+
 
 if __name__ == "__main__":
     unittest.main()

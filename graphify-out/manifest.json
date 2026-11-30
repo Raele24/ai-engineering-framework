@@ -24,9 +24,9 @@
     "semantic_hash": ""
   },
   "core/schemas/framework-config.schema.json": {
-    "mtime": 1795870409.6759148,
-    "seen": 1795870801.1658518,
-    "ast_hash": "f87bb173193f88e6237185af514b45fe",
+    "mtime": 1796057303.128071,
+    "seen": 1796057416.5746744,
+    "ast_hash": "aee92d05bcb5f11f6f8a030da7746b17",
     "semantic_hash": ""
   },
   "core/schemas/handoff-packet.schema.json": {
@@ -48,9 +48,9 @@
     "semantic_hash": ""
   },
   "scripts/bootstrap.py": {
-    "mtime": 1796037279.4080389,
-    "seen": 1796037412.797832,
-    "ast_hash": "2fa64db71853bdb6e3a3157e6d0ef5bc",
+    "mtime": 1796057304.1636298,
+    "seen": 1796057416.5746813,
+    "ast_hash": "34535a76ccb29571f094ffdb02cb4296",
     "semantic_hash": ""
   },
   "scripts/sync_adapters.py": {
@@ -1188,9 +1188,9 @@
     "semantic_hash": ""
   },
   "scripts/preflight.py": {
-    "mtime": 1795136348.5242288,
-    "seen": 1795870801.1658568,
-    "ast_hash": "96c8df2d79ba01b667f6dc1bb1767117",
+    "mtime": 1796057306.0450158,
+    "seen": 1796057416.574685,
+    "ast_hash": "5036f5eaebccd0b0ce9b870750fd808f",
     "semantic_hash": ""
   },
   "tests/test_m7_hardening.py": {
@@ -1284,9 +1284,9 @@
     "semantic_hash": ""
   },
   "tests/test_m10_custom_composition.py": {
-    "mtime": 1796036736.1302197,
-    "seen": 1796037037.9767199,
-    "ast_hash": "94c1bfd22d3c1eb97685b979eae310c2",
+    "mtime": 1796057308.2674963,
+    "seen": 1796057416.57472,
+    "ast_hash": "2898d324192cc7d1f9061930b744cbdd",
     "semantic_hash": ""
   },
   "tests/test_m9_agent_platform_contracts.py": {

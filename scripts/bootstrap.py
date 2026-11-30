@@ -1670,8 +1670,14 @@ def detect_project_stacks(target_dir: Path) -> List[str]:
         pass
 
     has_dotnet = False
+    has_angular = False
+    has_react = False
+    has_vue = False
     has_node = False
     has_python = False
+    has_rust = False
+    has_go = False
+    has_jvm = False
     for d in candidates:
         try:
             for item in d.iterdir():
@@ -1679,19 +1685,55 @@ def detect_project_stacks(target_dir: Path) -> List[str]:
                     continue
                 if item.suffix.lower() in {".sln", ".csproj", ".fsproj"}:
                     has_dotnet = True
-                elif item.name in {"package.json", "angular.json"}:
+                elif item.name == "angular.json":
+                    has_angular = True
                     has_node = True
+                elif item.name == "package.json":
+                    has_node = True
+                    try:
+                        pkg = json.loads(item.read_text(encoding="utf-8-sig"))
+                        if isinstance(pkg, dict):
+                            deps = {
+                                **(pkg.get("dependencies") if isinstance(pkg.get("dependencies"), dict) else {}),
+                                **(pkg.get("devDependencies") if isinstance(pkg.get("devDependencies"), dict) else {}),
+                            }
+                            if "@angular/core" in deps:
+                                has_angular = True
+                            if "react" in deps or "next" in deps:
+                                has_react = True
+                            if "vue" in deps or "nuxt" in deps:
+                                has_vue = True
+                    except (OSError, ValueError):
+                        pass
                 elif item.name in {"pyproject.toml", "requirements.txt", "setup.py"}:
                     has_python = True
+                elif item.name == "Cargo.toml":
+                    has_rust = True
+                elif item.name == "go.mod":
+                    has_go = True
+                elif item.name in {"pom.xml", "build.gradle", "build.gradle.kts"}:
+                    has_jvm = True
         except OSError:
             continue
 
     if has_dotnet:
         detected.append("dotnet")
-    if has_node:
+    if has_angular:
         detected.append("node-angular")
+    if has_react:
+        detected.append("node-react")
+    if has_vue:
+        detected.append("node-vue")
+    if has_node and not (has_angular or has_react or has_vue):
+        detected.append("node-web")
     if has_python:
         detected.append("python")
+    if has_rust:
+        detected.append("rust")
+    if has_go:
+        detected.append("go")
+    if has_jvm:
+        detected.append("java-kotlin")
     return detected
 
 

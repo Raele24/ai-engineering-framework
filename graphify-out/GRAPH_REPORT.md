@@ -1,22 +1,22 @@
 # Graph Report - ai-engineering-framework  (2026-11-30)
 
 ## Corpus Check
-- 281 files · ~263,048 words
+- 281 files · ~263,380 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 4248 nodes · 5204 edges · 409 communities (368 shown, 41 thin omitted)
+- 4255 nodes · 5211 edges · 403 communities (362 shown, 41 thin omitted)
 - Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 19 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `e2a987c3`
+- Built from commit: `3515e20d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
 - security
-- properties
+- type
 - compose.py
 - Architecture Guide (`ARCHITECTURE.md`)
 - optionalSkillPacks
@@ -32,7 +32,7 @@
 - extract-colors.cjs
 - required
 - Project Charter — AI Engineering Framework
-- load_project_overlay
+- handoff-packet.schema.json
 - description_generator.py
 - properties
 - Role: Quality Assurance & Automated Test Engineer (`qa-engineer`)
@@ -50,14 +50,14 @@
 - Role: Technical Project Planner & Workflow Orchestrator (`planner-orchestrator`)
 - Handoff
 - Any
-- items
+- path
 - Rules
 - AGENTS.md
 - required
 - TDD Cycle — Red-Green-Refactor Protocol
 - ADR-XXXX: `<Short Decision Title>`
 - Self-Improvement Loops
-- CREATE Workflow
+- validate-asset.cjs
 - skill-frontmatter.schema.json
 - enum
 - Configuration Reference (`CONFIGURATION.md`)
@@ -68,7 +68,7 @@
 - enum
 - enum
 - enum
-- required
+- inject-brand-context.cjs
 - TestM9ProjectionLifecycle
 - Pricing — AI Unit Economics & Tier Modeling Skill
 - Core Rule: Security Guardrails (`security-guardrails.md`)
@@ -111,7 +111,7 @@
 - RTK (Rust Token Killer) — Terminal Output Compression Skill
 - Any
 - DesignSystemGenerator
-- Path
+- enabledPlatforms
 - format_ascii_box
 - _sync_all.py
 - search
@@ -195,11 +195,11 @@
 - Route Transition Animations
 - Route Guards
 - Result
-- cli.py
+- sync-brand-to-tokens.cjs
 - How to Use This Skill
 - validate_handoff.py
 - items
-- title
+- properties
 - enum
 - Anti-AI Slop — High-Signal Technical Prose & UI Skill
 - enum
@@ -232,15 +232,15 @@
 - Detailed Topics
 - CancellationToken
 - Ponytail — YAGNI & Minimalist Implementation Skill
-- properties
+- RESUME Workflow
 - angular-new-app/SKILL.md
-- Code Review Rubric (`quality/code-review-rubric.md`)
+- Show Routes with Outlets
 - FILLER AND HEDGING
 - list_handoffs.py
-- Pre-Commit & Repository Secret Prevention Rules (`security/pre-commit-secrets.md`)
+- phase_number
 - Brand Guidelines Template
 - description
-- router-testing.md
+- Writing Router Tests
 - enum
 - evaluation/SKILL.md
 - multi-agent-patterns/SKILL.md
@@ -304,9 +304,9 @@
 - Common Rules for Professional UI
 - Example Workflow
 - qualityGates
-- Stage 5 Runbook: Code Review, QA & Security Validation (Phases 10–12)
+- humanizer/SKILL.md
 - ADR Writer — Architecture Decision Record Skill
-- handoff-packet.schema.json
+- allowed_tools
 - linked-signal.md
 - COMMUNICATION PATTERNS
 - COMMUNICATION PATTERNS
@@ -315,9 +315,7 @@
 - Work Completed
 - Tips for Better Results
 - .NET/C# Best Practices
-- required
 - Entity Framework Core Best Practices
-- Hierarchical Injectors
 - ai-engineering-framework
 - Dapper Patterns and Best Practices
 - Stage 4 Runbook: Test-Driven Development & Implementation (Phase 9)
@@ -346,11 +344,10 @@
 - Modern Web Guidance (`modern-web-guidance`)
 - Credit-Killing Patterns Reference
 - communication
-- Component Host Elements
+- Hierarchical Injectors
 - Design Taste Frontend (`taste-skill`)
 - Anti-Patterns to Avoid
 - Core Rule: Human Approval Gates (`human-approval-gates.md`)
-- _collect_composed_plan_entries
 - Discovery & Product Requirements Brief (`01-discovery-brief.md`)
 - Tool Collection Design
 - Response Format Optimization
@@ -366,7 +363,6 @@
 - Utility Scripts
 - Quick Start
 - Utility Scripts
-- name
 - .test_init_default_project_root
 - .test_init_custom_project_root
 - .test_check_shadcn_config_exists
@@ -389,22 +385,20 @@
 - .test_full_configuration_javascript
 - .test_default_output_path_javascript
 - .test_add_colors
-- Agent Browser — Live Web & UI Verification Skill
-- Router Lifecycle and Events
+- 05-review-qa-and-security.md
 - .test_add_components_dry_run
 - Grill Me — Requirement Clarification Skill
 - Stage 1 Runbook: Discovery, Grill Me & Specification (Phases 1–3)
-- DETECTION GUIDANCE
 
 ## God Nodes (most connected - your core abstractions)
 1. `TailwindConfigGenerator` - 58 edges
 2. `TestTailwindConfigGenerator` - 35 edges
 3. `ShadcnInstaller` - 34 edges
-4. `compose_consumer_artifacts()` - 26 edges
-5. `Product` - 26 edges
-6. `TestShadcnInstaller` - 26 edges
-7. `TestM10CustomComposition` - 24 edges
-8. `enum` - 23 edges
+4. `enum` - 29 edges
+5. `compose_consumer_artifacts()` - 26 edges
+6. `Product` - 26 edges
+7. `TestShadcnInstaller` - 26 edges
+8. `TestM10CustomComposition` - 25 edges
 9. `bootstrap_project()` - 21 edges
 10. `TestM9ProjectionLifecycle` - 20 edges
 
@@ -423,19 +417,19 @@
 ## Import Cycles
 - None detected.
 
-## Communities (409 total, 41 thin omitted)
+## Communities (403 total, 41 thin omitted)
 
 ### Community 0 - "security"
 Cohesion: 0.15
 Nodes (13): type, type, allowActiveSecurityTesting, enforcePreCommitSecretScan, security, strixProfilePath, properties, required (+5 more)
 
-### Community 1 - "properties"
-Cohesion: 0.16
-Nodes (15): items, minItems, type, items, type, items, type, type (+7 more)
+### Community 1 - "type"
+Cohesion: 0.25
+Nodes (8): items, type, items, type, approval_gates, required_skills, items, type
 
 ### Community 2 - "compose.py"
-Cohesion: 0.12
-Nodes (28): _active_gates(), _active_stage_lines(), _build_codex_config_toml(), _build_copilot_mcp_json(), _build_standard_mcp_json(), compose_consumer_artifacts(), filter_agent_required_skills(), _format_overlay_section() (+20 more)
+Cohesion: 0.06
+Nodes (65): _active_gates(), _active_stage_lines(), assert_safe_target_path(), atomic_write_bytes(), BootstrapSecurityError, _build_codex_config_toml(), _build_copilot_mcp_json(), _build_standard_mcp_json() (+57 more)
 
 ### Community 3 - "Architecture Guide (`ARCHITECTURE.md`)"
 Cohesion: 0.20
@@ -446,8 +440,8 @@ Cohesion: 0.15
 Nodes (13): context-compression, context-optimization, dotnet-backend-patterns, dotnet-best-practices, evaluation, filesystem-context, multi-agent-patterns, session-handoff (+5 more)
 
 ### Community 5 - "type"
-Cohesion: 0.11
-Nodes (22): items, type, items, type, items, type, items, type (+14 more)
+Cohesion: 0.08
+Nodes (28): items, type, items, type, items, type, items, type (+20 more)
 
 ### Community 6 - "4. Detailed Specification of the 15 Phases"
 Cohesion: 0.09
@@ -470,8 +464,8 @@ Cohesion: 0.20
 Nodes (10): description, name, version, required, allowed_tools, approval_gates, delegation_targets, phases (+2 more)
 
 ### Community 11 - "properties"
-Cohesion: 0.22
-Nodes (9): type, type, properties, type, approved, gate_id, notes, required (+1 more)
+Cohesion: 0.13
+Nodes (15): type, type, properties, required, type, type, approved, gate_id (+7 more)
 
 ### Community 12 - "TestM9ConsumerValidation"
 Cohesion: 0.06
@@ -482,8 +476,8 @@ Cohesion: 0.05
 Nodes (76): _assert_overlay_safe(), assert_safe_target_path(), _atomic_write_bytes(), bootstrap_project(), BootstrapSecurityError, build_consumer_agents_md(), build_consumer_antigravity_skills_json(), build_filtered_registry() (+68 more)
 
 ### Community 14 - "extract-colors.cjs"
-Cohesion: 0.06
-Nodes (45): required, path, sha256, calculateCompliance(), colorDistance(), displayPalette(), extractHexColors(), findNearestBrandColor() (+37 more)
+Cohesion: 0.22
+Nodes (11): calculateCompliance(), colorDistance(), displayPalette(), extractHexColors(), findNearestBrandColor(), fs, generateImageMagickCommand(), hexToRgb() (+3 more)
 
 ### Community 15 - "required"
 Cohesion: 0.15
@@ -493,9 +487,9 @@ Nodes (13): required, decisions_locked, human_approval, input_artifacts, next_ro
 Cohesion: 0.17
 Nodes (12): 1.1 Vision, 1.2 Mission, 1. Vision and Mission, 2.1 In Scope, 2.2 Out of Scope (Non-Goals), 2. Project Scope, 3. Target Users, 4. Architectural Principles (+4 more)
 
-### Community 17 - "load_project_overlay"
-Cohesion: 0.16
-Nodes (15): BootstrapSecurityError, load_project_overlay(), LockfileError, parse_simple_frontmatter(), ValueError, Raised when a target path attempts traversal, symlink escape, or case collision., Raised when .framework-lock.json is corrupted or ambiguous (fail-closed)., Reject traversal, absolute paths, drive prefixes, and NUL bytes; return POSIX… (+7 more)
+### Community 17 - "handoff-packet.schema.json"
+Cohesion: 0.29
+Nodes (6): additionalProperties, description, $id, $schema, title, type
 
 ### Community 18 - "description_generator.py"
 Cohesion: 0.05
@@ -503,7 +497,7 @@ Nodes (37): Protocol, _BuiltToolSpec, ErrorMessageGenerator, _generate_errors(),
 
 ### Community 19 - "properties"
 Cohesion: 0.12
-Nodes (16): type, maximum, minimum, type, type, type, properties, next_role (+8 more)
+Nodes (17): type, type, items, type, type, type, properties, decisions_locked (+9 more)
 
 ### Community 20 - "Role: Quality Assurance & Automated Test Engineer (`qa-engineer`)"
 Cohesion: 0.25
@@ -558,23 +552,23 @@ Cohesion: 0.25
 Nodes (8): 1. Responsibilities, 2. Allowed Activities, 3. Expected Inputs, 4. Expected Outputs, 5. Delegation Rules, 6. Restrictions, 7. Completion Criteria, Role: Technical Project Planner & Workflow Orchestrator (`planner-orchestrator`)
 
 ### Community 33 - "Handoff"
-Cohesion: 0.14
-Nodes (14): Handoff, Handoff Chaining, Mode Selection, references/, Resources, RESUME Workflow, scripts/, Step 1: Find Available Handoffs (+6 more)
+Cohesion: 0.17
+Nodes (12): CREATE Workflow, Handoff, Handoff Chaining, Mode Selection, references/, Resources, scripts/, Step 1: Generate Scaffold (+4 more)
 
 ### Community 34 - "Any"
 Cohesion: 0.06
 Nodes (31): AgentEvaluator, EvaluationRunner, ProductionMonitor, Any, Enum, Agent Evaluation Framework for context-engineered agent systems. Use when:…, Main evaluation engine for agent outputs. Use when: scoring a single agent…, Evaluate agent output against task requirements. Use when: you have a single… (+23 more)
 
-### Community 35 - "items"
-Cohesion: 0.20
-Nodes (10): items, type, items, type, type, items, type, decisions_locked (+2 more)
+### Community 35 - "path"
+Cohesion: 0.14
+Nodes (16): items, items, type, properties, required, type, items, type (+8 more)
 
 ### Community 36 - "Rules"
 Cohesion: 0.06
 Nodes (33): 10. No preamble, no recap, no closing pleasantries, 1. Lead with the next action, 2. Number multi-step tasks, 3. End with one concrete next action, 4. Suppress tangents, 5. Restate state every turn, 6. Give specific time estimates, 7. Make completed work visible (+25 more)
 
 ### Community 37 - "AGENTS.md"
-Cohesion: 0.10
+Cohesion: 0.11
 Nodes (8): Antigravity Workspace Rule — AI Engineering Framework, Antigravity Workspace Rule — AI Engineering Framework, Claude Code Instructions (`CLAUDE.md`), Quick Routing for Claude Code, Google Antigravity & Gemini CLI Instructions (`GEMINI.md`), Platform Integration Notes, GitHub Copilot Workspace Instructions, Mandatory Guardrails
 
 ### Community 38 - "required"
@@ -593,9 +587,9 @@ Nodes (8): 1. Context and Problem Statement, 2. Considered Options, 3. Decision 
 Cohesion: 0.04
 Nodes (47): Anatomy of a Failure-Driven Self-Edit Loop, Choosing the Loop Level, Context Evolution as Self-Improvement, Core Concepts, Detailed Topics, Diversity Preservation, Empirical Acceptance, Never Rationale, Examples (+39 more)
 
-### Community 42 - "CREATE Workflow"
-Cohesion: 0.40
-Nodes (5): CREATE Workflow, Step 1: Generate Scaffold, Step 2: Complete the Handoff Document, Step 3: Validate the Handoff, Step 4: Confirm Handoff
+### Community 42 - "validate-asset.cjs"
+Cohesion: 0.25
+Nodes (13): checkManifest(), formatBytes(), formatOutput(), fs, main(), parseFilename(), path, RULES (+5 more)
 
 ### Community 43 - "skill-frontmatter.schema.json"
 Cohesion: 0.29
@@ -612,6 +606,10 @@ Nodes (9): 1. Overview, 2.1 Configuration Fields Reference, 2. `.aief/config.jso
 ### Community 46 - "3. Core Framework Security Invariants"
 Cohesion: 0.29
 Nodes (7): 1. Supported Versions, 2. Reporting a Vulnerability, 3.1 Zero Credential & Secret Exposure, 3.2 Prompt Injection, Untrusted Content & Filesystem Safety, 3.3 Mandatory Authorization for Active Security Testing (Strix & DAST), 3. Core Framework Security Invariants, Security Policy & Guardrails (`SECURITY.md`)
+
+### Community 47 - "TestM10CustomComposition"
+Cohesion: 0.06
+Nodes (16): build_parser(), main(), Path, Unified `aief` CLI entrypoint wrapping canonical framework stdlib scripts., _resolve_consumer_or_bundled(), _run_script(), _default_cache_root(), _extract_bundle_zip() (+8 more)
 
 ### Community 48 - "AI Engineering Framework — Universal Agent Instructions (`AGENTS.md`)"
 Cohesion: 0.33
@@ -633,9 +631,9 @@ Nodes (6): enum, antigravity, claude-code, codex, copilot, gemini-cli
 Cohesion: 0.33
 Nodes (6): security_scope, enum, type, network-external, read-only, workspace-write
 
-### Community 53 - "required"
-Cohesion: 0.33
-Nodes (6): required, agentArchitecture, communication, contextEngineering, frontendDesign, growthMedia
+### Community 53 - "inject-brand-context.cjs"
+Cohesion: 0.31
+Nodes (10): extractColorsFromTable(), extractCoreAttributes(), extractHexColors(), extractImageStyle(), extractTypography(), extractVoice(), fs, generatePromptAddition() (+2 more)
 
 ### Community 54 - "TestM9ProjectionLifecycle"
 Cohesion: 0.16
@@ -797,9 +795,9 @@ Nodes (10): Any, Central supervisor agent that coordinates worker agents. Use wh
 Cohesion: 0.14
 Nodes (11): DesignSystemGenerator, Find matching reasoning rule for a category., Apply reasoning rules to search results., Select best matching result based on priority keywords., Extract results list from search result dict., Generate complete design system recommendation. variance/motion/density are…, Bucket a 1-10 dial value into its tier config. Returns None if value is None., Generates design system recommendations from aggregated searches. (+3 more)
 
-### Community 101 - "Path"
-Cohesion: 0.18
-Nodes (17): assert_safe_target_path(), atomic_write_bytes(), compose_consumer(), _compute_local_digest(), _default_repo_root(), is_reparse_or_symlink(), main(), Path (+9 more)
+### Community 101 - "enabledPlatforms"
+Cohesion: 0.50
+Nodes (4): items, minItems, type, enabledPlatforms
 
 ### Community 102 - "format_ascii_box"
 Cohesion: 0.25
@@ -846,8 +844,8 @@ Cohesion: 0.15
 Nodes (12): Color Presets, Examples, Files Modified, Important, Overview, Skills Used, Step 1: Gather Brand Input, Step 2: Update Brand Guidelines (+4 more)
 
 ### Community 113 - "properties"
-Cohesion: 0.11
-Nodes (19): additionalProperties, type, items, minItems, type, pattern, type, minLength (+11 more)
+Cohesion: 0.13
+Nodes (15): additionalProperties, type, pattern, type, minLength, type, properties, disabled (+7 more)
 
 ### Community 114 - "Evaluation Methods for Agent Systems"
 Cohesion: 0.17
@@ -1002,7 +1000,7 @@ Cohesion: 0.22
 Nodes (8): Accessing Controls, Core Classes, Manual State Management, Reactive Forms, Setup, Template Binding, Unified Change Events, Updating Values
 
 ### Community 152 - "Template-Driven Forms"
-Cohesion: 0.22
+Cohesion: 0.20
 Nodes (9): Building the Form Template, Core Directives, Form and Control State, Resetting the Form, Setup, Submitting the Form, Template-Driven Forms, Two-Way Binding with `[(ngModel)]` (+1 more)
 
 ### Community 153 - "BM25"
@@ -1133,9 +1131,9 @@ Nodes (6): Applying Guards, Creating a Guard, Return Values, Route Guards, Secur
 Cohesion: 0.16
 Nodes (20): AbstractValidator, YourNamespace.Application.Services, ICacheService, IProductRepository, IValidator, CancellationToken, DateTime, Func (+12 more)
 
-### Community 185 - "cli.py"
-Cohesion: 0.20
-Nodes (14): build_parser(), main(), Path, Unified `aief` CLI entrypoint wrapping canonical framework stdlib scripts., _resolve_consumer_or_bundled(), _run_script(), _default_cache_root(), _extract_bundle_zip() (+6 more)
+### Community 185 - "sync-brand-to-tokens.cjs"
+Cohesion: 0.33
+Nodes (8): adjustBrightness(), { execFileSync }, extractColorsFromMarkdown(), fs, generateColorScale(), main(), path, updateDesignTokens()
 
 ### Community 186 - "How to Use This Skill"
 Cohesion: 0.29
@@ -1149,13 +1147,13 @@ Nodes (17): calculate_quality_score(), check_file_references(), check_recommende
 Cohesion: 0.33
 Nodes (6): maximum, minimum, items, minItems, type, phases
 
-### Community 189 - "title"
-Cohesion: 0.27
-Nodes (6): title, version, minLength, type, pattern, type
+### Community 189 - "properties"
+Cohesion: 0.15
+Nodes (13): type, description, pattern, type, properties, delegation_targets, name, title (+5 more)
 
 ### Community 190 - "enum"
-Cohesion: 0.10
-Nodes (20): enum, antigravity, claude-code, codex, copilot, gemini-cli, code-review, dotnet (+12 more)
+Cohesion: 0.08
+Nodes (26): enum, antigravity, claude-code, codex, copilot, gemini-cli, code-review, dotnet (+18 more)
 
 ### Community 191 - "Anti-AI Slop — High-Signal Technical Prose & UI Skill"
 Cohesion: 0.33
@@ -1206,8 +1204,8 @@ Cohesion: 0.33
 Nodes (6): Budget Management, Compaction Strategies, Context Partitioning, Detailed Topics, KV-Cache Optimization, Observation Masking
 
 ### Community 203 - "angular-developer/SKILL.md"
-Cohesion: 0.09
-Nodes (19): `assertInInjectionContext`, Injection Context, `runInInjectionContext`, Where is an Injection Context Available?, Automatic Migrations & Code Modernization, Common Migration Schematics, Discovering Migrations, Specialized Workflow: Migrating to Standalone (+11 more)
+Cohesion: 0.08
+Nodes (22): `assertInInjectionContext`, Injection Context, `runInInjectionContext`, Where is an Injection Context Available?, Automatic Migrations & Code Modernization, Common Migration Schematics, Discovering Migrations, Specialized Workflow: Migrating to Standalone (+14 more)
 
 ### Community 204 - "e2e-testing.md"
 Cohesion: 0.33
@@ -1277,17 +1275,17 @@ Nodes (12): IDbConnection, IDbContextTransaction, IDisposable, IOrderRepository,
 Cohesion: 0.29
 Nodes (6): 1. Purpose, 2. Activation Conditions, 3. The 7-Rung Decision Ladder, 4. Non-Negotiable Safety & Correctness Boundaries (Never Cut These), 5. Security Considerations, Ponytail — YAGNI & Minimalist Implementation Skill
 
-### Community 222 - "properties"
-Cohesion: 0.25
-Nodes (8): properties, items, type, type, output_artifacts, path, sha256, type
+### Community 222 - "RESUME Workflow"
+Cohesion: 0.29
+Nodes (7): RESUME Workflow, Step 1: Find Available Handoffs, Step 2: Check Staleness, Step 3: Load the Handoff, Step 4: Verify Context, Step 5: Begin Work, Step 6: Update or Chain Handoffs
 
 ### Community 223 - "angular-new-app/SKILL.md"
 Cohesion: 0.40
 Nodes (3): Angular New App, Framework Provenance, Activation & Security, Angular New App
 
-### Community 224 - "Code Review Rubric (`quality/code-review-rubric.md`)"
-Cohesion: 0.50
-Nodes (3): 1. Severity Classification, 2. Mandatory Review Checklist, Code Review Rubric (`quality/code-review-rubric.md`)
+### Community 224 - "Show Routes with Outlets"
+Cohesion: 0.29
+Nodes (6): Basic Usage, Named Outlets (Secondary Routes), Nested Outlets, Outlet Lifecycle Events, Passing Data via `routerOutletData`, Show Routes with Outlets
 
 ### Community 225 - "FILLER AND HEDGING"
 Cohesion: 0.14
@@ -1297,9 +1295,9 @@ Nodes (14): 23. Filler Phrases, 24. Excessive Hedging, 25. Generic Positive Conc
 Cohesion: 0.23
 Nodes (14): check_completion_status(), extract_title(), format_date(), list_handoffs(), main(), parse_date_from_filename(), datetime, Path (+6 more)
 
-### Community 227 - "Pre-Commit & Repository Secret Prevention Rules (`security/pre-commit-secrets.md`)"
+### Community 227 - "phase_number"
 Cohesion: 0.50
-Nodes (3): 1. Prohibited Secret Patterns, 2. Safe Placeholder Convention, Pre-Commit & Repository Secret Prevention Rules (`security/pre-commit-secrets.md`)
+Nodes (4): maximum, minimum, type, phase_number
 
 ### Community 228 - "Brand Guidelines Template"
 Cohesion: 0.40
@@ -1309,9 +1307,9 @@ Nodes (4): Brand Guidelines Template, Document Structure, Extractable Fields, Us
 Cohesion: 0.50
 Nodes (4): maxLength, minLength, type, description
 
-### Community 230 - "router-testing.md"
-Cohesion: 0.25
-Nodes (7): Best Practices, Example Setup, Example: Testing Navigation, Key Concepts, Setting Up for Router Testing, Testing with the RouterTestingHarness, Writing Router Tests
+### Community 230 - "Writing Router Tests"
+Cohesion: 0.67
+Nodes (3): Best Practices, Example: Testing Navigation, Writing Router Tests
 
 ### Community 231 - "enum"
 Cohesion: 0.33
@@ -1391,7 +1389,7 @@ Nodes (28): [0.1.0] - 2026-11-16, [0.3.0] - 2026-11-16, [0.3.1] - 2026-11-19 (Re
 
 ### Community 258 - "Humanizer: Remove AI Writing Patterns"
 Cohesion: 0.20
-Nodes (8): Framework Provenance, Activation & Security, Humanizer: Remove AI Writing Patterns, Invocation Modes, PERSONALITY AND SOUL, Process and Output, Reference, Voice Calibration, Your Task
+Nodes (10): DETECTION GUIDANCE, Humanizer: Remove AI Writing Patterns, Invocation Modes, PERSONALITY AND SOUL, Process and Output, Reference, Signs of human writing (preserve these), Voice Calibration (+2 more)
 
 ### Community 259 - "Humanizer: Remove AI Writing Patterns"
 Cohesion: 0.20
@@ -1529,17 +1527,13 @@ Nodes (5): Example Workflow, Step 1: Analyze Requirements, Step 2: Generate Desi
 Cohesion: 0.40
 Nodes (5): qualityGates, minimumTestCoveragePercent, requireGraphifyCheck, requireIndependentCodeReview, requireTddRedGreen
 
-### Community 294 - "Stage 5 Runbook: Code Review, QA & Security Validation (Phases 10–12)"
-Cohesion: 0.50
-Nodes (4): Stage 5 Runbook: Code Review, QA & Security Validation (Phases 10–12), Step 1: Phase 10 — Independent Code Review (`code-reviewer`), Step 2: Phase 11 — Automated Testing & Live Readiness (`qa-engineer`), Step 3: Phase 12 — Security Validation (`security-engineer`)
-
 ### Community 295 - "ADR Writer — Architecture Decision Record Skill"
 Cohesion: 0.40
 Nodes (5): 1. Purpose, 2. When to Activate, 3. Execution Protocol, 4. Validation Criteria, ADR Writer — Architecture Decision Record Skill
 
-### Community 296 - "handoff-packet.schema.json"
-Cohesion: 0.29
-Nodes (6): additionalProperties, description, $id, $schema, title, type
+### Community 296 - "allowed_tools"
+Cohesion: 0.50
+Nodes (4): items, minItems, type, allowed_tools
 
 ### Community 297 - "linked-signal.md"
 Cohesion: 0.40
@@ -1573,17 +1567,9 @@ Nodes (4): Common Sticking Points, Pre-Delivery Checklist, Query Strategy, Tips 
 Cohesion: 0.07
 Nodes (25): Async/Await Patterns, Code Quality, Configuration & Settings, Dependency Injection & Services, Design Patterns & Architecture, Documentation & Structure, Error Handling & Logging, Framework Provenance, Activation & Security (+17 more)
 
-### Community 305 - "required"
-Cohesion: 0.33
-Nodes (6): required, type, human_approval, approved, gate_id, required
-
 ### Community 306 - "Entity Framework Core Best Practices"
 Cohesion: 0.08
 Nodes (23): 10. Handle Concurrency with Row Versioning, 11. Use Explicit Transactions When Needed, 12. Create Indexes for Query Patterns, 1. Use AsNoTracking for Read-Only Queries, 2. Select Only Needed Columns, 3. Avoid N+1 Queries with Eager Loading, 4. Use Split Queries for Large Includes, 5. Use Compiled Queries for Hot Paths (+15 more)
-
-### Community 307 - "Hierarchical Injectors"
-Cohesion: 0.33
-Nodes (5): Hierarchical Injectors, `providers` vs `viewProviders`, Resolution Modifiers, Resolution Rules, Types of Injector Hierarchies
 
 ### Community 319 - "Dapper Patterns and Best Practices"
 Cohesion: 0.09
@@ -1611,7 +1597,7 @@ Nodes (15): YourNamespace.Infrastructure.Data, DbContext, DbSet, EntityTypeBuild
 
 ### Community 336 - "TestShadcnInstaller"
 Cohesion: 0.12
-Nodes (9): Test adding components without shadcn config., Test ShadcnInstaller class., Test adding all components without config., Test adding all components in dry run mode., Test listing installed components without config., Test listing installed components when none exist., Test listing installed components when they exist., Test getting installed components when files exist. (+1 more)
+Nodes (9): Test adding components without shadcn config., Test adding components that are already installed., Test ShadcnInstaller class., Test adding all components in dry run mode., Test listing installed components without config., Test listing installed components when none exist., Test listing installed components when they exist., Test getting installed components when files exist. (+1 more)
 
 ### Community 341 - "Prompt Templates Reference"
 Cohesion: 0.12
@@ -1627,7 +1613,7 @@ Nodes (6): Add all available shadcn/ui components. Args: overwrite: If True, ove
 
 ### Community 344 - "ShadcnInstaller"
 Cohesion: 0.20
-Nodes (7): main(), Handle shadcn/ui component installation., ShadcnInstaller, Tests for shadcn_add.py, Test adding components that are already installed., Test initialization with dry run mode., Test getting installed components when none exist.
+Nodes (7): main(), Handle shadcn/ui component installation., ShadcnInstaller, Tests for shadcn_add.py, Test adding all components without config., Test initialization with dry run mode., Test getting installed components when none exist.
 
 ### Community 345 - "UI Styling Skill"
 Cohesion: 0.14
@@ -1689,9 +1675,9 @@ Nodes (7): Agentic Patterns, Context Patterns, Credit-Killing Patterns Reference
 Cohesion: 0.33
 Nodes (6): caveman, humanizer, i-have-adhd, prompt-master, rtk-cli, communication
 
-### Community 360 - "Component Host Elements"
-Cohesion: 0.33
-Nodes (5): Binding Collisions, Binding to the Host Element, Component Host Elements, Injecting Host Attributes, Legacy Decorators
+### Community 360 - "Hierarchical Injectors"
+Cohesion: 0.15
+Nodes (10): Hierarchical Injectors, `providers` vs `viewProviders`, Resolution Modifiers, Resolution Rules, Types of Injector Hierarchies, Binding Collisions, Binding to the Host Element, Component Host Elements (+2 more)
 
 ### Community 361 - "Design Taste Frontend (`taste-skill`)"
 Cohesion: 0.40
@@ -1704,10 +1690,6 @@ Nodes (5): Anti-Patterns to Avoid, Cryptic Parameter Names, Inconsistent Naming,
 ### Community 363 - "Core Rule: Human Approval Gates (`human-approval-gates.md`)"
 Cohesion: 0.50
 Nodes (4): 1. Task Classification Law, 2. Mandatory Approval Gates, 3. Destructive Operation Prohibition, Core Rule: Human Approval Gates (`human-approval-gates.md`)
-
-### Community 364 - "_collect_composed_plan_entries"
-Cohesion: 0.40
-Nodes (5): check_case_collisions(), _collect_composed_plan_entries(), normalize_project_controls(), Reject distinct relative paths that collide case-insensitively on Windows., Normalize optional disabled.* and customizations.* settings with safe…
 
 ### Community 365 - "Discovery & Product Requirements Brief (`01-discovery-brief.md`)"
 Cohesion: 0.29
@@ -1757,17 +1739,9 @@ Nodes (3): Alternative: Tailwind-Only Setup, Component + Styling Setup, Quick St
 Cohesion: 0.67
 Nodes (3): shadcn_add.py, tailwind_config_gen.py, Utility Scripts
 
-### Community 380 - "name"
-Cohesion: 0.50
-Nodes (4): description, pattern, type, name
-
-### Community 403 - "Agent Browser — Live Web & UI Verification Skill"
-Cohesion: 0.33
-Nodes (5): 1. Purpose, 2. Platform Execution Mapping, 3. Safety & Boundary Rules, 4. Validation Criteria, Agent Browser — Live Web & UI Verification Skill
-
-### Community 404 - "Router Lifecycle and Events"
-Cohesion: 0.33
-Nodes (5): Common Router Events (Chronological), Common Use Cases, Debugging, Router Lifecycle and Events, Subscribing to Events
+### Community 403 - "05-review-qa-and-security.md"
+Cohesion: 0.10
+Nodes (15): 1. Severity Classification, 2. Mandatory Review Checklist, Code Review Rubric (`quality/code-review-rubric.md`), 1. Prohibited Secret Patterns, 2. Safe Placeholder Convention, Pre-Commit & Repository Secret Prevention Rules (`security/pre-commit-secrets.md`), 1. Purpose, 2. Platform Execution Mapping (+7 more)
 
 ### Community 406 - "Grill Me — Requirement Clarification Skill"
 Cohesion: 0.40
@@ -1777,29 +1751,25 @@ Nodes (5): 1. Purpose, 2. When to Activate, 3. Execution Protocol, 4. Validation
 Cohesion: 0.50
 Nodes (4): Stage 1 Runbook: Discovery, Grill Me & Specification (Phases 1–3), Step 1: Phase 1 — Discovery & Context Inspection, Step 2: Phase 2 — Requirement Clarification (`Grill Me`), Step 3: Phase 3 — Specification Creation
 
-### Community 408 - "DETECTION GUIDANCE"
-Cohesion: 0.67
-Nodes (3): DETECTION GUIDANCE, Signs of human writing (preserve these), What NOT to flag (false positives)
-
 ## Knowledge Gaps
-- **2121 isolated node(s):** `$schema`, `$id`, `title`, `description`, `type` (+2116 more)
+- **2127 isolated node(s):** `$schema`, `$id`, `title`, `description`, `type` (+2122 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **41 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
+- **Why does `Changelog` connect `Changelog` to `README.md`?**
+  _High betweenness centrality (0.016) - this node is a cross-community bridge._
 - **Why does `Evaluation Methods for Agent Systems` connect `Evaluation Methods for Agent Systems` to `evaluation/SKILL.md`, `Detailed Topics`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
-- **Why does `Memory Systems: Technical Reference` connect `Memory Systems: Technical Reference` to `memory-systems/SKILL.md`?**
-  _High betweenness centrality (0.015) - this node is a cross-community bridge._
-- **Why does `Detailed Topics` connect `Detailed Topics` to `Evaluation Methods for Agent Systems`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
+- **Why does `Memory System Design` connect `Memory System Design` to `Detailed Topics`, `memory-systems/SKILL.md`, `Practical Guidance`?**
+  _High betweenness centrality (0.011) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `TailwindConfigGenerator` (e.g. with `TestGeneratedConfigIsValidJs` and `TestTailwindConfigGenerator`) actually correct?**
   _`TailwindConfigGenerator` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `$schema`, `$id`, `title` to the rest of the system?**
-  _2121 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _2127 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `compose.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.12315270935960591 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.0648018648018648 - nodes in this community are weakly interconnected._
 - **Should `type` be split into smaller, more focused modules?**
-  _Cohesion score 0.11255411255411256 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.08465608465608465 - nodes in this community are weakly interconnected._

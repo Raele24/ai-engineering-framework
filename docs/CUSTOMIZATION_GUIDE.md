@@ -41,7 +41,7 @@ Defaults applied automatically when flags are omitted:
 - **Platforms:** all `5` (`antigravity`, `copilot`, `claude-code`, `codex`, `gemini-cli`).
 - **Skills:** `all` (`37/37` skills installed under `.aief/skills/` and projected; disable unwanted ones in `.aief/config.json`).
 - **Profile:** `standard`.
-- **Stacks (`auto`):** detects `dotnet` (`*.sln`/`*.csproj`/`*.fsproj`), `node-angular` (`angular.json`/`package.json`), and `python` (`pyproject.toml`/`requirements.txt`/`setup.py`) automatically.
+- **Stacks (`auto`):** detects `dotnet` (`*.sln`/`*.csproj`/`*.fsproj`), `node-angular` (`angular.json`/`@angular/core`), `node-react` (`react`/`next`), `node-vue` (`vue`/`nuxt`), `node-web` (other `package.json`), `python` (`pyproject.toml`/`requirements.txt`/`setup.py`), `rust` (`Cargo.toml`), `go` (`go.mod`), and `java-kotlin` (`pom.xml`/`build.gradle*`) automatically.
 - **Brownfield Auto-Import:** if the repository has no `.aief/lock.json` yet and already contains pre-existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `.github/copilot-instructions.md` (without `AUTO-GENERATED`), `bootstrap.py` backs them up under `.aief/custom/imported/` and composes their rules inline into every platform entry point so nothing is lost. Existing host `skills/` and custom `.agents/rules/*.md` stay untouched.
 
 ### Updating Later Without Losing Customizations

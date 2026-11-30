@@ -51,7 +51,13 @@
         "enum": [
           "dotnet",
           "node-angular",
-          "python"
+          "node-react",
+          "node-vue",
+          "node-web",
+          "python",
+          "rust",
+          "go",
+          "java-kotlin"
         ]
       }
     },
