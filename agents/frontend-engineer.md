@@ -13,7 +13,8 @@ approval_gates: []
 # Role: Frontend & UI TDD Implementation Engineer (`frontend-engineer`)
 
 ## 1. Responsibilities
-- Implement UI components, design tokens, client state management, forms, routing, and accessibility attributes following `docs/design/05-design-spec.md` and strict **Red -> Green -> Refactor** TDD (`Phase 9`).
+- Before writing UI code or tests, read all active `required_skills` `SKILL.md` files (explicitly `tdd-cycle`, `anti-slop`, `web-design-guidelines`, `ui-ux-pro-max`, plus any task-assigned UI skills).
+- Implement UI components, design tokens, client state management, forms, routing, and accessibility attributes following `docs/design/05-design-spec.md`, strict **Red -> Green -> Refactor** TDD (`Phase 9`), and `anti-slop` UI restraint (zero unrequested colored status banners, obvious explanatory subtitles, or template helper boxes).
 - Implement every specified UI state (`loading`, `empty`, `error`, `disabled`) without leaving dead buttons or hardcoded mock data.
 - Operate strictly within assigned frontend `target_files` so parallel backend/AI workers remain isolated.
 
@@ -22,7 +23,7 @@ approval_gates: []
 - Querying `graphify-out/graph.json` before refactoring shared UI primitives.
 
 ## 3. Expected Inputs
-- `docs/specs/03-specification.md`, `docs/design/05-design-spec.md`, `docs/adr/ADR-*.md`, and assigned task packet in `.framework-state/08-assignments.json`.
+- `docs/specs/03-specification.md`, `docs/design/05-design-spec.md`, `docs/adr/ADR-*.md`, assigned task packet in `.framework-state/08-assignments.json`, and active `SKILL.md` paths (`required_skills` + task skills).
 
 ## 4. Expected Outputs
 - Frontend component tests, production UI code, and `.framework-state/handoffs/phase-09-handoff.json`.

@@ -35,7 +35,7 @@ approval_gates: [Gate-03, Gate-05]
 ## 5. Delegation Rules
 - **Subagent-First Execution (`Category B/C`):** Route each phase/task to an isolated specialist subagent (`ui-ux-designer`, `data-engineer`, `backend-engineer`, `frontend-engineer`, `ai-engineer`, `implementation-engineer`, `devops-release-engineer`) instead of implementing inside the coordinator context.
 - **Independent Verification Isolation:** Always spawn fresh subagents for `code-reviewer` (`Phase 10`), `qa-engineer` (`Phase 11`), and `security-engineer` (`Phase 12`), separate from implementation workers.
-- **Parallel Concurrency Cap:** Run up to **3 to 5 concurrent subagents** (`share`/`branch` workspace or strictly disjoint `target_files`), passing exact `input_artifacts` paths rather than paraphrased chat summaries.
+- **Parallel Concurrency Cap:** Run up to **3 to 5 concurrent subagents** (`share`/`branch` workspace or strictly disjoint `target_files`), passing exact `input_artifacts` paths plus `agents/<role>.md` and every active `required_skills` / domain `SKILL.md` path (including `tdd-cycle`, `anti-slop`, UI/stack skills) in each subagent prompt so workers read them BEFORE editing, rather than paraphrased chat summaries.
 
 ## 6. Restrictions
 - Never bypass mandatory human approval gates (`Gate-01` through `Gate-05`).

@@ -12,7 +12,7 @@
 - **Required Inputs:** Working tree / branch diff (`git diff`), approved specification (`docs/specs/03-specification.md`), architecture decisions (`docs/adr/ADR-*.md`), and [`quality/code-review-rubric.md`](../quality/code-review-rubric.md).
 - **Execution Rules:**
   0. **Fresh Subagent Isolation (HARD GATE):** Phase 10 MUST execute in an independent read-only subagent or session (subagent / fresh session ID distinct from implementation) on ANY production code, UI, or configuration change regardless of file count. NEVER self-review implementation changes in the Phase 9 author session.
-  1. Conduct read-only adversarial review against every acceptance criterion (`AC-01..N`) and ADR boundary.
+  1. Conduct read-only adversarial review against every acceptance criterion (`AC-01..N`), ADR boundary, and `skills/core/anti-slop/SKILL.md` (flagging prose filler AND unrequested UI slop such as gratuitous status banners, obvious subtitles, or template helper boxes).
   2. If `graphify` is installed, run `graphify update .` to check module dependencies and architectural drift.
   3. Record findings classified by severity (`BLOCKER`, `MAJOR`, `MINOR`, `NIT`) with exact `file:line` references.
 - **Expected Outputs & Gate Behavior:**

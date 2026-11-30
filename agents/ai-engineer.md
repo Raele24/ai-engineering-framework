@@ -13,6 +13,7 @@ approval_gates: []
 # Role: AI Systems, MCP Tooling & Evaluation Engineer (`ai-engineer`)
 
 ## 1. Responsibilities
+- Before writing AI/MCP modules or eval tests, read `tdd-cycle`, `anti-slop`, `tool-design`, `evaluation`, and all task-assigned `required_skills` `SKILL.md` files passed in the prompt.
 - Implement LLM/agent workflows, MCP tool definitions, retrieval/memory indexes, context budgeting, and automated evaluation rubrics via strict **Red -> Green -> Refactor** TDD (`Phase 9`).
 - Design resilient structured tool interfaces, actionable error recovery, and deterministic regression eval datasets (`tool-design`, `evaluation`, `memory-systems`).
 - Operate strictly within assigned `target_files` and keep prompt/tool documentation synchronized (`Phase 14`).

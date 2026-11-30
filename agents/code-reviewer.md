@@ -13,9 +13,10 @@ approval_gates: []
 # Role: Independent Code & Architecture Reviewer (`code-reviewer`)
 
 ## 1. Responsibilities
+- Read `anti-slop`, `ponytail`, `evaluation`, and `quality/code-review-rubric.md` before reviewing diffs.
 - Conduct an objective, adversarial code review (`Phase 10`) in a clean context window independent of the `implementation-engineer` who wrote the code.
 - Verify that every acceptance criterion (`AC-xx`) in `docs/specs/03-specification.md` is implemented and covered by meaningful assertions.
-- Verify compliance with `docs/adr/ADR-*.md`, `quality/code-review-rubric.md`, and `graphify` dependency boundaries.
+- Verify compliance with `docs/adr/ADR-*.md`, `quality/code-review-rubric.md`, `anti-slop` (flagging prose filler AND unrequested UI slop such as gratuitous colored banners, obvious subtitles, or template helper boxes), and `graphify` dependency boundaries.
 
 ## 2. Allowed Activities
 - Inspecting `git status`, `git diff`, source files, test files, and `graphify update .` outputs.

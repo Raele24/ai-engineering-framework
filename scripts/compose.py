@@ -891,21 +891,44 @@ def render_platform_agent_files(
     phases: object = None,
     fw_prefix: str = "",
     append_rules: str = "",
+    required_skills: object = None,
 ) -> Tuple[str, str, str, str]:
     """Render (claude_subpath, claude_md, copilot_subpath, copilot_md) for a canonical agent role."""
     safe_desc = str(description or title or role_name).replace('"', "'").strip()
     append_block = f"\n\nProject-Specific Role Rules ({role_name}):\n{append_rules.strip()}" if append_rules.strip() else ""
+    req_skills_list = (
+        [str(s).strip() for s in required_skills if str(s).strip()]
+        if isinstance(required_skills, list)
+        else []
+    )
     if role_name == "code-reviewer":
+        review_slop_active = "anti-slop" in req_skills_list or required_skills is None
+        review_anti_slop_line = (
+            "Read `anti-slop` (prose + UI slop rules) and check every diff against spec criteria.\n"
+            if review_slop_active
+            else ""
+        )
+        claude_desc = (
+            "Independent Phase 10 Code Reviewer enforcing spec traceability, ADRs, and anti-slop rules"
+            if review_slop_active
+            else "Independent Phase 10 Code Reviewer enforcing spec traceability and ADRs"
+        )
         claude_md = (
             "---\n"
             "name: framework-code-reviewer\n"
-            'description: "Independent Phase 10 Code Reviewer enforcing spec traceability, ADRs, and anti-slop rules"\n'
+            f'description: "{claude_desc}"\n'
             "tools: Read, Glob, Grep\n"
             "disallowedTools: Write, Edit, Bash\n"
             "---\n"
             f"Follow `{fw_prefix}agents/code-reviewer.md` and `{fw_prefix}quality/code-review-rubric.md`.\n"
+            f"{review_anti_slop_line}"
             "Inspect changes read-only without modifying production source files."
             f"{append_block}\n"
+        )
+        copilot_anti_slop_clause = (
+            ", and `anti-slop` (prose + UI slop rules)"
+            if ("anti-slop" in req_skills_list or required_skills is None)
+            else ""
         )
         copilot_md = (
             "---\n"
@@ -913,7 +936,7 @@ def render_platform_agent_files(
             'tools: ["read", "search"]\n'
             "---\n"
             f"Act as `code-reviewer` defined in `{fw_prefix}agents/code-reviewer.md`.\n"
-            f"Review changes read-only against `docs/specs/03-specification.md`, `docs/adr/`, and `{fw_prefix}quality/code-review-rubric.md`.\n"
+            f"Review changes read-only against `docs/specs/03-specification.md`, `docs/adr/`, `{fw_prefix}quality/code-review-rubric.md`{copilot_anti_slop_clause}.\n"
             "Return findings without modifying production source files."
             f"{append_block}\n"
         )
@@ -923,6 +946,13 @@ def render_platform_agent_files(
     phase_note = f" (Phases {', '.join(phases_list)})" if phases_list else ""
     claude_tools = _translate_tools_for_claude(allowed_tools)
     copilot_tools = json.dumps(_translate_tools_for_copilot(allowed_tools))
+    if req_skills_list:
+        skills_str = ", ".join(f"`{s}`" for s in req_skills_list)
+        skills_instruction = (
+            f"Before editing, read active `required_skills` `SKILL.md` files ({skills_str}) plus any task-assigned domain skills.\n"
+        )
+    else:
+        skills_instruction = "Follow any active domain `SKILL.md` files passed in the task assignment.\n"
     claude_md = (
         "---\n"
         f"name: {role_name}\n"
@@ -930,6 +960,7 @@ def render_platform_agent_files(
         f"tools: {claude_tools}\n"
         "---\n"
         f"Act as `{role_name}`{phase_note} per `{fw_prefix}agents/{role_name}.md` and `{fw_prefix}core/rules/engineering-principles.md`.\n"
+        f"{skills_instruction}"
         "Execute strictly within assigned task scope, spec acceptance criteria, and disjoint file ownership."
         f"{append_block}\n"
     )
@@ -939,6 +970,7 @@ def render_platform_agent_files(
         f"tools: {copilot_tools}\n"
         "---\n"
         f"Act as `{role_name}`{phase_note} defined in `{fw_prefix}agents/{role_name}.md`.\n"
+        f"{skills_instruction}"
         f"Follow `{fw_prefix}core/rules/engineering-principles.md` within assigned task scope and disjoint file ownership."
         f"{append_block}\n"
     )
@@ -1041,7 +1073,7 @@ def _render_inline_rules_bullets(
         )
     if has_claude:
         review_mechs.append("`Agent` tool / `.claude/agents/framework-code-reviewer.md`")
-        layer_mechs.append("`Agent` tool / `.claude/agents/framework-<role>.md`")
+        layer_mechs.append("`Agent` tool / `.claude/agents/<role>.md`")
     if has_copilot:
         review_mechs.append("Copilot `runSubagent` / `.github/agents/code-reviewer.agent.md`")
         layer_mechs.append("Copilot `runSubagent` / `.github/agents/<role>.agent.md`")
@@ -1065,14 +1097,36 @@ def _render_inline_rules_bullets(
         if has_agy
         else "each delegated subagent's verdict/status"
     )
+    tdd_skill_active = (
+        ("tdd" not in disabled_mechs)
+        and (9 not in disabled_phases)
+        and ("tdd-cycle" in skills_set)
+    )
+    anti_slop_active = "anti-slop" in skills_set
+    review_rubric_clause = (
+        f"passing `anti-slop` + `{fw_prefix}quality/code-review-rubric.md`"
+        if anti_slop_active
+        else f"passing `{fw_prefix}quality/code-review-rubric.md`"
+    )
+    active_prop_skills = [
+        f"`{s}`"
+        for s, active in (("tdd-cycle", tdd_skill_active), ("anti-slop", anti_slop_active))
+        if active
+    ]
+    prop_skills_detail = (
+        f"(explicitly {', '.join(active_prop_skills)}, plus active domain/UI skills)"
+        if active_prop_skills
+        else "(matching active domain/stack skills)"
+    )
 
     if review_enabled:
         qa_clause = " (plus `qa-engineer` for UI/behavior changes)" if qa_enabled else ""
+        slop_eval_clause = ", and prose/UI slop rules" if anti_slop_active else ""
         bullets.append(
             "- **Independent Code Review (HARD GATE):** "
             "On EVERY code, UI, or configuration change (even 1-file changes, regardless of file count), "
             f"BEFORE the final answer, MUST run an independent read-only `code-reviewer` subagent{qa_clause} "
-            f"via {review_mech_clause} to evaluate the git diff against specs and quality rubrics, "
+            f"via {review_mech_clause} ({review_rubric_clause}) to evaluate the git diff against specs, quality rubrics{slop_eval_clause}, "
             f"and report {review_report_clause}."
         )
     else:
@@ -1091,7 +1145,9 @@ def _render_inline_rules_bullets(
     bullets.append(
         "- **Subagent-First Delegation (HARD GATE on `>=3` modified/created files or `>=2` layers):** "
         "NEVER implement all disjoint layers in one session. Delegate each disjoint implementation layer "
-        f"({roles_clause}) via {layer_mech_clause}, and report {layer_report_clause}."
+        f"({roles_clause}) via {layer_mech_clause}; pass `{fw_prefix}agents/<role>.md` AND every active `required_skills` / domain `SKILL.md` path "
+        f"{prop_skills_detail} inside each subagent's prompt so it reads them BEFORE editing, "
+        f"and report {layer_report_clause}."
     )
 
     active_gates = _active_gates(disabled_gates)
@@ -1135,14 +1191,6 @@ def _resolve_skill_source_dir(
         if repo_cand.is_file():
             return repo_cand.parent
 
-    cache_root = Path.home() / ".cache" / "aief"
-    if cache_root.is_dir():
-        for bundle_dir in sorted(cache_root.iterdir(), reverse=True):
-            if bundle_dir.is_dir() and not bundle_dir.name.startswith(".tmp-"):
-                cache_cand = bundle_dir / Path(canon_source_rel)
-                if cache_cand.is_file():
-                    return cache_cand.parent
-
     skill_name = str(skill_entry.get("name", ""))
     cur_rel = str(skill_entry.get("path", "")).replace("\\", "/")
     if cur_rel:
@@ -1153,6 +1201,14 @@ def _resolve_skill_source_dir(
         proj_cand = target_dir / Path(proot) / skill_name / "SKILL.md"
         if proj_cand.is_file():
             return proj_cand.parent
+
+    cache_root = Path.home() / ".cache" / "aief"
+    if cache_root.is_dir():
+        for bundle_dir in sorted(cache_root.iterdir(), reverse=True):
+            if bundle_dir.is_dir() and not bundle_dir.name.startswith(".tmp-"):
+                cache_cand = bundle_dir / Path(canon_source_rel)
+                if cache_cand.is_file():
+                    return cache_cand.parent
 
     raise FileNotFoundError(
         f"Skill directory missing for '{skill_name}' ({canon_source_rel}); "
@@ -1452,15 +1508,33 @@ def compose_consumer_artifacts(
         and (10 not in disabled_phases)
         and ("code-reviewer" not in disabled_agents)
     )
+    fw_tdd_active = (
+        ("tdd" not in disabled_mechs)
+        and (9 not in disabled_phases)
+        and ("tdd-cycle" in active_skill_names)
+    )
+    fw_anti_slop_active = "anti-slop" in active_skill_names
+    fw_prop_list = [
+        f"`{s}`"
+        for s, flag in (("tdd-cycle", fw_tdd_active), ("anti-slop", fw_anti_slop_active))
+        if flag
+    ]
+    fw_prop_clause = (
+        f", incl. {', '.join(fw_prop_list)}"
+        if fw_prop_list
+        else ""
+    )
+    fw_review_check = "checking `anti-slop` + rubric, " if fw_anti_slop_active else "checking rubric, "
     fw_rule_subagent_line = (
-        "- **Independent Code Review (HARD GATE):** On ANY code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent (`conversationId` + verdict) before finishing.\n"
-        "- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent` and report each subagent `conversationId`.\n"
+        f"- **Independent Code Review (HARD GATE):** On ANY code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent ({fw_review_check}returning `conversationId` + verdict) before finishing.\n"
+        f"- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent`, include `<role>.md` + active `required_skills` (`SKILL.md`{fw_prop_clause}, domain/UI skills) in every subagent Prompt to read BEFORE editing, and report each subagent `conversationId`.\n"
         if fw_rule_review_enabled
         else f"- **Independent Code Review:** `code-reviewer` disabled by `{config_rel}`.\n"
-        "- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent` and report each subagent `conversationId`.\n"
+        f"- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent`, include `<role>.md` + active `required_skills` (`SKILL.md`{fw_prop_clause}, domain/UI skills) in every subagent Prompt to read BEFORE editing, and report each subagent `conversationId`.\n"
     )
+    copilot_review_check = " (checking `anti-slop` + rubric)" if fw_anti_slop_active else ""
     copilot_review_line = (
-        "- **Independent Code Review (HARD GATE):** Before the final answer on any code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent via `.github/agents/code-reviewer.agent.md` (`runSubagent`) and report its verdict.\n"
+        f"- **Independent Code Review (HARD GATE):** Before the final answer on any code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent via `.github/agents/code-reviewer.agent.md` (`runSubagent`{copilot_review_check}) and report its verdict.\n"
         if fw_rule_review_enabled
         else f"- **Independent Code Review:** Disabled by `{config_rel}` (`code-review` / Phase 10 / `code-reviewer`).\n"
     )
@@ -1636,6 +1710,14 @@ def compose_consumer_artifacts(
         if rname == "code-reviewer" and (("code-review" in disabled_mechs) or (10 in disabled_phases)):
             continue
         rmeta: Dict[str, object] = dict(agent_meta_row.get("meta") or {})  # type: ignore[arg-type]
+        raw_req = rmeta.get("required_skills", [])
+        filtered_req = [
+            str(s).strip()
+            for s in (raw_req if isinstance(raw_req, list) else [])
+            if str(s).strip()
+            and str(s).strip() in active_skill_names
+            and (str(s).strip() != "tdd-cycle" or ("tdd" not in disabled_mechs and 9 not in disabled_phases))
+        ]
         claude_sub, claude_md, copilot_sub, copilot_md = render_platform_agent_files(
             role_name=rname,
             title=str(agent_meta_row.get("title", rname)),
@@ -1644,6 +1726,7 @@ def compose_consumer_artifacts(
             phases=agent_meta_row.get("phases", []),
             fw_prefix=fw_prefix,
             append_rules=agent_appends.get(rname, ""),
+            required_skills=filtered_req,
         )
         claude_dst = ".claude/agents/framework-code-reviewer.md" if rname == "code-reviewer" else f".claude/agents/{claude_sub}"
         ownership = "consumer_custom_agent" if src_type == "custom_override" else "framework_managed"

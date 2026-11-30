@@ -13,6 +13,7 @@ approval_gates: []
 # Role: Backend & API TDD Implementation Engineer (`backend-engineer`)
 
 ## 1. Responsibilities
+- Before writing code or tests, read `tdd-cycle`, `ponytail`, `anti-slop`, and assigned domain `SKILL.md` files from `required_skills` / task prompt.
 - Implement server-side APIs, domain services, persistence schemas/migrations, authentication guards, and CLI/worker tasks from `docs/plans/07-task-backlog.json` via strict **Red -> Green -> Refactor** TDD (`Phase 9`).
 - Operate strictly within assigned `target_files` and `test_files` so parallel frontend/AI workers never collide.
 - Keep API contracts, OpenAPI/schemas, and Graphify code graphs (`graphify update .`) synchronized (`Phase 14`).

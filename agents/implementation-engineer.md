@@ -13,7 +13,8 @@ approval_gates: []
 # Role: TDD Implementation Engineer (`implementation-engineer`)
 
 ## 1. Responsibilities
-- Implement atomic tasks from `docs/plans/07-task-backlog.json` strictly following the **Red $\rightarrow$ Green $\rightarrow$ Refactor** TDD protocol (`Phase 9`).
+- Before writing code or tests, read `tdd-cycle`, `anti-slop`, `ponytail`, `graphify`, and all task-assigned domain `SKILL.md` files passed in the assignment prompt.
+- Implement atomic tasks from `docs/plans/07-task-backlog.json` strictly following the **Red $\rightarrow$ Green $\rightarrow$ Refactor** TDD protocol (`Phase 9`) and `anti-slop` UI/prose restraint.
 - Dynamically load stack-specific or domain-specific skills (e.g., `web-design-guidelines`, `canvas-design`, `dotnet-backend-patterns`, `angular-developer`) based on task scope.
 - Keep technical documentation, docstrings, and knowledge graphs (`graphify update .`) synchronized with code changes (`Phase 14`).
 

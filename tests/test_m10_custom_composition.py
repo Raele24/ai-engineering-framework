@@ -1148,6 +1148,68 @@ class TestM10CustomComposition(unittest.TestCase):
             )
             self.assertTrue(passed, report)
 
+    def test_22_subagent_skill_propagation_and_ui_anti_slop(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "ui-slop-guard-app"
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity", "claude-code", "copilot"],
+                optional_packs=["frontend-design"],
+            )
+
+            agents_txt = (target / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertIn("required_skills", agents_txt)
+            self.assertIn("anti-slop", agents_txt)
+            self.assertIn("BEFORE editing", agents_txt)
+
+            fw_rule = (target / ".agents" / "rules" / "framework-core.md").read_text(encoding="utf-8")
+            self.assertIn("required_skills", fw_rule)
+            self.assertIn("anti-slop", fw_rule)
+
+            fe_claude = (target / ".claude" / "agents" / "frontend-engineer.md").read_text(encoding="utf-8")
+            fe_copilot = (target / ".github" / "agents" / "frontend-engineer.agent.md").read_text(encoding="utf-8")
+            pa_claude = (target / ".claude" / "agents" / "product-analyst.md").read_text(encoding="utf-8")
+            self.assertIn("anti-slop", fe_claude)
+            self.assertIn("anti-slop", fe_copilot)
+            self.assertNotIn("tdd-cycle", pa_claude)
+
+            anti_slop_md = (target / ".agents" / "skills" / "anti-slop" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertIn("Banned UI & Interface Slop Patterns", anti_slop_md)
+            self.assertIn("Gratuitous Status & Telemetry Banners", anti_slop_md)
+
+            passed, report, _, _ = validate.run_validation_full(
+                target, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed, report)
+
+            # Verify disabling anti-slop and tdd removes both references from composed agents & rules cleanly
+            cfg_path = target / ".aief" / "config.json"
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg.setdefault("disabled", {})["skills"] = ["anti-slop"]
+            cfg["disabled"]["mechanisms"] = ["tdd"]
+            cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+            compose.compose_consumer(target)
+
+            agents_disabled = (target / "AGENTS.md").read_text(encoding="utf-8")
+            agents_section1 = agents_disabled.split("## 2.")[0]
+            fw_disabled = (target / ".agents" / "rules" / "framework-core.md").read_text(encoding="utf-8")
+            fe_claude_disabled = (target / ".claude" / "agents" / "frontend-engineer.md").read_text(encoding="utf-8")
+            fe_copilot_disabled = (target / ".github" / "agents" / "frontend-engineer.agent.md").read_text(encoding="utf-8")
+            cr_claude_disabled = (target / ".claude" / "agents" / "framework-code-reviewer.md").read_text(encoding="utf-8")
+            self.assertNotIn("anti-slop", agents_disabled)
+            for txt in (agents_section1, fw_disabled, fe_claude_disabled, fe_copilot_disabled, cr_claude_disabled):
+                self.assertNotIn("anti-slop", txt)
+                self.assertNotIn("tdd-cycle", txt)
+
+            passed2, report2, _, _ = validate.run_validation_full(
+                target, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed2, report2)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -13,9 +13,10 @@ approval_gates: [Gate-02]
 # Role: UI/UX & Design System Designer (`ui-ux-designer`)
 
 ## 1. Responsibilities
-- Define visual architecture, design tokens (color, typography, spacing, elevation), component hierarchy, and responsive breakpoints in `docs/design/05-design-spec.md` (`Phase 4–5`) alongside `software-architect`.
+- Before authoring design specs or audits, read `required_skills` `SKILL.md` files (`ui-ux-pro-max`, `web-design-guidelines`, `anti-slop`, plus task-specific styling skills).
+- Define visual architecture, design tokens (color, typography, spacing, elevation), component hierarchy, and responsive breakpoints in `docs/design/05-design-spec.md` (`Phase 4–5`) alongside `software-architect`, enforcing minimalist visual restraint (`anti-slop`: no gratuitous banners, obvious subtitles, or template callout boxes).
 - Specify every interactive UI state (`default`, `hover/focus`, `loading`, `empty`, `error`, `disabled`) and WCAG accessibility criteria before frontend implementation starts.
-- Perform visual, UX, and accessibility audits (`web-design-guidelines`) during QA (`Phase 11`) in an independent context from `frontend-engineer`.
+- Perform visual, UX, and accessibility audits (`web-design-guidelines`, `anti-slop`) during QA (`Phase 11`) in an independent context from `frontend-engineer`.
 
 ## 2. Allowed Activities
 - Auditing brand identity, design tokens, component libraries, and accessibility contrast/keyboard navigation.

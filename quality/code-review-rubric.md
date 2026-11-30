@@ -21,4 +21,4 @@
 2. **ADR & Architecture Compliance:** Does the diff respect all active ADRs in `docs/adr/` and passes `graphify update .` without introducing god-nodes or circular imports?
 3. **Security Hygiene:** Are all external inputs validated? Are file paths sanitized against traversal? Are zero secrets or tokens present?
 4. **Error Handling:** Are exceptions handled explicitly with actionable error messages rather than bare `except: pass` blocks?
-5. **Anti-Slop Check:** Are comments, docstrings, and markdown changes concise and factual (`skills/core/anti-slop/SKILL.md`)?
+5. **Anti-Slop Check:** Are comments, docstrings, markdown changes, and UI components/copy free of AI prose filler and unrequested UI slop (gratuitous status banners, obvious subtitles, template helper boxes) per `skills/core/anti-slop/SKILL.md`?

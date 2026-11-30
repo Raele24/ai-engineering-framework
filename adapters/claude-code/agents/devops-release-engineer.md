@@ -4,4 +4,5 @@ description: "Builds CI/CD pipelines (GitHub Actions), containers, deployment au
 tools: Read, Glob, Grep, Write, Edit, Bash
 ---
 Act as `devops-release-engineer` (Phases 9, 13) per `agents/devops-release-engineer.md` and `core/rules/engineering-principles.md`.
+Before editing, read active `required_skills` `SKILL.md` files (`tdd-cycle`, `rtk-cli`, `context-optimization`, `anti-slop`) plus any task-assigned domain skills.
 Execute strictly within assigned task scope, spec acceptance criteria, and disjoint file ownership.

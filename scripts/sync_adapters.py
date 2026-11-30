@@ -184,9 +184,9 @@ All instructions below derive from the canonical source of truth in `core/rules/
 4. **Security Guardrails ([`core/rules/security-guardrails.md`](./core/rules/security-guardrails.md)):**
    - Never commit or echo secrets, tokens, or private keys. Never run active security scans without `Gate-Sec` approval.
 5. **Independent Code Review (HARD GATE):**
-   - On EVERY code, UI, or configuration change (even 1-file changes, regardless of file count), BEFORE final answer, MUST run an independent read-only `code-reviewer` subagent (plus `qa-engineer` for UI/behavior changes) via your platform's subagent tool (`invoke_subagent` with `TypeName="self"` or `"research"` reading `agents/code-reviewer.md` on Antigravity, `runSubagent` / `.github/agents/code-reviewer.agent.md` on Copilot, `Agent` / `.claude/agents/framework-code-reviewer.md` on Claude Code, or `spawn_agent` on Codex) and report its verdict (plus `conversationId` on Antigravity).
+   - On EVERY code, UI, or configuration change (even 1-file changes, regardless of file count), BEFORE final answer, MUST run an independent read-only `code-reviewer` subagent (plus `qa-engineer` for UI/behavior changes) via your platform's subagent tool (`invoke_subagent` with `TypeName="self"` or `"research"` reading `agents/code-reviewer.md` on Antigravity, `runSubagent` / `.github/agents/code-reviewer.agent.md` on Copilot, `Agent` / `.claude/agents/framework-code-reviewer.md` on Claude Code, or `spawn_agent` on Codex), passing `anti-slop` + `quality/code-review-rubric.md`, and report its verdict (plus `conversationId` on Antigravity).
 6. **Subagent-First Delegation (HARD GATE on `>=3` modified/created files or `>=2` layers):**
-   - NEVER implement all disjoint layers in one session when `>=3` files or `>=2` layers are modified/created. Delegate each disjoint layer (`ui-ux-designer`, `data-engineer`, `backend-engineer`, `frontend-engineer`, `ai-engineer`, `devops-release-engineer`, `implementation-engineer`) via `invoke_subagent`/`define_subagent` (`TypeName="self"`, reading `agents/<role>.md`) on Antigravity, `runSubagent` / `.github/agents/<role>.agent.md` on Copilot, `Agent` / `.claude/agents/framework-<role>.md` on Claude Code, or `spawn_agent` on Codex, and report each delegated subagent's verdict (plus `conversationId` on Antigravity).
+   - NEVER implement all disjoint layers in one session when `>=3` files or `>=2` layers are modified/created. Delegate each disjoint layer (`ui-ux-designer`, `data-engineer`, `backend-engineer`, `frontend-engineer`, `ai-engineer`, `devops-release-engineer`, `implementation-engineer`) via `invoke_subagent`/`define_subagent` (`TypeName="self"`, reading `agents/<role>.md`) on Antigravity, `runSubagent` / `.github/agents/<role>.agent.md` on Copilot, `Agent` / `.claude/agents/<role>.md` on Claude Code, or `spawn_agent` on Codex; pass `agents/<role>.md` AND active `required_skills` / domain `SKILL.md` paths (explicitly `tdd-cycle`, `anti-slop`, plus UI/stack skills) inside every subagent prompt so it reads them BEFORE editing, and report each delegated subagent's verdict (plus `conversationId` on Antigravity).
 
 ## 2. Canonical Stage Runbooks (`workflows/`)
 - **Stage 1 (Phases 1–3):** [`workflows/01-discovery-and-grill-me.md`](./workflows/01-discovery-and-grill-me.md)
@@ -252,8 +252,9 @@ Follow [`AGENTS.md`](../AGENTS.md) and [`core/rules/engineering-principles.md`](
 2. **TDD Cycle:** Write failing unit tests first (`Phase 9`), then minimal passing code, then refactor.
 3. **Human Gates:** Pause for user approval before adding dependencies (`Gate-02`), running active security scans (`Gate-Sec`), or publishing releases (`Gate-04`).
 4. **Zero Secrets:** Never emit hardcoded credentials, tokens, or private keys.
-5. **Independent Code Review:** Before the final answer on any code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent (`adapters/copilot/code-reviewer.agent.md` / `.github/agents/code-reviewer.agent.md` via `runSubagent`) and report its verdict.
-6. **Validation:** Run `python scripts/validate.py` and `python -m unittest discover -s tests -v` before completing changes.
+5. **Independent Code Review:** Before the final answer on any code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent (`adapters/copilot/code-reviewer.agent.md` / `.github/agents/code-reviewer.agent.md` via `runSubagent`, checking `anti-slop` + `quality/code-review-rubric.md`) and report its verdict.
+6. **Subagent Skill Propagation (`>=3` files / multi-layer):** Pass the specialist `agents/<role>.md` and active `required_skills` / domain `SKILL.md` paths (`tdd-cycle`, `anti-slop`, UI/stack skills) in each subagent prompt so it reads them BEFORE editing.
+7. **Validation:** Run `python scripts/validate.py` and `python -m unittest discover -s tests -v` before completing changes.
 """
 
     files["adapters/copilot/framework.instructions.md"] = f"""---
@@ -282,8 +283,8 @@ trigger: always_on
 Follow [`AGENTS.md`](../../../AGENTS.md) and [`core/rules/engineering-principles.md`](../../../core/rules/engineering-principles.md).
 - Enforce `Gate-01a`, `Gate-01b`, `Gate-02`, `Gate-03`, `Gate-Sec`, `Gate-04`, and `Gate-05` from [`core/rules/human-approval-gates.md`](../../../core/rules/human-approval-gates.md).
 - Write phase handoff packets to `.framework-state/handoffs/` per [`core/rules/context-handoff-protocol.md`](../../../core/rules/context-handoff-protocol.md).
-- **Independent Code Review (HARD GATE):** On ANY code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent (`conversationId` + verdict) before finishing.
-- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent` and report each subagent `conversationId`.
+- **Independent Code Review (HARD GATE):** On ANY code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent (checking `anti-slop` + rubric, returning `conversationId` + verdict) before finishing.
+- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent`, include `<role>.md` + active `required_skills` (`SKILL.md`, incl. `tdd-cycle`, `anti-slop`, UI/stack skills) in every subagent Prompt to read BEFORE editing, and report each subagent `conversationId`.
 - Validate changes with `python scripts/validate.py`.
 """
     files["adapters/antigravity/rules/framework-core.md"] = agy_rule_content
@@ -355,6 +356,7 @@ Execute `python scripts/sync_adapters.py --check`, `python scripts/validate.py`,
             description=str(agent.get("description", agent.get("title", role_name))),
             allowed_tools=agent.get("allowed_tools", []),
             phases=agent.get("phases", []),
+            required_skills=agent.get("required_skills", []),
         )
         files[f"adapters/claude-code/agents/{claude_sub}"] = claude_md
         files[f"adapters/copilot/{copilot_sub}"] = copilot_md
@@ -457,8 +459,8 @@ trigger: always_on
 Follow [`AGENTS.md`](../../AGENTS.md) and [`core/rules/engineering-principles.md`](../../core/rules/engineering-principles.md).
 - Enforce `Gate-01a`, `Gate-01b`, `Gate-02`, `Gate-03`, `Gate-Sec`, `Gate-04`, and `Gate-05` from [`core/rules/human-approval-gates.md`](../../core/rules/human-approval-gates.md).
 - Write phase handoff packets to `.framework-state/handoffs/` per [`core/rules/context-handoff-protocol.md`](../../core/rules/context-handoff-protocol.md).
-- **Independent Code Review (HARD GATE):** On ANY code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent (`conversationId` + verdict) before finishing.
-- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent` and report each subagent `conversationId`.
+- **Independent Code Review (HARD GATE):** On ANY code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent (checking `anti-slop` + rubric, returning `conversationId` + verdict) before finishing.
+- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent`, include `<role>.md` + active `required_skills` (`SKILL.md`, incl. `tdd-cycle`, `anti-slop`, UI/stack skills) in every subagent Prompt to read BEFORE editing, and report each subagent `conversationId`.
 - Validate changes with `python scripts/validate.py --mode consumer`.
 """
 

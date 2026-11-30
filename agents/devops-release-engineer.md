@@ -13,6 +13,7 @@ approval_gates: [Gate-04]
 # Role: DevOps, CI/CD & Cloud Release Engineer (`devops-release-engineer`)
 
 ## 1. Responsibilities
+- Before writing CI workflows, Dockerfiles, release scripts, or smoke tests, read `tdd-cycle`, `anti-slop`, `rtk-cli`, `context-optimization`, and any task-assigned `SKILL.md` files passed in the prompt.
 - Author and test repository CI/CD workflows (`.github/workflows/*.yml`), container builds (`Dockerfile`, `docker-compose.yml`), deploy scripts, and environment/secret wiring (`${VAR}` / GitHub Secrets) during `Phase 9`.
 - Execute `Phase 13` pre-release verification, SemVer tagging, changelog preparation, pipeline monitoring (`gh run` / `gh workflow`), post-deploy smoke checks, and rollback verification.
 

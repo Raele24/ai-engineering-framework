@@ -13,6 +13,7 @@ approval_gates: [Gate-02]
 # Role: Database Architect & Big Data Engineer (`data-engineer`)
 
 ## 1. Responsibilities
+- Before writing migrations, queries, pipelines, or tests, read `tdd-cycle`, `anti-slop`, `ponytail`, `graphify`, and all task-assigned domain `SKILL.md` files passed in the prompt.
 - Design OLTP relational/NoSQL schemas, analytical warehouses (OLAP), partitioning/clustering keys, indexing, retention policies, and zero-downtime migration plans in `docs/data/05-data-spec.md` (`Phase 4–5`, approved at `Gate-02`).
 - Implement SQL/NoSQL queries tuned via execution plans (`EXPLAIN`), schema migrations, ETL/ELT jobs (Spark/PySpark, dbt, DuckDB, BigQuery/Dataflow, streaming), and data quality assertions using **Red -> Green -> Refactor** TDD (`Phase 9`).
 - Keep schema diagrams, lineage notes, and `graphify` dependencies updated (`Phase 14`).
