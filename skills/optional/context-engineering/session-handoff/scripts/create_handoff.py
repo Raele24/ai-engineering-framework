@@ -18,8 +18,10 @@ Usage:
 """
 
 import argparse
+import json
 import os
 import re
+import stat
 import subprocess
 import sys
 from datetime import datetime
@@ -90,9 +92,76 @@ def get_git_info(project_path: str) -> dict:
     return info
 
 
+def _is_reparse_or_symlink(path: Path) -> bool:
+    if path.is_symlink():
+        return True
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    attrs = getattr(st, "st_file_attributes", 0)
+    reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
+    return bool(attrs & reparse_flag)
+
+
+def _safe_rel_state_dir(base: Path, raw_state: object) -> Path | None:
+    if not isinstance(raw_state, str) or not raw_state.strip() or "\x00" in raw_state:
+        return None
+    normalized = raw_state.strip().replace("\\", "/")
+    if normalized.startswith("/") or re.match(r"^[A-Za-z]:", normalized):
+        return None
+    parts = [p for p in normalized.split("/") if p != ""]
+    if not parts or any(p in {".", ".."} for p in parts):
+        return None
+    base_resolved = base.resolve()
+    current = base
+    for segment in parts:
+        current = current / segment
+        if (current.exists() or _is_reparse_or_symlink(current)) and _is_reparse_or_symlink(current):
+            return None
+    candidate = base / Path("/".join(parts))
+    if not candidate.resolve(strict=False).is_relative_to(base_resolved):
+        return None
+    return candidate
+
+
+def _assert_safe_dir_segments(base: Path, target_dir: Path) -> None:
+    """Reject symlinks/reparse points along every path segment from base through target_dir."""
+    base_resolved = base.resolve()
+    rel = target_dir.relative_to(base)
+    current = base
+    for segment in rel.parts:
+        current = current / segment
+        if (current.exists() or _is_reparse_or_symlink(current)) and _is_reparse_or_symlink(current):
+            raise ValueError(f"Symlink or reparse point rejected at {current.relative_to(base).as_posix()}")
+    if not target_dir.resolve(strict=False).is_relative_to(base_resolved):
+        raise ValueError(f"Resolved directory escapes project root: {target_dir}")
+
+
 def _resolve_session_handoffs_dir(project_path: str) -> Path:
     base = Path(project_path)
-    if (base / ".aief").is_dir():
+    cfg_path: Path | None = None
+    aief_dir = base / ".aief"
+    if (aief_dir.is_dir() or (aief_dir / "config.json").is_file()) and not _is_reparse_or_symlink(aief_dir):
+        cand = aief_dir / "config.json"
+        if cand.is_file() and not _is_reparse_or_symlink(cand):
+            cfg_path = cand
+    elif (base / "project.framework.json").is_file() and not _is_reparse_or_symlink(aief_dir):
+        cand = base / "project.framework.json"
+        if not _is_reparse_or_symlink(cand):
+            cfg_path = cand
+
+    if cfg_path is not None:
+        try:
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            if isinstance(cfg, dict) and isinstance(cfg.get("paths"), dict):
+                configured_state = _safe_rel_state_dir(base, cfg["paths"].get("stateDir"))
+                if configured_state is not None:
+                    return configured_state / "session-handoffs"
+        except Exception:
+            pass
+
+    if aief_dir.is_dir():
         return base / ".aief" / "state" / "session-handoffs"
     if (
         (base / ".framework-state").is_dir()
@@ -193,11 +262,15 @@ def generate_handoff(
 
     filename = f"{file_timestamp}-{slug}.md"
 
-    # Create handoffs directory
+    # Create handoffs directory after verifying every segment is symlink/reparse safe
+    base = Path(project_path)
     handoffs_dir = _resolve_session_handoffs_dir(project_path)
+    _assert_safe_dir_segments(base, handoffs_dir)
     handoffs_dir.mkdir(parents=True, exist_ok=True)
 
     filepath = handoffs_dir / filename
+    if _is_reparse_or_symlink(filepath):
+        raise ValueError(f"Symlink or reparse point rejected at {filepath.relative_to(base).as_posix()}")
 
     # Gather git info
     git_info = get_git_info(project_path)

@@ -56,6 +56,7 @@ FRAMEWORK_ASSET_SUBDIRS: Tuple[str, ...] = (
 DEFAULT_INJECTION_MODE = "inline"
 DEFAULT_INLINE_MAX_BYTES = 16384
 MAX_INLINE_BYTES_CAP = 65536
+FRAMEWORK_VERSION = "0.7.3"
 LOCKFILE_NAME = ISOLATED_LOCK_REL
 LOCKFILE_SCHEMA_VERSION = "2.0.0"
 
@@ -152,6 +153,11 @@ INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 REQUIRED_SKILLS_LINE_RE = re.compile(r"^(required_skills:\s*\[)([^\]]*)(\]\s*)$", re.MULTILINE)
+CONSUMER_ASSET_REF_RE = re.compile(
+    r"(?<![A-Za-z0-9_./-])(core/schemas/|templates/|scripts/(?:validate|compose|preflight|readiness)\.py)"
+)
+CONSUMER_PREFLIGHT_DOC_RE = re.compile(r"(?<![A-Za-z0-9_./-])docs/ENVIRONMENT_PREFLIGHT\.md")
+CONSUMER_LEGACY_CONFIG_RE = re.compile(r"(?<![A-Za-z0-9_./-])project\.framework\.json")
 SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
 WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
 
@@ -189,6 +195,19 @@ def sha256_bytes(data: bytes) -> str:
 
 def sha256_file(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
+
+
+def file_matches_locked_hash(path: Path, expected_sha256: object) -> bool:
+    """Return True if path matches expected SHA-256 (or LF-normalized SHA-256 for text files)."""
+    if not isinstance(expected_sha256, str) or not expected_sha256:
+        return False
+    target_hex = expected_sha256.lower()
+    raw_bytes = path.read_bytes()
+    if sha256_bytes(raw_bytes) == target_hex:
+        return True
+    if path.suffix.lower() in TEXT_SUFFIXES:
+        return sha256_bytes(raw_bytes.replace(b"\r\n", b"\n")) == target_hex
+    return False
 
 
 def validate_safe_rel_path(rel_path: str, label: str = "path") -> str:
@@ -445,6 +464,109 @@ def resolve_platform_projection_roots(
             if pid not in root_to_platforms[chosen_root]:
                 root_to_platforms[chosen_root].append(pid)
     return root_to_platforms, platform_to_root
+
+
+def resolve_configured_state_dir(
+    config_data: Dict[str, object] | None,
+    default_state_dir: str = ISOLATED_STATE_REL,
+) -> str:
+    """Resolve and validate configured paths.stateDir, falling back to default_state_dir when omitted."""
+    fallback = validate_safe_rel_path(default_state_dir, label="paths.stateDir")
+    if not isinstance(config_data, dict):
+        return fallback
+    paths = config_data.get("paths")
+    if not isinstance(paths, dict) or "stateDir" not in paths:
+        return fallback
+    raw_state = paths["stateDir"]
+    if not isinstance(raw_state, str):
+        raise BootstrapSecurityError(f"Unsafe non-string paths.stateDir: {raw_state!r}")
+    return validate_safe_rel_path(raw_state.strip(), label="paths.stateDir")
+
+
+def build_initial_manifest_payload(
+    project_name: str,
+    framework_version: str = FRAMEWORK_VERSION,
+    workflow_profile: str = "standard",
+) -> Dict[str, object]:
+    """Build initial consumer state manifest payload without fabricating phase history."""
+    return {
+        "schema_version": "1.0.0",
+        "project_name": project_name,
+        "project_type": "consumer",
+        "framework_version": framework_version or FRAMEWORK_VERSION,
+        "workflow_profile": workflow_profile or "standard",
+        "current_phase": 1,
+        "current_phase_slug": "01-discovery",
+        "status": "bootstrapped",
+        "active_gate": "Gate-01a",
+        "completed_phases": [],
+    }
+
+
+def ensure_consumer_state(
+    target_dir: Path,
+    state_rel: str,
+    is_isolated: bool,
+    cfg: Dict[str, object],
+    raw_lock: Dict[str, object],
+    dry_run: bool = False,
+) -> List[str]:
+    """Ensure local consumer state directories and initial manifest.json exist without overwriting existing state."""
+    assert_safe_target_path(target_dir, state_rel, label="paths.stateDir")
+    subdirs = ("handoffs", "session-handoffs", "scratch") if is_isolated else ("handoffs", "scratch")
+    initialized: List[str] = []
+    missing_dirs: List[Path] = []
+
+    for sub in subdirs:
+        sub_rel = f"{state_rel}/{sub}"
+        sub_path = assert_safe_target_path(target_dir, sub_rel, label="consumer state dir")
+        if not sub_path.exists():
+            initialized.append(sub_rel)
+            missing_dirs.append(sub_path)
+
+    manifest_rel = f"{state_rel}/manifest.json"
+    manifest_path = assert_safe_target_path(target_dir, manifest_rel, label="consumer state manifest")
+    manifest_missing = not manifest_path.exists()
+    if manifest_missing:
+        initialized.append(manifest_rel)
+
+    if not dry_run:
+        for dir_path in missing_dirs:
+            dir_path.mkdir(parents=True, exist_ok=True)
+        if manifest_missing:
+            project_name = str(cfg.get("projectName") or target_dir.name).strip() or target_dir.name
+            fw_version = (
+                str(cfg.get("frameworkVersion") or raw_lock.get("framework_version") or FRAMEWORK_VERSION).strip()
+                or FRAMEWORK_VERSION
+            )
+            wf_profile = str(cfg.get("workflowProfile") or "standard").strip() or "standard"
+            manifest_payload = build_initial_manifest_payload(
+                project_name=project_name,
+                framework_version=fw_version,
+                workflow_profile=wf_profile,
+            )
+            atomic_write_bytes(
+                manifest_path,
+                (json.dumps(manifest_payload, indent=2) + "\n").encode("utf-8"),
+            )
+
+    return initialized
+
+
+def rewrite_consumer_state_and_asset_refs(
+    text: str,
+    state_rel: str,
+    fw_prefix: str = "",
+) -> str:
+    """Rewrite upstream .framework-state and bare framework asset refs for consumer layouts."""
+    rewritten = text
+    if state_rel and state_rel != LEGACY_STATE_REL:
+        rewritten = rewritten.replace(LEGACY_STATE_REL, state_rel)
+    if fw_prefix:
+        rewritten = CONSUMER_PREFLIGHT_DOC_RE.sub(f"{fw_prefix}ENVIRONMENT_PREFLIGHT.md", rewritten)
+        rewritten = CONSUMER_LEGACY_CONFIG_RE.sub(f"{fw_prefix}config.json", rewritten)
+        rewritten = CONSUMER_ASSET_REF_RE.sub(lambda m: f"{fw_prefix}{m.group(1)}", rewritten)
+    return rewritten
 
 
 def normalize_project_controls(
@@ -1050,7 +1172,9 @@ def _render_inline_rules_bullets(
     if "handoffs" not in disabled_mechs:
         bullets.append(
             f"- **Filesystem Handoffs ([`{fw_prefix}core/rules/context-handoff-protocol.md`]({fw_link_base}/core/rules/context-handoff-protocol.md)):** "
-            f"Persist phase artifacts under `docs/` and handoff JSON under `{state_rel}/handoffs/`."
+            f"Read `{fw_prefix}core/schemas/handoff-packet.schema.json` and `{fw_prefix}templates/HANDOFF_PACKET.template.json` "
+            f"BEFORE writing `{state_rel}/handoffs/phase-<NN>-handoff.json` or updating `{state_rel}/manifest.json`, "
+            f"persist phase artifacts under `docs/`, and validate with `{validate_cmd}`."
         )
     else:
         bullets.append(f"- **Filesystem Handoffs:** Disabled by `{config_rel}` (`disabled.mechanisms: handoffs`).")
@@ -1232,7 +1356,7 @@ def compose_consumer_artifacts(
     fw_prefix = active_layout["fw_prefix"]
     is_isolated = active_layout["mode"] == "isolated"
     config_rel = active_layout["config_rel"]
-    state_rel = active_layout["state_rel"]
+    state_rel = resolve_configured_state_dir(config_data, default_state_dir=active_layout["state_rel"])
     hooks_rel = active_layout["hooks_rel"]
     agy_skills_rel = active_layout["agy_skills_rel"]
     agy_mcp_rel = active_layout["agy_mcp_rel"]
@@ -1298,7 +1422,7 @@ def compose_consumer_artifacts(
 
     consumer_registry = {
         "schema_version": full_reg.get("schema_version", "2.0.0"),
-        "framework_version": full_reg.get("framework_version", "0.7.1"),
+        "framework_version": full_reg.get("framework_version", FRAMEWORK_VERSION),
         "description": "Filtered consumer skill registry generated by AI Engineering Framework",
         "total_skills": len(registry_skills),
         "skills": registry_skills,
@@ -1354,10 +1478,12 @@ def compose_consumer_artifacts(
             )
         composed_agent_files[f"{fw_prefix}agents/{agent_path.name}"] = filtered_text.encode("utf-8")
 
-    # Convert byte entries to bytes uniformly
+    # Convert byte entries to bytes uniformly and rewrite consumer state/asset refs
     for key, val in list(composed_agent_files.items()):
-        if isinstance(val, str):
-            composed_agent_files[key] = val.encode("utf-8")
+        text_val = val.decode("utf-8") if isinstance(val, bytes) else str(val)
+        if fw_prefix or state_rel != LEGACY_STATE_REL:
+            text_val = rewrite_consumer_state_and_asset_refs(text_val, state_rel=state_rel, fw_prefix=fw_prefix)
+        composed_agent_files[key] = text_val.encode("utf-8")
 
     # Add purely custom agents from overlay
     pure_custom_agents: List[Dict[str, object]] = []
@@ -1799,9 +1925,9 @@ def compose_consumer_artifacts(
                 sorted_proj_roots,
                 external_source_root=external_source_root,
             )
-            using_existing_projection = (
-                skill_src_dir.is_relative_to(target_dir)
-                and not skill_src_dir.is_relative_to(target_dir / AIEF_DIR)
+            using_existing_projection = any(
+                skill_src_dir.is_relative_to(target_dir / Path(proot))
+                for proot in sorted_proj_roots
             )
             for src in sorted(skill_src_dir.rglob("*")):
                 if not src.is_file() or "__pycache__" in src.parts or src.suffix == ".pyc" or src.name == "UPSTREAM_SKILL.md":
@@ -2007,6 +2133,8 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
     platforms = [str(p) for p in cfg.get("enabledPlatforms", raw_lock.get("enabled_platforms", []))]
     optional_packs = [str(p) for p in raw_lock.get("optional_packs", [])]
     stacks = [str(s) for s in cfg.get("stacks", raw_lock.get("stacks", []))]
+    state_rel = resolve_configured_state_dir(cfg, default_state_dir=layout["state_rel"])
+    assert_safe_target_path(target_dir, state_rel, label="paths.stateDir")
     prev_managed: Dict[str, Dict[str, object]] = dict(raw_lock.get("managed_files", {}))
     locked_digest = str((raw_lock.get("projection_state") or {}).get("canonical_digest") or "").strip() or None
 
@@ -2048,7 +2176,7 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
             and own == "consumer_custom_mcp"
         )
         if is_dynamic_agent_or_proj and old_path.exists():
-            if sha256_file(old_path) == old_meta.get("sha256"):
+            if file_matches_locked_hash(old_path, old_meta.get("sha256")):
                 pruned.append(old_rel)
                 prunes.append(old_rel)
             else:
@@ -2077,12 +2205,11 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
             writes.append((rel, src_bytes))
             new_managed_files[rel] = entry
         else:
-            cur_hash = sha256_file(dst)
             prev_meta = prev_managed.get(rel)
-            if cur_hash == src_hash:
+            if file_matches_locked_hash(dst, src_hash):
                 unchanged.append(rel)
                 new_managed_files[rel] = entry
-            elif prev_meta and cur_hash == prev_meta.get("sha256"):
+            elif prev_meta and file_matches_locked_hash(dst, prev_meta.get("sha256")):
                 updated.append(rel)
                 writes.append((rel, src_bytes))
                 new_managed_files[rel] = entry
@@ -2123,7 +2250,7 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
             "status": "completed",
             "canonical_digest": resolved_digest,
             "last_successful_projection": {
-                "framework_version": str(cfg.get("frameworkVersion", raw_lock.get("framework_version", "0.7.1"))),
+                "framework_version": str(cfg.get("frameworkVersion", raw_lock.get("framework_version", FRAMEWORK_VERSION))),
                 "enabled_platforms": sorted(set(platforms)),
                 "projected_skill_count": len(skill_names),
                 "projected_file_count": proj_file_count,
@@ -2132,12 +2259,22 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
         }
         atomic_write_bytes(lock_path, (json.dumps(new_lock, indent=2) + "\n").encode("utf-8"))
 
+    state_initialized = ensure_consumer_state(
+        target_dir,
+        state_rel=state_rel,
+        is_isolated=(layout["mode"] == "isolated"),
+        cfg=cfg,
+        raw_lock=raw_lock,
+        dry_run=dry_run,
+    )
+
     return {
         "created": created,
         "updated": updated,
         "unchanged": unchanged,
         "pruned": pruned,
         "skipped_modified": skipped_modified,
+        "state_initialized": state_initialized,
         "custom_skills": custom_skills,
         "custom_prompts": custom_prompts,
         "custom_mcp": custom_mcp,
@@ -2171,6 +2308,8 @@ def main(argv: List[str] | None = None) -> int:
     print(f"  Unchanged:        {len(summary['unchanged'])}")
     print(f"  Pruned:           {len(summary['pruned'])}")
     print(f"  Skipped/Modified: {len(summary['skipped_modified'])}")
+    if summary.get("state_initialized"):
+        print(f"  State Init:       {', '.join(summary['state_initialized'])}")
     print(f"  Custom Skills:    {', '.join(summary['custom_skills']) if summary['custom_skills'] else 'none'}")
     print(f"  Custom Prompts:   {', '.join(summary['custom_prompts']) if summary['custom_prompts'] else 'none'}")
     print(f"  Custom MCP:       {', '.join(summary['custom_mcp']) if summary['custom_mcp'] else 'none'}")

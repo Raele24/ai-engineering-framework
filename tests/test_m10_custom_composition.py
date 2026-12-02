@@ -1254,6 +1254,673 @@ class TestM10CustomComposition(unittest.TestCase):
             )
             self.assertTrue(passed, report)
 
+    def test_24_compose_recreates_missing_state_and_dry_run_is_readonly(self) -> None:
+        if str(REPO_ROOT) not in sys.path:
+            sys.path.insert(0, str(REPO_ROOT))
+        from aief_cli import cli as aief_cli_mod  # noqa: E402
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "missing-state-app"
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=ALL_PLATFORMS,
+                optional_packs=["communication"],
+            )
+
+            # Simulate fresh clone where git-ignored .aief/state/ is absent
+            state_dir = target / ".aief" / "state"
+            shutil.rmtree(state_dir)
+            self.assertFalse(state_dir.exists())
+
+            # Validation alone (without compose) must still fail
+            passed_before, report_before = validate.run_validation(target, mode="consumer")
+            self.assertFalse(passed_before)
+            self.assertTrue(report_before["required_files"])
+            self.assertTrue(report_before["consumer_state"])
+
+            # Dry-run must NOT create any files or directories
+            dry_summary = compose.compose_consumer(target, dry_run=True)
+            self.assertFalse(state_dir.exists())
+            self.assertTrue(dry_summary.get("state_initialized"))
+            self.assertIn(".aief/state/manifest.json", dry_summary["state_initialized"])
+            self.assertIn(".aief/state/handoffs", dry_summary["state_initialized"])
+
+            dry_proc = subprocess.run(
+                [sys.executable, str(target / ".aief" / "scripts" / "compose.py"), "--dry-run"],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(dry_proc.returncode, 0, dry_proc.stderr + dry_proc.stdout)
+            self.assertFalse(state_dir.exists())
+            self.assertIn("State Init", dry_proc.stdout)
+
+            # Real compose via python .aief/scripts/compose.py recreates state and passes validation
+            comp_proc = subprocess.run(
+                [sys.executable, str(target / ".aief" / "scripts" / "compose.py")],
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(comp_proc.returncode, 0, comp_proc.stderr + comp_proc.stdout)
+            self.assertIn("Validation:       PASS (0 error(s)", comp_proc.stdout)
+            self.assertIn("State Init:", comp_proc.stdout)
+
+            for sub in ("handoffs", "session-handoffs", "scratch"):
+                self.assertTrue((state_dir / sub).is_dir(), f"Missing recreated {sub}")
+            manifest_path = state_dir / "manifest.json"
+            self.assertTrue(manifest_path.is_file())
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["current_phase"], 1)
+            self.assertEqual(manifest["status"], "bootstrapped")
+            self.assertEqual(manifest["completed_phases"], [])
+            self.assertEqual(manifest["framework_version"], bootstrap.FRAMEWORK_VERSION)
+
+            # Lockfile managed_files must NOT include .aief/state/* entries
+            lock = json.loads((target / ".aief" / "lock.json").read_text(encoding="utf-8"))
+            self.assertFalse(any(k.startswith(".aief/state/") for k in lock["managed_files"]))
+
+            # Also verify `aief compose` CLI works when state is deleted again
+            shutil.rmtree(state_dir)
+            self.assertEqual(aief_cli_mod.main(["compose", str(target)]), 0)
+            self.assertTrue((state_dir / "manifest.json").is_file())
+            self.assertTrue((state_dir / "handoffs").is_dir())
+
+            # Second compose_consumer call is a clean no-op
+            second = compose.compose_consumer(target)
+            self.assertEqual(second["state_initialized"], [])
+            self.assertEqual(second["created"], [])
+
+            passed_after, report_after, _, _ = validate.run_validation_full(
+                target, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed_after, report_after)
+
+    def test_25_partial_state_preservation_and_no_fabricated_history(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "partial-state-app"
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity", "claude-code"],
+                optional_packs=[],
+            )
+            state_dir = target / ".aief" / "state"
+
+            # Case A: manifest.json exists with phase 4 + custom field, handoffs/scratch missing
+            manifest_path = state_dir / "manifest.json"
+            custom_manifest = {
+                "schema_version": "1.0.0",
+                "project_name": target.name,
+                "project_type": "consumer",
+                "framework_version": bootstrap.FRAMEWORK_VERSION,
+                "workflow_profile": "standard",
+                "current_phase": 4,
+                "current_phase_slug": "04-architecture",
+                "status": "in_progress",
+                "active_gate": "Gate-02",
+                "completed_phases": [],
+                "custom_note": "preserve-this-manifest",
+            }
+            manifest_path.write_text(json.dumps(custom_manifest, indent=2) + "\n", encoding="utf-8")
+            shutil.rmtree(state_dir / "handoffs")
+            shutil.rmtree(state_dir / "session-handoffs")
+            shutil.rmtree(state_dir / "scratch")
+
+            res_a = compose.compose_consumer(target)
+            self.assertNotIn(".aief/state/manifest.json", res_a["state_initialized"])
+            self.assertTrue((state_dir / "handoffs").is_dir())
+            self.assertTrue((state_dir / "session-handoffs").is_dir())
+            self.assertTrue((state_dir / "scratch").is_dir())
+            loaded_a = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(loaded_a, custom_manifest)
+
+            # Case B: handoffs/ and session-handoffs/ have existing files, manifest.json missing
+            valid_handoff = {
+                "schema_version": "1.0.0",
+                "phase_number": 1,
+                "phase_slug": "01-discovery",
+                "status": "completed",
+                "producer_role": "product-analyst",
+                "next_role": "product-analyst",
+                "input_artifacts": [],
+                "output_artifacts": ["docs/specs/01-discovery.md"],
+            }
+            hf_file = state_dir / "handoffs" / "phase-01-handoff.json"
+            hf_file.write_text(json.dumps(valid_handoff, indent=2) + "\n", encoding="utf-8")
+            sh_file = state_dir / "session-handoffs" / "2026-01-01-resume.md"
+            sh_file.write_text("# Session Note\nKeep untouched.\n", encoding="utf-8")
+            manifest_path.unlink()
+
+            res_b = compose.compose_consumer(target)
+            self.assertEqual(res_b["state_initialized"], [".aief/state/manifest.json"])
+            loaded_b = json.loads(manifest_path.read_text(encoding="utf-8"))
+            self.assertEqual(loaded_b["current_phase"], 1)
+            self.assertEqual(loaded_b["status"], "bootstrapped")
+            self.assertEqual(loaded_b["completed_phases"], [])
+            self.assertEqual(json.loads(hf_file.read_text(encoding="utf-8")), valid_handoff)
+            self.assertEqual(sh_file.read_text(encoding="utf-8"), "# Session Note\nKeep untouched.\n")
+
+            passed, report, _, _ = validate.run_validation_full(target, mode="consumer", home_dir=fake_home)
+            self.assertTrue(passed, report)
+
+    def test_26_custom_paths_statedir_across_compose_validate_bootstrap_and_handoff(self) -> None:
+        for custom_state in (".aief/custom-state", ".local-state"):
+            with self.subTest(stateDir=custom_state):
+                with tempfile.TemporaryDirectory() as tmp:
+                    root = Path(tmp)
+                    target = root / "custom-state-app"
+                    fake_home = root / "isolated-home"
+                    fake_home.mkdir()
+
+                    bootstrap.bootstrap_project(
+                        target_dir=target,
+                        platforms=ALL_PLATFORMS,
+                        optional_packs=["context-engineering"],
+                    )
+                    cfg_path = target / ".aief" / "config.json"
+                    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                    cfg["paths"]["stateDir"] = custom_state
+                    cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+                    shutil.rmtree(target / ".aief" / "state")
+
+                    res = compose.compose_consumer(target)
+                    self.assertIn(f"{custom_state}/manifest.json", res["state_initialized"])
+                    self.assertFalse((target / ".aief" / "state").exists())
+
+                    custom_dir = target / Path(custom_state)
+                    self.assertTrue((custom_dir / "manifest.json").is_file())
+                    self.assertTrue((custom_dir / "handoffs").is_dir())
+                    self.assertTrue((custom_dir / "session-handoffs").is_dir())
+                    self.assertTrue((custom_dir / "scratch").is_dir())
+
+                    for doc_rel in ("AGENTS.md", "CLAUDE.md"):
+                        txt = (target / doc_rel).read_text(encoding="utf-8")
+                        self.assertIn(f"{custom_state}/handoffs/", txt)
+                    wf_toml = (target / ".gemini" / "commands" / "workflow.toml").read_text(encoding="utf-8")
+                    self.assertIn(f"{custom_state}/manifest.json", wf_toml)
+
+                    # session-handoff script respects paths.stateDir
+                    script_path = target / ".agents" / "skills" / "session-handoff" / "scripts" / "create_handoff.py"
+                    proc = subprocess.run(
+                        [sys.executable, str(script_path), "custom-state-resume"],
+                        cwd=target,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
+                    created_sh = list((custom_dir / "session-handoffs").glob("*-custom-state-resume.md"))
+                    self.assertEqual(len(created_sh), 1, proc.stdout)
+
+                    passed, report, _, _ = validate.run_validation_full(
+                        target, mode="consumer", home_dir=fake_home
+                    )
+                    self.assertTrue(passed, report)
+
+                    # bootstrap --update respects custom paths.stateDir and does not recreate .aief/state
+                    upd = bootstrap.bootstrap_project(
+                        target_dir=target,
+                        platforms=ALL_PLATFORMS,
+                        optional_packs=["context-engineering"],
+                        update_mode=True,
+                    )
+                    self.assertFalse((target / ".aief" / "state").exists())
+                    self.assertIn(f"{custom_state}/manifest.json", upd["unchanged"])
+
+                    # Removing custom state dir causes validate alone to fail
+                    shutil.rmtree(custom_dir)
+                    passed_missing, report_missing = validate.run_validation(target, mode="consumer")
+                    self.assertFalse(passed_missing)
+                    self.assertTrue(
+                        any(custom_state in e for errs in report_missing.values() for e in errs),
+                        report_missing,
+                    )
+
+    def test_27_legacy_consumer_missing_state_and_preservation_of_customizations(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+
+            # Part 1: Legacy consumer missing .framework-state/
+            legacy_target = root / "legacy-missing-state"
+            legacy_target.mkdir()
+            legacy_cfg = json.loads((REPO_ROOT / "templates" / "project.framework.json").read_text(encoding="utf-8"))
+            legacy_cfg["projectName"] = "legacy-missing-state"
+            legacy_cfg["enabledPlatforms"] = ["antigravity", "claude-code"]
+            legacy_cfg["paths"]["stateDir"] = ".framework-state"
+            legacy_cfg["customizations"]["overlayDir"] = ".framework-custom"
+            (legacy_target / "project.framework.json").write_text(json.dumps(legacy_cfg, indent=2), encoding="utf-8")
+
+            bootstrap.bootstrap_project(
+                target_dir=legacy_target,
+                platforms=["antigravity", "claude-code"],
+                optional_packs=[],
+            )
+            shutil.rmtree(legacy_target / ".framework-state")
+
+            res_leg = compose.compose_consumer(legacy_target)
+            self.assertIn(".framework-state/manifest.json", res_leg["state_initialized"])
+            self.assertIn(".framework-state/handoffs", res_leg["state_initialized"])
+            self.assertIn(".framework-state/scratch", res_leg["state_initialized"])
+            self.assertFalse((legacy_target / ".aief").exists())
+            self.assertTrue((legacy_target / ".framework-state" / "manifest.json").is_file())
+            self.assertTrue((legacy_target / ".framework-state" / "handoffs").is_dir())
+            self.assertTrue((legacy_target / ".framework-state" / "scratch").is_dir())
+
+            passed_leg, report_leg, _, _ = validate.run_validation_full(
+                legacy_target, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed_leg, report_leg)
+
+            # Part 2: Isolated consumer preserves .gitignore, .aief/.gitignore, custom/*, disabled.*, and modified files
+            iso_target = root / "iso-preserve"
+            bootstrap.bootstrap_project(
+                target_dir=iso_target,
+                platforms=["antigravity", "claude-code"],
+                optional_packs=["communication"],
+                stacks=["python"],
+            )
+            (iso_target / ".gitignore").write_text("# Custom root gitignore\nmy-secret.env\n", encoding="utf-8")
+            (iso_target / ".aief" / ".gitignore").write_text("state/\n# custom keep\n", encoding="utf-8")
+            (iso_target / ".aief" / "custom" / "instructions.md").write_text(
+                "# Custom Rules\nKEEP_CUSTOM_RULE\n", encoding="utf-8"
+            )
+            (iso_target / "GEMINI.md").write_text("# Locally modified GEMINI.md\n", encoding="utf-8")
+            cfg_path = iso_target / ".aief" / "config.json"
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg["disabled"]["skills"] = ["caveman"]
+            cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+
+            shutil.rmtree(iso_target / ".aief" / "state")
+            res_iso = compose.compose_consumer(iso_target)
+            self.assertIn("GEMINI.md", res_iso["skipped_modified"])
+            self.assertEqual((iso_target / ".gitignore").read_text(encoding="utf-8"), "# Custom root gitignore\nmy-secret.env\n")
+            self.assertEqual((iso_target / ".aief" / ".gitignore").read_text(encoding="utf-8"), "state/\n# custom keep\n")
+            self.assertIn("KEEP_CUSTOM_RULE", (iso_target / "AGENTS.md").read_text(encoding="utf-8"))
+            self.assertEqual((iso_target / "GEMINI.md").read_text(encoding="utf-8"), "# Locally modified GEMINI.md\n")
+            self.assertFalse((iso_target / ".agents" / "skills" / "caveman").exists())
+            self.assertTrue((iso_target / ".aief" / "state" / "manifest.json").is_file())
+
+    def test_28_unsafe_statedir_rejected_fail_closed_and_flagged_by_validate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "unsafe-state-app"
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity"],
+                optional_packs=[],
+            )
+            cfg_path = target / ".aief" / "config.json"
+
+            for bad_state in ("../escape", "/tmp/abs-state", "C:\\abs-state", ""):
+                with self.subTest(bad_state=bad_state):
+                    cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+                    cfg["paths"]["stateDir"] = bad_state
+                    cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+
+                    with self.assertRaises(compose.BootstrapSecurityError):
+                        compose.compose_consumer(target)
+
+                    with self.assertRaises(bootstrap.BootstrapSecurityError):
+                        bootstrap.bootstrap_project(target_dir=target, platforms=["antigravity"], update_mode=True)
+
+                    passed, report = validate.run_validation(target, mode="consumer")
+                    self.assertFalse(passed)
+                    self.assertTrue(
+                        any("stateDir" in err for err in report.get("consumer_state", [])),
+                        report,
+                    )
+                    self.assertFalse((root / "escape").exists())
+
+            # Symlink / reparse point at configured stateDir rejected
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg["paths"]["stateDir"] = ".aief/state"
+            cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+
+            with mock.patch.object(compose, "is_reparse_or_symlink", side_effect=lambda p: Path(p).name == "state"):
+                with self.assertRaises(compose.BootstrapSecurityError):
+                    compose.compose_consumer(target)
+
+            with mock.patch.object(compose, "is_reparse_or_symlink", side_effect=lambda p: Path(p).name == "state"):
+                passed_sym, report_sym = validate.run_validation(target, mode="consumer")
+                self.assertFalse(passed_sym)
+                self.assertTrue(
+                    any("stateDir" in err or "Symlink" in err for err in report_sym.get("consumer_state", [])),
+                    report_sym,
+                )
+
+            # Validate fails when only handoffs/ is missing while manifest.json exists
+            shutil.rmtree(target / ".aief" / "state" / "handoffs")
+            passed_no_hf, report_no_hf = validate.run_validation(target, mode="consumer")
+            self.assertFalse(passed_no_hf)
+            self.assertTrue(
+                any("handoffs" in err for err in report_no_hf.get("required_files", [])),
+                report_no_hf,
+            )
+
+    def test_29_validate_statedir_fallback_without_compose_and_symlink_guards(self) -> None:
+        self.assertIs(bootstrap.FRAMEWORK_VERSION, compose.FRAMEWORK_VERSION)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "no-compose-app"
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity"],
+                optional_packs=["context-engineering"],
+            )
+
+            # 1. Valid default .aief/state passes when compose cannot be imported
+            with mock.patch.dict(sys.modules, {"compose": None}):
+                passed_def, report_def, _, _ = validate.run_validation_full(
+                    target, mode="consumer", home_dir=fake_home
+                )
+                self.assertTrue(passed_def, report_def)
+
+            # 2. Valid custom paths.stateDir passes when compose cannot be imported
+            cfg_path = target / ".aief" / "config.json"
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg["paths"]["stateDir"] = ".local-state"
+            cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+            shutil.rmtree(target / ".aief" / "state")
+            compose.compose_consumer(target)
+
+            with mock.patch.dict(sys.modules, {"compose": None}):
+                passed_cust, report_cust, _, _ = validate.run_validation_full(
+                    target, mode="consumer", home_dir=fake_home
+                )
+                self.assertTrue(passed_cust, report_cust)
+
+                # Symlink/reparse point on custom stateDir segment rejected in stdlib fallback
+                with mock.patch.object(
+                    validate, "_is_reparse_or_symlink", side_effect=lambda p: Path(p).name == ".local-state"
+                ):
+                    passed_sym_st, report_sym_st, _, _ = validate.run_validation_full(
+                        target, mode="consumer", home_dir=fake_home
+                    )
+                    self.assertFalse(passed_sym_st)
+                    self.assertTrue(
+                        any("stateDir" in e for e in report_sym_st.get("consumer_state", [])),
+                        report_sym_st,
+                    )
+
+                # Symlink/reparse point on .aief or config.json rejected before reading config
+                with mock.patch.object(
+                    validate, "_is_reparse_or_symlink", side_effect=lambda p: Path(p).name == ".aief"
+                ):
+                    passed_sym_aief, report_sym_aief, _, _ = validate.run_validation_full(
+                        target, mode="consumer", home_dir=fake_home
+                    )
+                    self.assertFalse(passed_sym_aief)
+                    self.assertTrue(
+                        any("stateDir" in e for e in report_sym_aief.get("consumer_state", [])),
+                        report_sym_aief,
+                    )
+
+            # 3. Unsafe paths.stateDir rejected when compose cannot be imported
+            for bad_state in ("../escape", "/tmp/abs", "C:\\abs", "", 123):
+                with self.subTest(bad_state=bad_state):
+                    cfg["paths"]["stateDir"] = bad_state
+                    cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+                    with mock.patch.dict(sys.modules, {"compose": None}):
+                        passed_bad, report_bad, _, _ = validate.run_validation_full(
+                            target, mode="consumer", home_dir=fake_home
+                        )
+                        self.assertFalse(passed_bad)
+                        self.assertTrue(
+                            any("stateDir" in e for e in report_bad.get("consumer_state", [])),
+                            report_bad,
+                        )
+
+            # 4. create_handoff.py checks symlink/reparse points on .aief and session-handoffs segments
+            sh_scripts = REPO_ROOT / "skills" / "optional" / "context-engineering" / "session-handoff" / "scripts"
+            if str(sh_scripts) not in sys.path:
+                sys.path.insert(0, str(sh_scripts))
+            import create_handoff  # noqa: E402
+
+            cfg["paths"]["stateDir"] = ".local-state"
+            cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+            with mock.patch.object(
+                create_handoff, "_is_reparse_or_symlink", side_effect=lambda p: Path(p).name == ".aief"
+            ):
+                resolved_dir = create_handoff._resolve_session_handoffs_dir(str(target))
+                # Must NOT have read .aief/config.json to resolve .local-state
+                self.assertNotIn(".local-state", resolved_dir.as_posix())
+
+            with mock.patch.object(
+                create_handoff, "_is_reparse_or_symlink", side_effect=lambda p: Path(p).name == "session-handoffs"
+            ):
+                with self.assertRaises(ValueError):
+                    create_handoff.generate_handoff(str(target), slug="blocked-symlink")
+
+    def test_30_consumer_state_and_handoff_schema_refs_projected_cleanly(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "schema-refs-app"
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity", "claude-code"],
+                optional_packs=[],
+            )
+
+            expected_files = (
+                ".aief/core/rules/context-handoff-protocol.md",
+                ".aief/workflows/01-discovery-and-grill-me.md",
+                ".aief/workflows/02-specification-and-adr.md",
+                ".aief/workflows/03-planning-and-decomposition.md",
+                ".aief/workflows/04-tdd-and-implementation.md",
+                ".aief/workflows/05-review-qa-and-security.md",
+                ".aief/agents/product-analyst.md",
+            )
+
+            for rel in expected_files:
+                txt = (target / Path(rel)).read_text(encoding="utf-8")
+                self.assertIn(".aief/state", txt, f"Missing .aief/state in {rel}")
+                self.assertNotIn(".framework-state", txt, f"Stale .framework-state in {rel}")
+
+            for rel in (
+                ".aief/core/rules/context-handoff-protocol.md",
+                ".aief/workflows/01-discovery-and-grill-me.md",
+                ".aief/workflows/02-specification-and-adr.md",
+            ):
+                txt = (target / Path(rel)).read_text(encoding="utf-8")
+                self.assertIn(".aief/core/schemas/handoff-packet.schema.json", txt, rel)
+                self.assertIn(".aief/templates/HANDOFF_PACKET.template.json", txt, rel)
+
+            import re
+
+            handoff_rule_txt = (target / ".aief" / "core" / "rules" / "context-handoff-protocol.md").read_text(encoding="utf-8")
+            self.assertIn(".aief/scripts/validate.py", handoff_rule_txt)
+            self.assertIsNone(re.search(r"(?<!\.aief/)scripts/validate\.py", handoff_rule_txt))
+
+            wf1_txt = (target / ".aief" / "workflows" / "01-discovery-and-grill-me.md").read_text(encoding="utf-8")
+            self.assertIn(".aief/config.json", wf1_txt)
+            self.assertNotIn("project.framework.json", wf1_txt)
+
+            wf2_txt = (target / ".aief" / "workflows" / "02-specification-and-adr.md").read_text(encoding="utf-8")
+            self.assertIn(".aief/ENVIRONMENT_PREFLIGHT.md", wf2_txt)
+            self.assertIn(".aief/scripts/preflight.py", wf2_txt)
+            self.assertNotIn("docs/ENVIRONMENT_PREFLIGHT.md", wf2_txt)
+            self.assertIsNone(re.search(r"(?<!\.aief/)scripts/preflight\.py", wf2_txt))
+
+            wf5_txt = (target / ".aief" / "workflows" / "05-review-qa-and-security.md").read_text(encoding="utf-8")
+            self.assertIn(".aief/scripts/readiness.py", wf5_txt)
+            self.assertIn(".aief/scripts/validate.py", wf5_txt)
+            self.assertIsNone(re.search(r"(?<!\.aief/)scripts/readiness\.py", wf5_txt))
+            self.assertIsNone(re.search(r"(?<!\.aief/)scripts/validate\.py", wf5_txt))
+
+            for entry_rel in ("AGENTS.md", "CLAUDE.md"):
+                entry_txt = (target / entry_rel).read_text(encoding="utf-8")
+                self.assertIn(".aief/core/schemas/handoff-packet.schema.json", entry_txt, entry_rel)
+                self.assertIn(".aief/templates/HANDOFF_PACKET.template.json", entry_txt, entry_rel)
+                self.assertIn(".aief/state/handoffs/phase-<NN>-handoff.json", entry_txt, entry_rel)
+                self.assertIn(".aief/state/manifest.json", entry_txt, entry_rel)
+
+            passed, report, _, _ = validate.run_validation_full(
+                target, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed, report)
+
+            # Verify custom paths.stateDir across bootstrap --update and compose
+            cfg_path = target / ".aief" / "config.json"
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg["paths"]["stateDir"] = ".local-state"
+            cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+            shutil.rmtree(target / ".aief" / "state")
+
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity", "claude-code"],
+                optional_packs=[],
+                update_mode=True,
+            )
+
+            for rel in expected_files:
+                txt = (target / Path(rel)).read_text(encoding="utf-8")
+                self.assertIn(".local-state", txt, f"Missing .local-state in {rel}")
+                self.assertNotIn(".framework-state", txt, f"Stale .framework-state in {rel}")
+
+            for entry_rel in ("AGENTS.md", "CLAUDE.md"):
+                entry_txt = (target / entry_rel).read_text(encoding="utf-8")
+                self.assertIn(".aief/core/schemas/handoff-packet.schema.json", entry_txt, entry_rel)
+                self.assertIn(".aief/templates/HANDOFF_PACKET.template.json", entry_txt, entry_rel)
+                self.assertIn(".local-state/handoffs/phase-<NN>-handoff.json", entry_txt, entry_rel)
+                self.assertIn(".local-state/manifest.json", entry_txt, entry_rel)
+
+            passed_cust, report_cust, _, _ = validate.run_validation_full(
+                target, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed_cust, report_cust)
+
+            # Helper idempotency / no double-prefixing check
+            sample = (
+                "Write `.framework-state/handoffs/phase-01-handoff.json` using "
+                "[`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json), "
+                "`.aief/templates/HANDOFF_PACKET.template.json`, `templates/PRD.template.md`, "
+                "`scripts/validate.py`, `scripts/compose.py`, `scripts/preflight.py`, `scripts/readiness.py`, "
+                "`docs/ENVIRONMENT_PREFLIGHT.md`, `project.framework.json`, and `templates/project.framework.json`."
+            )
+            rewritten = compose.rewrite_consumer_state_and_asset_refs(
+                sample, state_rel=".local-state", fw_prefix=".aief/"
+            )
+            rewritten_twice = compose.rewrite_consumer_state_and_asset_refs(
+                rewritten, state_rel=".local-state", fw_prefix=".aief/"
+            )
+            self.assertEqual(rewritten_twice, rewritten)
+            self.assertIn("`.local-state/handoffs/phase-01-handoff.json`", rewritten)
+            self.assertIn("[`.aief/core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json)", rewritten)
+            self.assertIn("`.aief/templates/HANDOFF_PACKET.template.json`", rewritten)
+            self.assertIn("`.aief/templates/PRD.template.md`", rewritten)
+            self.assertIn("`.aief/scripts/validate.py`", rewritten)
+            self.assertIn("`.aief/scripts/compose.py`", rewritten)
+            self.assertIn("`.aief/scripts/preflight.py`", rewritten)
+            self.assertIn("`.aief/scripts/readiness.py`", rewritten)
+            self.assertIn("`.aief/ENVIRONMENT_PREFLIGHT.md`", rewritten)
+            self.assertIn("`.aief/config.json`", rewritten)
+            self.assertIn("`.aief/templates/project.framework.json`", rewritten)
+            self.assertNotIn(".aief/.aief/", rewritten)
+
+    def test_31_crlf_line_endings_treated_as_unmodified_by_update_compose_and_validate(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "crlf-autocrlf-app"
+            fake_home = root / "isolated-home"
+            fake_home.mkdir()
+
+            bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity", "claude-code"],
+                optional_packs=[],
+            )
+
+            crlf_rels = (
+                ".aief/scripts/compose.py",
+                ".aief/workflows/01-discovery-and-grill-me.md",
+                ".agents/skills/grill-me/SKILL.md",
+            )
+            for rel in crlf_rels:
+                p = target / Path(rel)
+                raw = p.read_bytes()
+                self.assertNotIn(b"\r\n", raw, f"Expected LF after bootstrap for {rel}")
+                p.write_bytes(raw.replace(b"\n", b"\r\n"))
+
+            # Real content modification in GEMINI.md must still be preserved and warned
+            gemini_path = target / "GEMINI.md"
+            gemini_path.write_text("# Custom GEMINI override\n", encoding="utf-8")
+
+            # 1. validate.run_validation_full: zero warnings for CRLF-only files, warning only for GEMINI.md
+            passed, report, warnings, _ = validate.run_validation_full(
+                target, mode="consumer", home_dir=fake_home
+            )
+            self.assertTrue(passed, report)
+            self.assertEqual(len(warnings), 1, f"Expected only GEMINI.md warning, got: {warnings}")
+            self.assertIn("GEMINI.md", warnings[0])
+            for rel in crlf_rels:
+                self.assertFalse(any(rel in w for w in warnings), f"False CRLF warning for {rel}: {warnings}")
+
+            # Verify validate stdlib fallback when compose cannot be imported also ignores CRLF
+            with mock.patch.dict(sys.modules, {"compose": None}):
+                passed_fb, report_fb, warnings_fb, _ = validate.run_validation_full(
+                    target, mode="consumer", home_dir=fake_home
+                )
+                self.assertTrue(passed_fb, report_fb)
+                self.assertEqual(len(warnings_fb), 1, f"Fallback expected only GEMINI.md warning, got: {warnings_fb}")
+                self.assertIn("GEMINI.md", warnings_fb[0])
+
+            # 2. compose.compose_consumer: CRLF files are NOT skipped_modified, GEMINI.md IS skipped_modified
+            comp_res = compose.compose_consumer(target)
+            for rel in crlf_rels:
+                self.assertNotIn(rel, comp_res["skipped_modified"], f"CRLF file marked skipped_modified by compose: {rel}")
+            self.assertIn("GEMINI.md", comp_res["skipped_modified"])
+            self.assertEqual(gemini_path.read_text(encoding="utf-8"), "# Custom GEMINI override\n")
+
+            # 3. bootstrap_project(update_mode=True): CRLF files are NOT skipped_modified (and upstream updates apply cleanly)
+            mock_fw = root / "mock-fw"
+            for item in ("core", "agents", "workflows", "quality", "security", "templates", "scripts", "skills", "adapters"):
+                src = REPO_ROOT / item
+                if src.exists():
+                    shutil.copytree(src, mock_fw / item, ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+            for root_md in ("AGENTS.md", "CLAUDE.md", "GEMINI.md"):
+                shutil.copy2(REPO_ROOT / root_md, mock_fw / root_md)
+            (mock_fw / ".github").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(REPO_ROOT / ".github" / "copilot-instructions.md", mock_fw / ".github" / "copilot-instructions.md")
+
+            # Modify upstream workflow file so update_mode=True must update CRLF file on disk
+            wf_up = mock_fw / "workflows" / "01-discovery-and-grill-me.md"
+            wf_up.write_text(wf_up.read_text(encoding="utf-8") + "\n<!-- CRLF UPDATE TEST -->\n", encoding="utf-8")
+
+            upd_res = bootstrap.bootstrap_project(
+                target_dir=target,
+                platforms=["antigravity", "claude-code"],
+                optional_packs=[],
+                update_mode=True,
+                framework_root=mock_fw,
+            )
+            for rel in crlf_rels:
+                self.assertNotIn(rel, upd_res["skipped_modified"], f"CRLF file marked skipped_modified by update: {rel}")
+            self.assertIn(".aief/workflows/01-discovery-and-grill-me.md", upd_res["updated"])
+            self.assertIn(
+                "CRLF UPDATE TEST",
+                (target / ".aief" / "workflows" / "01-discovery-and-grill-me.md").read_text(encoding="utf-8"),
+            )
+            self.assertIn("GEMINI.md", upd_res["skipped_modified"])
+            self.assertEqual(gemini_path.read_text(encoding="utf-8"), "# Custom GEMINI override\n")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -35,7 +35,7 @@ import preflight  # noqa: E402
 import sync_adapters  # noqa: E402
 
 FRAMEWORK_ROOT = SCRIPT_DIR.parent
-FRAMEWORK_VERSION = "0.7.3"
+FRAMEWORK_VERSION = compose.FRAMEWORK_VERSION
 LOCKFILE_NAME = ".aief/lock.json"
 LOCKFILE_SCHEMA_VERSION = "2.0.0"
 LOCKFILE_BACKUP_REL = ".aief/state/lock-backups/framework-lock-v0.3.0.json"
@@ -617,6 +617,7 @@ def collect_managed_plan_details(
     )
     fw_prefix = active_layout["fw_prefix"]
     hooks_rel = active_layout["hooks_rel"]
+    state_rel = compose.resolve_configured_state_dir(cfg, default_state_dir=active_layout["state_rel"])
     controls = compose.normalize_project_controls(cfg, default_overlay_dir=active_layout["overlay_default"])
     overlay_rel = str(controls["customizations"]["overlayDir"])
     if target_dir is not None:
@@ -686,16 +687,29 @@ def collect_managed_plan_details(
                 if rel.startswith("agents/") and rel.endswith(".md"):
                     continue
                 dst_rel = f"{fw_prefix}{rel}"
-                if fw_prefix and src.suffix.lower() == ".md":
-                    raw_md = src.read_text(encoding="utf-8")
-                    data_bytes = compose.rewrite_markdown_relative_links(
-                        raw_md,
-                        rel,
-                        dst_rel,
-                        fw_prefix=fw_prefix,
-                        skill_dir_map=skill_dir_map,  # type: ignore[arg-type]
-                        strip_upstream_snapshot_links=True,
-                    ).encode("utf-8")
+                if src.suffix.lower() == ".md":
+                    raw_md = src.read_text(encoding="utf-8").replace("\r\n", "\n")
+                    rendered_md = (
+                        compose.rewrite_markdown_relative_links(
+                            raw_md,
+                            rel,
+                            dst_rel,
+                            fw_prefix=fw_prefix,
+                            skill_dir_map=skill_dir_map,  # type: ignore[arg-type]
+                            strip_upstream_snapshot_links=True,
+                        )
+                        if fw_prefix
+                        else raw_md
+                    )
+                    if (fw_prefix or state_rel != compose.LEGACY_STATE_REL) and rel.startswith(
+                        ("core/rules/", "workflows/", "agents/", "quality/")
+                    ):
+                        rendered_md = compose.rewrite_consumer_state_and_asset_refs(
+                            rendered_md,
+                            state_rel=state_rel,
+                            fw_prefix=fw_prefix,
+                        )
+                    data_bytes = rendered_md.encode("utf-8")
                 else:
                     data_bytes = _read_normalized_skill_file(src)
                 _add_managed(dst_rel, data_bytes, rel, ["core"])
@@ -1083,7 +1097,25 @@ def bootstrap_project(
     fw_prefix = str(layout["fw_prefix"])
     lock_rel = str(layout["lock_rel"])
     config_rel = str(layout["config_rel"])
-    state_rel = str(layout["state_rel"])
+
+    config_path = target_dir / Path(config_rel)
+    existing_cfg_for_plan: Dict[str, object] = {}
+    if config_path.exists() and not _is_reparse_or_symlink(config_path):
+        try:
+            loaded_cfg = json.loads(config_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_cfg, dict):
+                existing_cfg_for_plan = loaded_cfg
+        except Exception:
+            existing_cfg_for_plan = {}
+
+    try:
+        state_rel = compose.resolve_configured_state_dir(
+            existing_cfg_for_plan,
+            default_state_dir=str(layout["state_rel"]),
+        )
+    except compose.BootstrapSecurityError as exc:
+        raise BootstrapSecurityError(str(exc)) from exc
+    assert_safe_target_path(target_dir, state_rel, label="paths.stateDir")
     lock_backup_rel = f"{state_rel}/lock-backups/framework-lock-v0.3.0.json"
 
     lock_path = target_dir / Path(lock_rel)
@@ -1111,16 +1143,6 @@ def bootstrap_project(
     preserved_external: List[str] = []
     legacy_deletes: List[str] = []
     tier3_writes: List[Tuple[str, bytes]] = []
-
-    config_path = target_dir / Path(config_rel)
-    existing_cfg_for_plan: Dict[str, object] = {}
-    if config_path.exists() and not _is_reparse_or_symlink(config_path):
-        try:
-            loaded_cfg = json.loads(config_path.read_text(encoding="utf-8"))
-            if isinstance(loaded_cfg, dict):
-                existing_cfg_for_plan = loaded_cfg
-        except Exception:
-            existing_cfg_for_plan = {}
 
     controls_pre = compose.normalize_project_controls(
         existing_cfg_for_plan,
@@ -1261,8 +1283,7 @@ def bootstrap_project(
         if not old_path.exists():
             continue
         if _is_prunable_path(old_rel, str(old_entry["ownership"])):
-            disk_hash = sha256_file(old_path)
-            if disk_hash == old_entry["sha256"]:
+            if compose.file_matches_locked_hash(old_path, old_entry.get("sha256")):
                 pruned.append(old_rel)
                 prunes_to_apply.append(old_rel)
             else:
@@ -1289,23 +1310,27 @@ def bootstrap_project(
             new_managed_files[dst_rel] = desired_lock_entry
             continue
 
-        current_hash = sha256_file(dst_path)
         prev_entry = prev_managed.get(dst_rel)
         rec_entry = pending_recovery.get(dst_rel)
 
-        if current_hash == src_hash:
+        if compose.file_matches_locked_hash(dst_path, src_hash):
             unchanged.append(dst_rel)
-            if rec_entry and current_hash == rec_entry["sha256"] and not prev_entry:
+            if rec_entry and compose.file_matches_locked_hash(dst_path, rec_entry.get("sha256")) and not prev_entry:
                 recovered.append(dst_rel)
             new_managed_files[dst_rel] = desired_lock_entry
             continue
 
         # Interrupted bootstrap recovery: file matches pending_entry or previous locked hash
         recovered_unmodified = bool(
-            rec_entry and (current_hash == rec_entry["sha256"] or (prev_entry and current_hash == prev_entry["sha256"]))
+            rec_entry
+            and (
+                compose.file_matches_locked_hash(dst_path, rec_entry.get("sha256"))
+                or (prev_entry and compose.file_matches_locked_hash(dst_path, prev_entry.get("sha256")))
+            )
         )
         can_update_existing = bool(
-            (update_mode and prev_entry and current_hash == prev_entry["sha256"]) or recovered_unmodified
+            (update_mode and prev_entry and compose.file_matches_locked_hash(dst_path, prev_entry.get("sha256")))
+            or recovered_unmodified
         )
 
         if can_update_existing:
@@ -1457,21 +1482,14 @@ def bootstrap_project(
         unchanged.append(config_rel)
 
     manifest_rel = f"{state_rel}/manifest.json"
-    manifest_path = target_dir / Path(manifest_rel)
+    manifest_path = assert_safe_target_path(target_dir, manifest_rel, label="consumer state manifest")
     if not manifest_path.exists():
         created.append(manifest_rel)
-        manifest_payload = {
-            "schema_version": "1.0.0",
-            "project_name": target_dir.name,
-            "project_type": "consumer",
-            "framework_version": FRAMEWORK_VERSION,
-            "workflow_profile": profile,
-            "current_phase": 1,
-            "current_phase_slug": "01-discovery",
-            "status": "bootstrapped",
-            "active_gate": "Gate-01a",
-            "completed_phases": [],
-        }
+        manifest_payload = compose.build_initial_manifest_payload(
+            project_name=target_dir.name,
+            framework_version=FRAMEWORK_VERSION,
+            workflow_profile=effective_profile,
+        )
         tier3_writes.append((manifest_rel, (json.dumps(manifest_payload, indent=2) + "\n").encode("utf-8")))
     else:
         unchanged.append(manifest_rel)
@@ -1569,7 +1587,7 @@ def bootstrap_project(
             ]
         )
         for sub in init_dirs:
-            (target_dir / Path(sub)).mkdir(parents=True, exist_ok=True)
+            assert_safe_target_path(target_dir, sub, label="init directory").mkdir(parents=True, exist_ok=True)
 
         # Back up v0.3.0 lockfile cleanly before upgrading to v2.0.0
         if migrated_from == "0.3.0" and existing_lock["raw_bytes"]:

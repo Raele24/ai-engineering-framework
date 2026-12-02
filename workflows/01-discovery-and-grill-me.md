@@ -25,4 +25,4 @@
 1. Generate `docs/specs/03-specification.md` using [`templates/SPEC.template.md`](../templates/SPEC.template.md).
 2. Ensure every functional requirement (`FR-01..N`) maps to a deterministic `Given / When / Then` acceptance criterion (`AC-01..N`).
 3. Verify prose against [`skills/core/anti-slop/SKILL.md`](../skills/core/anti-slop/SKILL.md).
-4. Write `.framework-state/handoffs/phase-03-handoff.json` and pause at **`Gate-01b`** for specification sign-off.
+4. Read [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json) first, then write `.framework-state/handoffs/phase-03-handoff.json`, update `.framework-state/manifest.json`, and pause at **`Gate-01b`** for specification sign-off.

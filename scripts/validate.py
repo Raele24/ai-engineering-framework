@@ -22,6 +22,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import sys
 from typing import Dict, Iterator, List, Set, Tuple
 
@@ -304,20 +305,102 @@ def parse_simple_frontmatter(markdown_text: str) -> Dict[str, object]:
     return result
 
 
-def resolve_consumer_layout_paths(root: Path) -> Dict[str, str]:
-    """Return consumer layout paths, supporting both isolated (.aief/) and legacy (root) installs."""
+def _is_reparse_or_symlink(path: Path) -> bool:
+    """Return True if path is a symlink or Windows junction/reparse point without following it."""
+    if path.is_symlink():
+        return True
+    try:
+        st = os.lstat(path)
+    except OSError:
+        return False
+    attrs = getattr(st, "st_file_attributes", 0)
+    reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
+    return bool(attrs & reparse_flag)
+
+
+def _validate_state_dir_stdlib(root: Path, raw_state: object) -> str:
+    """Validate paths.stateDir using stdlib only when compose.py cannot be imported."""
+    if not isinstance(raw_state, str) or not raw_state.strip():
+        raise ValueError("Unsafe non-string or empty paths.stateDir")
+    cleaned = raw_state.strip()
+    if _is_unsafe_lockfile_path(cleaned):
+        raise ValueError(f"Unsafe paths.stateDir rejected: {raw_state!r}")
+    parts = [p for p in cleaned.replace("\\", "/").split("/") if p != ""]
+    if not parts or any(p in {".", ".."} for p in parts):
+        raise ValueError(f"Path traversal or dot segment rejected in paths.stateDir: {raw_state!r}")
+    safe_rel = "/".join(parts)
+    base_resolved = root.resolve()
+    current = root
+    for segment in parts:
+        current = current / segment
+        if (current.exists() or _is_reparse_or_symlink(current)) and _is_reparse_or_symlink(current):
+            raise ValueError(
+                f"Symlink or reparse point rejected at {current.relative_to(root).as_posix()}"
+            )
+    resolved_target = (root / Path(safe_rel)).resolve(strict=False)
+    if not resolved_target.is_relative_to(base_resolved):
+        raise ValueError(f"Resolved paths.stateDir escapes target root: {raw_state}")
+    return safe_rel
+
+
+def _resolve_consumer_state_dir(
+    root: Path,
+    config_rel: str,
+    default_state_rel: str,
+) -> Tuple[str, str | None]:
+    """Safely resolve paths.stateDir from consumer config; return (state_rel, error_or_none)."""
+    if config_rel.startswith(".aief/"):
+        aief_dir = root / ".aief"
+        if (aief_dir.exists() or _is_reparse_or_symlink(aief_dir)) and _is_reparse_or_symlink(aief_dir):
+            return default_state_rel, f"{config_rel}: Invalid or unsafe paths.stateDir (symlink or reparse point at .aief)"
+    cfg_path = root / Path(config_rel)
+    if (cfg_path.exists() or _is_reparse_or_symlink(cfg_path)) and _is_reparse_or_symlink(cfg_path):
+        return default_state_rel, f"{config_rel}: Invalid or unsafe paths.stateDir (symlink or reparse point at {config_rel})"
+    if not cfg_path.exists():
+        return default_state_rel, None
+    try:
+        cfg_data = json.loads(cfg_path.read_text(encoding="utf-8"))
+    except Exception:
+        return default_state_rel, None
+    if not isinstance(cfg_data, dict):
+        return default_state_rel, None
+    paths = cfg_data.get("paths")
+    if not isinstance(paths, dict) or "stateDir" not in paths:
+        return default_state_rel, None
+
+    if str(SCRIPT_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPT_DIR))
+    try:
+        import compose  # noqa: E402
+    except (ModuleNotFoundError, ImportError):
+        try:
+            return _validate_state_dir_stdlib(root, paths["stateDir"]), None
+        except Exception as exc:
+            return default_state_rel, f"{config_rel}: Invalid or unsafe paths.stateDir ({exc})"
+
+    try:
+        resolved = compose.resolve_configured_state_dir(cfg_data, default_state_dir=default_state_rel)
+        compose.assert_safe_target_path(root, resolved, label="paths.stateDir")
+        return resolved, None
+    except Exception as exc:
+        return default_state_rel, f"{config_rel}: Invalid or unsafe paths.stateDir ({exc})"
+
+
+def _resolve_consumer_layout_with_state_error(root: Path) -> Tuple[Dict[str, str], str | None]:
+    """Return (consumer layout paths, optional paths.stateDir validation error)."""
     root = root.resolve()
     if (root / ".aief").is_dir() or not (
         (root / ".framework-lock.json").exists()
         or (root / "project.framework.json").exists()
         or (root / ".framework-state" / "manifest.json").exists()
     ):
+        state_rel, state_err = _resolve_consumer_state_dir(root, ".aief/config.json", ".aief/state")
         return {
             "mode": "isolated",
             "fw_prefix": ".aief/",
             "config_rel": ".aief/config.json",
             "lock_rel": ".aief/lock.json",
-            "state_rel": ".aief/state",
+            "state_rel": state_rel,
             "overlay_rel": ".aief/custom",
             "skills_rel": ".aief/skills",
             "agents_rel": ".aief/agents",
@@ -325,13 +408,14 @@ def resolve_consumer_layout_paths(root: Path) -> Dict[str, str]:
             "scripts_rel": ".aief/scripts",
             "hooks_rel": ".aief/adapters/antigravity/hooks.json",
             "workflows_rel": ".aief/workflows",
-        }
+        }, state_err
+    state_rel, state_err = _resolve_consumer_state_dir(root, "project.framework.json", ".framework-state")
     return {
         "mode": "legacy",
         "fw_prefix": "",
         "config_rel": "project.framework.json",
         "lock_rel": ".framework-lock.json",
-        "state_rel": ".framework-state",
+        "state_rel": state_rel,
         "overlay_rel": ".framework-custom",
         "skills_rel": "skills",
         "agents_rel": "agents",
@@ -339,7 +423,13 @@ def resolve_consumer_layout_paths(root: Path) -> Dict[str, str]:
         "scripts_rel": "scripts",
         "hooks_rel": "adapters/antigravity/hooks.json",
         "workflows_rel": "workflows",
-    }
+    }, state_err
+
+
+def resolve_consumer_layout_paths(root: Path) -> Dict[str, str]:
+    """Return consumer layout paths, supporting both isolated (.aief/) and legacy (root) installs."""
+    lp, _ = _resolve_consumer_layout_with_state_error(root)
+    return lp
 
 
 def detect_validation_mode(root: Path) -> str:
@@ -392,8 +482,43 @@ def check_required_files(root: Path, mode: str = "framework") -> List[str]:
     return errors
 
 
+TEXT_SUFFIXES: Set[str] = {
+    ".md",
+    ".json",
+    ".py",
+    ".csv",
+    ".cjs",
+    ".js",
+    ".ts",
+    ".txt",
+    ".yaml",
+    ".yml",
+    ".toml",
+    ".gitignore",
+}
+
+
 def _sha256_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _file_matches_locked_hash(path: Path, expected_sha256: object) -> bool:
+    if str(SCRIPT_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPT_DIR))
+    try:
+        import compose  # noqa: E402
+
+        return compose.file_matches_locked_hash(path, expected_sha256)
+    except (ModuleNotFoundError, ImportError):
+        if not isinstance(expected_sha256, str) or not expected_sha256:
+            return False
+        target_hex = expected_sha256.lower()
+        raw_bytes = path.read_bytes()
+        if hashlib.sha256(raw_bytes).hexdigest() == target_hex:
+            return True
+        if path.suffix.lower() in TEXT_SUFFIXES:
+            return hashlib.sha256(raw_bytes.replace(b"\r\n", b"\n")).hexdigest() == target_hex
+        return False
 
 
 def _resolve_expected_consumer_projections(
@@ -511,6 +636,24 @@ def _load_consumer_overlay_controls(root: Path) -> Tuple[Dict[str, object], Set[
         overlay = compose.load_project_overlay(root, overlay_rel)
         custom_skills = set(overlay.get("custom_skills", {}).keys())  # type: ignore[union-attr]
         return controls, custom_skills, errors
+    except (ModuleNotFoundError, ImportError):
+        raw_dis = cfg_data.get("disabled")
+        dis_obj = raw_dis if isinstance(raw_dis, dict) else {}
+        fallback = {
+            "disabled": {
+                "skills": {str(x).strip() for x in dis_obj.get("skills", []) if str(x).strip()},
+                "agents": {str(x).strip() for x in dis_obj.get("agents", []) if str(x).strip()},
+                "phases": {int(x) for x in dis_obj.get("phases", []) if isinstance(x, int)},
+                "gates": {str(x).strip() for x in dis_obj.get("gates", []) if str(x).strip()},
+                "mechanisms": {str(x).strip().lower() for x in dis_obj.get("mechanisms", []) if str(x).strip()},
+            },
+            "customizations": {
+                "overlayDir": lp["overlay_rel"],
+                "promptInjectionMode": "inline",
+                "inlineMaxBytes": 16384,
+            },
+        }
+        return fallback, set(), errors
     except Exception as exc:
         errors.append(f"Consumer customization overlay/config error: {exc}")
         fallback = {
@@ -542,11 +685,14 @@ def check_consumer_state(
     info_list = info if info is not None else []
     enabled_platforms: List[str] = []
 
-    lp = resolve_consumer_layout_paths(root)
+    lp, state_dir_err = _resolve_consumer_layout_with_state_error(root)
     cfg_rel = lp["config_rel"]
     lock_rel = lp["lock_rel"]
     state_rel = lp["state_rel"]
     reg_rel = f"{lp['skills_rel']}/registry.json"
+
+    if state_dir_err:
+        errors.append(state_dir_err)
 
     controls, custom_skills_names, overlay_errs = _load_consumer_overlay_controls(root)
     errors.extend(overlay_errs)
@@ -746,7 +892,7 @@ def check_consumer_state(
                             }:
                                 if not disk_file.exists():
                                     errors.append(f"Missing lockfile-tracked file on disk: {rel}")
-                                elif isinstance(sha_val, str) and _sha256_file(disk_file) != sha_val.lower():
+                                elif isinstance(sha_val, str) and not _file_matches_locked_hash(disk_file, sha_val):
                                     warn_list.append(
                                         f"Locally customized {ownership} file differs from locked hash (preserved on update): {rel}"
                                     )

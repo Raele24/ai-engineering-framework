@@ -19,4 +19,4 @@ For each atomic task:
 
 ## Step 3: Circuit Breaker & Handoff
 1. If any test fails 3 consecutive fix attempts, stop immediately, revert uncommitted broken mutations, and escalate.
-2. Once all unit tests and linters pass, write `.framework-state/handoffs/phase-09-handoff.json` and transition to Stage 5 (`05-review-qa-and-security.md`).
+2. Once all unit tests and linters pass, read [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json) first, write `.framework-state/handoffs/phase-09-handoff.json`, update `.framework-state/manifest.json`, and transition to Stage 5 (`05-review-qa-and-security.md`).

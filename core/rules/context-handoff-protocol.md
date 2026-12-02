@@ -12,8 +12,10 @@ Agents must never rely solely on conversational chat history to transfer require
 ## 2. Phase Output Contract
 At the completion of each workflow phase (`01` through `15` in `docs/WORKFLOW.md`), the active agent must:
 1. Write or update the primary phase deliverable on disk (`docs/specs/`, `docs/adr/`, `docs/plans/`, source code, or verification report).
-2. Write `.framework-state/handoffs/phase-<NN>-handoff.json` conforming to `core/schemas/handoff-packet.schema.json`.
-3. Update `.framework-state/manifest.json` with the active phase, status, and timestamp.
+2. Read `core/schemas/handoff-packet.schema.json` and `templates/HANDOFF_PACKET.template.json` BEFORE writing any `.framework-state/handoffs/phase-<NN>-handoff.json` or updating `.framework-state/manifest.json`.
+3. Write `.framework-state/handoffs/phase-<NN>-handoff.json` conforming strictly to `core/schemas/handoff-packet.schema.json`.
+4. Update `.framework-state/manifest.json` with the active phase, status, and timestamp.
+5. Run `scripts/validate.py` after writing to verify handoff and manifest integrity.
 
 ## 3. Clean-Context Ingestion Rules
 When starting any phase $N > 1$:

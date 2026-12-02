@@ -21,4 +21,4 @@
 3. Update `docs/ARCHITECTURE.md` with component boundaries and Mermaid data-flow diagrams.
 4. For projects with a UI/frontend surface, invoke `ui-ux-designer` to author `docs/design/05-design-spec.md` (design tokens, typography, layout, `loading/empty/error` states, WCAG accessibility).
 5. For projects with heavy databases, warehouses, or Big Data pipelines, invoke `data-engineer` to author `docs/data/05-data-spec.md` (OLTP/OLAP schemas, partitioning, index/query strategy, zero-downtime migrations).
-6. Write `.framework-state/handoffs/phase-05-handoff.json` and pause at **`Gate-02`** for user approval.
+6. Read [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json) first, then write `.framework-state/handoffs/phase-05-handoff.json`, update `.framework-state/manifest.json`, and pause at **`Gate-02`** for user approval.

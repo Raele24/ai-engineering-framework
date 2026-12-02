@@ -16,7 +16,7 @@
   2. If `graphify` is installed, run `graphify update .` to check module dependencies and architectural drift.
   3. Record findings classified by severity (`BLOCKER`, `MAJOR`, `MINOR`, `NIT`) with exact `file:line` references.
 - **Expected Outputs & Gate Behavior:**
-  - Write `.framework-state/10-review-report.md` and `.framework-state/handoffs/phase-10-handoff.json`.
+  - Read [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json) first, then write `.framework-state/10-review-report.md`, `.framework-state/handoffs/phase-10-handoff.json`, and update `.framework-state/manifest.json`.
   - If any `BLOCKER` or `MAJOR` defect exists, route fixes back to Phase 9 (`backend-engineer` / `frontend-engineer` / `data-engineer` / `ai-engineer` / `devops-release-engineer` / `implementation-engineer`) before Phase 11.
 
 ---
@@ -57,4 +57,4 @@
   2. Classify findings by severity (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`). Any `CRITICAL` or `HIGH` finding blocks release approval (`Gate-04`).
   3. **Conditional Active Security Scan (`Gate-Sec`):** Active scanning (e.g. Strix) requires **both** explicit user request/scope in [`security/strix-profile.yaml`](../security/strix-profile.yaml) and explicit human approval at **`Gate-Sec`**.
   4. **Unavailable Tools / Skipped Scans Rule:** If a scanner, authenticated CLI runtime, or `Gate-Sec` approval is unavailable or declined, record its status explicitly as **`NOT_RUN`** or **`BLOCKED`** with the exact blocker reason. **Never** report a skipped or unexecuted check as `PASS`.
-- **Expected Outputs:** `.framework-state/12-security-report.md` and `.framework-state/handoffs/phase-12-handoff.json`.
+- **Expected Outputs:** Read [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json) first, then write `.framework-state/12-security-report.md`, `.framework-state/handoffs/phase-12-handoff.json`, and update `.framework-state/manifest.json`.
