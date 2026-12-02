@@ -37,14 +37,14 @@ jobs:
           py_ver = tomllib.loads(pathlib.Path("pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
           init_txt = pathlib.Path("aief_cli/__init__.py").read_text(encoding="utf-8")
           m_init = re.search(r"__version__\s*=\s*\"([^\"]+)\"", init_txt)
-          boot_txt = pathlib.Path("scripts/bootstrap.py").read_text(encoding="utf-8")
-          m_boot = re.search(r"FRAMEWORK_VERSION\s*=\s*\"([^\"]+)\"", boot_txt)
+          comp_txt = pathlib.Path("scripts/compose.py").read_text(encoding="utf-8")
+          m_comp = re.search(r"FRAMEWORK_VERSION\s*=\s*\"([^\"]+)\"", comp_txt)
           tpl_ver = json.loads(pathlib.Path("templates/project.framework.json").read_text(encoding="utf-8"))["frameworkVersion"]
           reg_ver = json.loads(pathlib.Path("skills/registry.json").read_text(encoding="utf-8"))["framework_version"]
           versions = {
               "pyproject.toml": py_ver,
               "aief_cli/__init__.py": m_init.group(1) if m_init else None,
-              "scripts/bootstrap.py": m_boot.group(1) if m_boot else None,
+              "scripts/compose.py": m_comp.group(1) if m_comp else None,
               "templates/project.framework.json": tpl_ver,
               "skills/registry.json": reg_ver,
           }
