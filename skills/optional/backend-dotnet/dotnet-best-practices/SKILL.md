@@ -1,26 +1,6 @@
 ---
 name: dotnet-best-practices
-description: "Enforces C#/.NET best practices covering XML documentation, primary constructors, dependency injection, ResourceManager localization, async/await, MSTest/Moq testing, and security."
-version: "1.0.0"
-source: "https://github.com/github/awesome-copilot"
-license: "MIT"
-category: "backend-engineering"
-tier: "optional-backend"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [read_file, write_file, edit_file]
-dependencies: []
-security_scope: "workspace-write"
----
-
-## Framework Provenance, Activation & Security
-
-- **Upstream Source:** `https://github.com/github/awesome-copilot` (`MIT` License)
-- **Original File Preserved:** [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md)
-- **Category / Tier:** `backend-engineering` / `optional-backend` (Priority: `P1`)
-- **Activation Conditions:** Workflow Phases `[9, 10]` (Progressive disclosure: loads on demand when relevant; `default_enabled: false`).
-- **Security Scope:** `workspace-write`
-- **Adaptation Note:** Standardized frontmatter. Original preserved in `UPSTREAM_SKILL.md`.
-
+description: 'Ensure .NET/C# code meets best practices for the solution/project.'
 ---
 
 # .NET/C# Best Practices

@@ -21,6 +21,8 @@
    - AWS Access Key IDs (`AKIA[0-9A-Z]{16}`)
    - Slack Tokens (`xox[baprs]-[0-9a-zA-Z]{10,48}`)
 
+The `AIEF guard` hook (`scripts/guard.py`) checks the same patterns, plus `.env` files, before an agent runs `git commit`. It covers commits made by agents, not those you make yourself in a terminal.
+
 ---
 
 ## 2. Safe Placeholder Convention

@@ -1,9 +1,9 @@
 # Token Efficiency & Context Optimization Guide (`TOKEN_OPTIMIZATION.md`)
 
 **Project:** AI Engineering Framework (`ai-engineering-framework`)  
-**Version:** `0.7.1`  
-**Date:** `2026-11-24`  
-*(Empirical byte/token measurements below were captured on the `v0.2.0` 30-skill baseline corpus; the current `v0.7.1` catalog ships `37` skills using the same progressive-disclosure index and native projections in `.agents/skills/` and `.claude/skills/` so startup prompt overhead remains minimal unless skills are explicitly loaded via `read_file`.)*
+**Version:** `0.8.0`  
+**Date:** `2026-12-29`  
+Section 5 has the measurements for `0.8.0`. Sections 3 and 4 are historical: they were taken on the 30 skills of `v0.2.0`.
 
 ---
 
@@ -34,9 +34,9 @@ flowchart LR
 
 ---
 
-## 3. Empirical Benchmarks Across 7 Measurable Scenarios
+## 3. Historical Benchmarks (`v0.2.0`)
 
-All baseline measurements below were captured on the `v0.2.0` (`30`-skill) repository corpus (`1 token ≈ 4 UTF-8 bytes`); subsequent additions (`i-have-adhd`, `humanizer`, `session-handoff`, `prompt-master`, `ui-styling`, `dotnet-backend-patterns`, `dotnet-best-practices`) bring the catalog to `37` skills using the exact same metadata-index progressive disclosure mechanism.
+Measured on the 30 skills of `v0.2.0` (`1 token ≈ 4 UTF-8 bytes`) and not repeated since: use them for the order of magnitude, not as current values. Scenarios 4 to 7 describe typical cases, not measured sessions.
 
 ### Scenario 1: Skill Metadata Loaded per Session vs. Eager Loading
 - **Baseline (Naive Eager Loading of All 30 Skill Directories):** `2,634,858 bytes` (`~658,714 tokens`) across all 30 skills, 36 Angular reference guides, and 28 UI/UX Pro Max CSV databases.
@@ -87,7 +87,7 @@ All baseline measurements below were captured on the `v0.2.0` (`30`-skill) repos
 
 ---
 
-## 4. Summary Comparison Table
+## 4. Summary Comparison Table (`v0.2.0`)
 
 | Optimization Primitive | Target Bottleneck | Measured Token / Size Reduction | Quality / Safety Impact |
 | :--- | :--- | :--- | :--- |
@@ -98,3 +98,59 @@ All baseline measurements below were captured on the `v0.2.0` (`30`-skill) repos
 | **`filesystem-context` + Masking** | Multi-turn trajectory accumulation | **65% – 80%** | Full raw logs remain retrievable on disk in `.aief/state/scratch/` (legacy `.framework-state/scratch/`) |
 | **`caveman`** | Conversational chat filler | **65% – 75%** output tokens | Reverts to full prose for security warnings, questions, and docs |
 | **`ponytail`** | Over-engineered code diffs | **30% – 70%** fewer generated LOC | Preserves 100% of security, auth, error-handling, and TDD checks |
+
+---
+
+## 5. Measurements for 0.8.0
+
+Method: both versions installed with default options in the same empty React project, counting UTF-8 bytes / 4. These are instruction sizes, not credits: they leave out the code an agent reads, its reasoning, and its output.
+
+### 5.1 Loaded at Every Session
+Entry files plus the name and description of each installed skill.
+
+| Platform | 0.7.3 | 0.8.0 |
+| :--- | ---: | ---: |
+| Claude Code | 2,850 | 3,310 |
+| OpenAI Codex | 5,060 | 4,030 |
+| GitHub Copilot | 5,390 | 4,320 |
+| Google Antigravity | 5,540 | 4,440 |
+| Gemini CLI | 5,260 | 4,250 |
+
+Claude Code is the exception: it starts with about 460 tokens more, because of the rules on language, design, and profiles and the longer descriptions of the official skills. In a Python project, where the frontend pack is not installed, it starts with 2,650.
+
+### 5.2 Required Skills per Role
+
+| Role | 0.7.3 | 0.8.0 |
+| :--- | ---: | ---: |
+| `ai-engineer` | 25,230 | 1,470 |
+| `planner-orchestrator` | 20,430 | 1,210 |
+| `software-architect` | 13,220 | 1,350 |
+| `frontend-engineer` | 12,430 | 1,800 |
+| `ui-ux-designer` | 9,360 | 2,410 |
+| `backend-engineer` | 8,580 | 1,470 |
+| `code-reviewer` | 7,320 | 1,210 |
+| **All 13 roles** | **127,650** | **18,710** |
+
+Skills in `on_demand_skills` are extra, and only when the task needs them.
+
+### 5.3 Instructions Read for One Task (Estimate)
+Calculated from what the rules of each version ask for on Claude Code, counting the startup text of every subagent. Agents do not always follow the rules to the letter.
+
+| Task (`standard` profile) | 0.7.3 | 0.8.0 |
+| :--- | ---: | ---: |
+| Small isolated fix | 14,700, with a review | 4,600, automatic checks only |
+| Feature across frontend and backend | 50,700, with 4 subagents | 10,300, with one review |
+
+### 5.4 Disk Space
+Default installation with all 5 platforms: 6.7 MB in 0.7.3. In 0.8.0, 1.6 MB for a Python project and 12 MB for a React one, because of the official data of `ui-ux-pro-max` and `design-taste-frontend`. This is disk space, not context.
+
+### 5.5 Real Sessions
+One Claude Code session per case (Sonnet 5.6, medium effort) with the same prompts in the same small React and Node project. Usage weighs tokens by relative cost: input 1, cache write 1.25, cache read 0.1, output 5.
+
+| Task | 0.7.3 | 0.8.0 | Difference |
+| :--- | ---: | ---: | ---: |
+| Small fix | 296,000 | 108,000 | -64% |
+| Filter across interface and API | 770,000 | 353,000 | -54% |
+| New screen | 1,000,000 | 383,000 | not comparable |
+
+The first two tasks gave the same working result in both versions. In the third, 0.8.0 stopped at `Gate-Design` as intended, before `DESIGN.md` and the review, while 0.7.3 had already run tests, review, and QA. One run per case shows a tendency, not an average. The rules on interface logic and typefaces were clarified after these sessions.

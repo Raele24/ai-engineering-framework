@@ -38,6 +38,6 @@ graphify explain "validate.py"
 | Phase | Agent Role | Graphify Action |
 | :--- | :--- | :--- |
 | **Phase 1 (Discovery)** | `product-analyst` | Check if `graphify-out/graph.json` exists; run `graphify query` to identify affected modules |
-| **Phase 4–5 (Architecture)** | `software-architect` | Inspect `graphify-out/GRAPH_REPORT.md` for god-nodes, communities, and coupling |
+| **Phase 4–5 (Architecture)** | `software-architect` | `graphify query`, `path`, and `explain` for coupling and module boundaries; at most the first lines of `GRAPH_REPORT.md`, never all of it |
 | **Phase 10 (Code Review)** | `code-reviewer` | Run `graphify update .` to verify the diff does not introduce unintended dependency cycles |
 | **Phase 14 (Documentation)** | `implementation-engineer` | Refresh `graphify-out/` before release validation |

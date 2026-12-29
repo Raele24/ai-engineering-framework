@@ -1,26 +1,11 @@
 ---
 name: i-have-adhd
-description: "Formats responses for ADHD-friendly execution: leads with the concrete next action, uses bounded numbered steps (max 5), restates progress every turn, suppresses tangents, and removes filler."
-version: "1.0.0"
-source: "https://github.com/ayghri/i-have-adhd"
-license: "MIT"
-category: "token-optimization"
-tier: "optional-communication"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [read_file]
-dependencies: []
-security_scope: "read-only"
----
-
-## Framework Provenance, Activation & Security
-
-- **Upstream Source:** `https://github.com/ayghri/i-have-adhd` (`MIT` License)
-- **Original File Preserved:** [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md)
-- **Category / Tier:** `token-optimization` / `optional-communication` (Priority: `P1`)
-- **Activation Conditions:** Workflow Phases `[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]` (Invoke with `/i-have-adhd` or when requested; stays on until `stop adhd mode` or `normal mode`).
-- **Security Scope:** `read-only`
-- **Adaptation Note:** Standardized frontmatter for framework schema validation while preserving 100% of ayghri/i-have-adhd rules and UPSTREAM_SKILL.md.
-
+description: 'Shape output for a reader with ADHD: lead with the next action, number multi-step work, restate state across turns, suppress tangents, give specific time estimates, make wins visible. Invoke with /i-have-adhd; stays on until "stop adhd mode".'
+disable-model-invocation: true
+license: MIT
+metadata:
+  tags: "ADHD, Output Style, Productivity, Formatting"
+  category: "productivity"
 ---
 
 # i-have-adhd

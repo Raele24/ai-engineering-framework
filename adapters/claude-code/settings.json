@@ -2,13 +2,30 @@
   "permissions": {
     "allow": [
       "Bash(python scripts/validate.py*)",
+      "Bash(python scripts/review_diff.py*)",
+      "Bash(python scripts/handoff.py*)",
       "Bash(python scripts/sync_adapters.py*)",
+      "Bash(python scripts/run_tests.py*)",
       "Bash(python -m unittest*)",
       "Bash(graphify *)"
     ],
     "deny": [
       "Bash(git push --force*)",
       "Bash(rm -rf /*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|PowerShell",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I -c \"import os,pathlib,runpy;p=pathlib.Path(os.environ.get('CLAUDE_PROJECT_DIR') or '.').resolve();g=[f for d in (p,*p.parents) for f in [d/'scripts/guard.py'] if f.is_file()];g and runpy.run_path(str(g[0]),run_name='__main__')\"",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

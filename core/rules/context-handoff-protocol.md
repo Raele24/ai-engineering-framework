@@ -9,17 +9,20 @@
 ## 1. Filesystem as State Machine
 Agents must never rely solely on conversational chat history to transfer requirements, architecture constraints, or review findings between workflow phases.
 
-## 2. Phase Output Contract
-At the completion of each workflow phase (`01` through `15` in `docs/WORKFLOW.md`), the active agent must:
-1. Write or update the primary phase deliverable on disk (`docs/specs/`, `docs/adr/`, `docs/plans/`, source code, or verification report).
-2. Read `core/schemas/handoff-packet.schema.json` and `templates/HANDOFF_PACKET.template.json` BEFORE writing any `.framework-state/handoffs/phase-<NN>-handoff.json` or updating `.framework-state/manifest.json`.
-3. Write `.framework-state/handoffs/phase-<NN>-handoff.json` conforming strictly to `core/schemas/handoff-packet.schema.json`.
-4. Update `.framework-state/manifest.json` with the active phase, status, and timestamp.
-5. Run `scripts/validate.py` after writing to verify handoff and manifest integrity.
+## 2. When to Write a Packet
+- `hotfix`: never.
+- `standard`: only when another agent or session continues the work.
+- `full`: at the end of each phase.
 
-## 3. Clean-Context Ingestion Rules
-When starting any phase $N > 1$:
-1. Read `.framework-state/manifest.json` and `.framework-state/handoffs/phase-<N-1>-handoff.json`.
-2. Verify that all listed `output_artifacts` from the upstream phase exist on disk and match their recorded SHA-256 checksums.
-3. Read `decisions_locked` from the handoff packet and treat them as non-negotiable constraints.
-4. If an upstream artifact is missing or marked `"awaiting_human_approval"`, stop and request the missing approval or artifact before proceeding.
+## 3. How to Write It
+1. Write the deliverable on disk first (`docs/specs/`, `docs/adr/`, `docs/plans/`, source code, or report).
+2. Run `scripts/handoff.py`. It calculates the file hashes, writes `.framework-state/handoffs/phase-<NN>-handoff.json` in the format of `core/schemas/handoff-packet.schema.json`, and updates `.framework-state/manifest.json`:
+   ```bash
+   python scripts/handoff.py --phase 9 --from backend-engineer --to code-reviewer --output src/api.py --decision "Keep the v1 routes"
+   ```
+3. Never write or edit a packet, a hash, or the manifest by hand. If a file changes before the next role starts, run the command again.
+
+## 4. How to Receive It
+1. Run `python scripts/handoff.py --check`. It fails if a file is missing, has no real hash, or changed after the handoff. `scripts/validate.py` also reports a broken latest packet.
+2. Read the packet and the files it lists. Treat `decisions_locked` as non-negotiable constraints.
+3. If the check fails, or an artifact is missing or marked `"awaiting_human_approval"`, stop and request the missing approval or artifact before proceeding.

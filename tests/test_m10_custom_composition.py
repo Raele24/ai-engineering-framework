@@ -67,8 +67,8 @@ class TestM10CustomComposition(unittest.TestCase):
                 content = (target / Path(rel)).read_text(encoding="utf-8")
                 self.assertIn("USE STRICT POSTGRESQL MIGRATIONS", content, f"Missing inline custom in {rel}")
                 self.assertIn("ALL ENDPOINTS MUST VALIDATE JWT CLAIMS", content, f"Missing inline rule in {rel}")
-                self.assertIn("HARD GATE", content, f"Missing subagent HARD GATE in {rel}")
-                self.assertIn("conversationId", content, f"Missing conversationId audit rule in {rel}")
+                self.assertIn("Independent Code Review", content, f"Missing review rule in {rel}")
+                self.assertNotIn("conversationId", content, f"Antigravity instructions leaked into {rel}")
             for thin_rel in (
                 "GEMINI.md",
                 ".agents/rules/framework-core.md",
@@ -177,7 +177,7 @@ class TestM10CustomComposition(unittest.TestCase):
             self.assertIn("Read, Glob, Grep, Write, Bash", claude_db)
 
             copilot_db = (target / ".github" / "agents" / "db-migrator.agent.md").read_text(encoding="utf-8")
-            self.assertIn('["read", "search", "edit", "terminal"]', copilot_db)
+            self.assertIn('["read", "search", "edit", "execute"]', copilot_db)
 
             # Reviewer custom agents must remain strictly read-only in generated Claude/Copilot configs
             sql_rev_claude = (target / ".claude" / "agents" / "sql-reviewer.md").read_text(encoding="utf-8")
@@ -235,9 +235,9 @@ class TestM10CustomComposition(unittest.TestCase):
             self.assertIn("TDD Requirement:** Disabled", agents_md)
             self.assertIn("Filesystem Handoffs:** Disabled", agents_md)
             self.assertIn("Independent Code Review:** Disabled", agents_md)
-            self.assertNotIn("MUST run an independent `code-reviewer`", agents_md)
+            self.assertNotIn("read-only `code-reviewer`", agents_md)
             self.assertNotIn("`Gate-02`", agents_md)
-            self.assertNotIn("| `caveman` |", agents_md)
+            self.assertNotIn("`caveman`", agents_md)
             self.assertNotIn("| `code-reviewer` |", agents_md)
             fw_rule_disabled = (target / ".agents" / "rules" / "framework-core.md").read_text(encoding="utf-8")
             self.assertIn("`code-reviewer` disabled", fw_rule_disabled)
@@ -413,11 +413,11 @@ class TestM10CustomComposition(unittest.TestCase):
                 with self.assertRaises(compose.BootstrapSecurityError):
                     compose.compose_consumer(target)
 
-            with mock.patch.object(bootstrap, "_is_reparse_or_symlink", side_effect=lambda p: Path(p).name == "linked.md"):
+            with mock.patch.object(compose, "is_reparse_or_symlink", side_effect=lambda p: Path(p).name == "linked.md"):
                 with self.assertRaises(bootstrap.BootstrapSecurityError):
                     bootstrap.bootstrap_project(target_dir=target, platforms=["antigravity"], update_mode=True)
 
-    def test_09_zero_flag_cli_bootstrap_all_packs_autodetect_and_one_cmd_compose(self) -> None:
+    def test_09_zero_flag_cli_bootstrap_installs_the_packs_of_the_stack_and_one_cmd_compose(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "auto-app"
             target.mkdir()
@@ -432,14 +432,16 @@ class TestM10CustomComposition(unittest.TestCase):
             )
             self.assertEqual(proc.returncode, 0, proc.stderr + proc.stdout)
             reg = json.loads((target / ".aief" / "skills" / "registry.json").read_text(encoding="utf-8"))
-            self.assertEqual(reg["total_skills"], 39)
-            for sk in ("ui-styling", "dotnet-backend-patterns", "dotnet-best-practices"):
+            self.assertEqual(reg["total_skills"], 26)
+            self.assertFalse((target / ".agents" / "skills" / "ui-styling").exists())
+            for sk in ("tool-design", "dotnet-backend-patterns", "dotnet-best-practices"):
                 self.assertTrue((target / ".agents" / "skills" / sk / "SKILL.md").exists(), f"Missing .agents skill {sk}")
                 self.assertTrue((target / ".claude" / "skills" / sk / "SKILL.md").exists(), f"Missing .claude skill {sk}")
             cfg = json.loads((target / ".aief" / "config.json").read_text(encoding="utf-8"))
             self.assertEqual(sorted(cfg["stacks"]), ["dotnet", "python"])
             self.assertEqual(len(cfg["enabledPlatforms"]), 5)
-            self.assertIn("ui-styling", cfg["optionalSkillPacks"]["frontendDesign"])
+            self.assertEqual(cfg["optionalSkillPacks"]["frontendDesign"], [])
+            self.assertEqual(cfg["optionalSkillPacks"]["growthMedia"], [])
             self.assertEqual(
                 cfg["optionalSkillPacks"]["backendDotnet"],
                 ["dotnet-backend-patterns", "dotnet-best-practices"],
@@ -621,14 +623,11 @@ class TestM10CustomComposition(unittest.TestCase):
                     {
                         "mcpServers": {
                             "github": {
-                                "command": "npx",
-                                "args": ["-y", "@modelcontextprotocol/server-github"],
-                                "env": {"GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"},
+                                "type": "http",
+                                "url": "https://api.githubcopilot.com/mcp/readonly",
+                                "headers": {"Authorization": "Bearer ${GH_TOKEN}", "X-Team": "${TEAM}", "X-Mode": "ro"},
                             },
-                            "playwright": {
-                                "command": "npx",
-                                "args": ["-y", "@playwright/mcp@latest"],
-                            },
+                            "local-db": {"command": "npx", "args": ["-y", "db-server"], "env": {"DB_URL": "${DB_URL}"}},
                             "disabled-srv": {
                                 "command": "npx",
                                 "args": ["-y", "unused-server"],
@@ -641,25 +640,31 @@ class TestM10CustomComposition(unittest.TestCase):
                 encoding="utf-8",
             )
             res = compose.compose_consumer(target)
-            self.assertEqual(res.get("custom_mcp"), ["github", "playwright"])
+            self.assertEqual(res.get("custom_mcp"), ["github", "local-db"])
 
             claude_mcp = json.loads((target / ".mcp.json").read_text(encoding="utf-8"))
-            self.assertIn("github", claude_mcp["mcpServers"])
+            self.assertEqual(claude_mcp["mcpServers"]["github"]["type"], "http")
             self.assertNotIn("disabled-srv", claude_mcp["mcpServers"])
 
             vscode_mcp = json.loads((target / ".vscode" / "mcp.json").read_text(encoding="utf-8"))
-            self.assertEqual(vscode_mcp["servers"]["github"]["type"], "stdio")
+            self.assertEqual(vscode_mcp["servers"]["local-db"]["type"], "stdio")
+            self.assertEqual(vscode_mcp["servers"]["github"]["headers"]["Authorization"], "Bearer ${env:GH_TOKEN}")
 
             codex_parsed = tomllib.loads((target / ".codex" / "config.toml").read_text(encoding="utf-8"))
-            self.assertIn("github", codex_parsed["mcp_servers"])
             self.assertEqual(
-                codex_parsed["mcp_servers"]["github"]["env"]["GITHUB_PERSONAL_ACCESS_TOKEN"],
-                "${GITHUB_PERSONAL_ACCESS_TOKEN}",
+                codex_parsed["mcp_servers"]["github"],
+                {
+                    "url": "https://api.githubcopilot.com/mcp/readonly",
+                    "bearer_token_env_var": "GH_TOKEN",
+                    "http_headers": {"X-Mode": "ro"},
+                    "env_http_headers": {"X-Team": "TEAM"},
+                },
             )
+            self.assertEqual(codex_parsed["mcp_servers"]["local-db"]["env_vars"], ["DB_URL"])
 
             gemini_cfg = json.loads((target / ".gemini" / "settings.json").read_text(encoding="utf-8"))
-            self.assertIn("playwright", gemini_cfg["mcpServers"])
-            self.assertTrue((target / ".aief" / "adapters" / "antigravity" / "mcp_config.json").exists())
+            self.assertIn("httpUrl", gemini_cfg["mcpServers"]["github"])
+            self.assertTrue((target / ".agents" / "mcp_config.json").exists())
 
             passed, report, _, _ = validate.run_validation_full(target, mode="consumer", home_dir=fake_home)
             self.assertTrue(passed, report)
@@ -669,7 +674,7 @@ class TestM10CustomComposition(unittest.TestCase):
             res2 = compose.compose_consumer(target)
             self.assertIn(".mcp.json", res2["pruned"])
             self.assertIn(".vscode/mcp.json", res2["pruned"])
-            self.assertIn(".aief/adapters/antigravity/mcp_config.json", res2["pruned"])
+            self.assertIn(".agents/mcp_config.json", res2["pruned"])
             self.assertFalse((target / ".mcp.json").exists())
             self.assertFalse((target / ".vscode" / "mcp.json").exists())
             codex_after = tomllib.loads((target / ".codex" / "config.toml").read_text(encoding="utf-8"))
@@ -679,6 +684,32 @@ class TestM10CustomComposition(unittest.TestCase):
 
             passed2, report2, _, _ = validate.run_validation_full(target, mode="consumer", home_dir=fake_home)
             self.assertTrue(passed2, report2)
+
+    def test_rules_with_paths_and_the_codex_size_limit(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "rules-app"
+            bootstrap.bootstrap_project(target_dir=target, platforms=["claude-code", "codex"], optional_packs=[])
+            rules = target / ".aief" / "custom" / "rules"
+            rules.mkdir(parents=True, exist_ok=True)
+            (rules / "api.md").write_text('---\npaths:\n  - "src/**/*.{ts,tsx}"\n---\n- Endpoint rule.\n', encoding="utf-8")
+            (rules / "big.md").write_text("- A long project rule.\n" * 3000, encoding="utf-8")
+            cfg_path = target / ".aief" / "config.json"
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg["customizations"]["inlineMaxBytes"] = 65536
+            cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+            compose.compose_consumer(target)
+
+            agents_md = (target / "AGENTS.md").read_text(encoding="utf-8")
+            self.assertLessEqual(len(agents_md.encode("utf-8")), compose.CODEX_DOC_MAX_BYTES)
+            self.assertIn("## 4. Active Skills", agents_md)
+            self.assertIn("match `src/**/*.{ts,tsx}`, read `.aief/custom/rules/api.md`", agents_md)
+            self.assertNotIn("Endpoint rule", agents_md)
+            claude_rule = (target / ".claude" / "rules" / "project-api.md").read_text(encoding="utf-8")
+            self.assertIn('paths:\n  - "src/**/*.{ts,tsx}"\n---', claude_rule)
+            self.assertIn("- Endpoint rule.", claude_rule)
+
+            (rules / "api.md").unlink()
+            self.assertIn(".claude/rules/project-api.md", compose.compose_consumer(target)["pruned"])
 
     def test_14_new_skills_adhd_humanizer_session_handoff_and_scaffold(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -743,6 +774,13 @@ class TestM10CustomComposition(unittest.TestCase):
         self.assertEqual(py_ver, bootstrap.FRAMEWORK_VERSION)
         self.assertEqual(py_ver, tpl_ver)
         self.assertEqual(py_ver, reg_ver)
+        documents = [p for p in (REPO_ROOT / "docs").glob("*.md") if p.name != "SKILL_SOURCES.md"]
+        for doc in [*documents, REPO_ROOT / "adapters" / "compatibility-matrix.md"]:
+            self.assertIn(f"**Version:** `{py_ver}`", doc.read_text(encoding="utf-8"), doc.name)
+        self.assertIn(f"badge/version-{py_ver}-", (REPO_ROOT / "README.md").read_text(encoding="utf-8"))
+        self.assertIn(f"## [{py_ver}]", (REPO_ROOT / "CHANGELOG.md").read_text(encoding="utf-8"))
+        scripts = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["scripts"]
+        self.assertEqual(scripts["ai-engineering-framework"], scripts["aief"], "`uvx ai-engineering-framework` needs its own executable")
 
         self.assertEqual(aief_cli.resolve_framework_root(), REPO_ROOT)
 
@@ -906,6 +944,9 @@ class TestM10CustomComposition(unittest.TestCase):
                 "4",       # .github/copilot-instructions.md -> delete duplicate
                 "2",       # external skills -> copy into .aief/custom/skills/
                 "2",       # external .agents/rules/ -> move into .aief/custom/rules/
+                "it, en",  # interface languages
+                "",        # code -> en
+                "",        # documents -> it
                 "y",       # confirm
             ])
             logs: list[str] = []
@@ -921,6 +962,7 @@ class TestM10CustomComposition(unittest.TestCase):
                 wiz["optional_packs"],
                 ["communication", "context-engineering", "frontend-design"],
             )
+            self.assertEqual(wiz["language"], {"interface": ["it", "en"], "code": "en", "docs": "it"})
             self.assertEqual(wiz["legacy_actions"]["CLAUDE.md"], "move")
             self.assertEqual(wiz["legacy_move_names"]["CLAUDE.md"], "project-guidelines.md")
             self.assertEqual(wiz["legacy_actions"][".github/copilot-instructions.md"], "delete")
@@ -1089,7 +1131,7 @@ class TestM10CustomComposition(unittest.TestCase):
             claude_txt = (target / "CLAUDE.md").read_text(encoding="utf-8")
             copilot_txt = (target / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
 
-            self.assertIn(".aief/custom/skills/<name>/SKILL.md", agents_txt)
+            self.assertIn("`.aief/custom/`: `rules/*.md`, `skills/<name>/SKILL.md`", agents_txt)
             self.assertIn(".agents/skills/", agents_txt)
             self.assertIn("python .aief/scripts/compose.py", agents_txt)
             self.assertNotIn("python scripts/compose.py", agents_txt)
@@ -1111,19 +1153,15 @@ class TestM10CustomComposition(unittest.TestCase):
             )
 
             agents_txt = (target / "AGENTS.md").read_text(encoding="utf-8")
-            self.assertIn("Independent Code Review (HARD GATE)", agents_txt)
-            self.assertIn("regardless of file count", agents_txt)
-            self.assertIn(".github/agents/code-reviewer.agent.md", agents_txt)
-            self.assertIn("runSubagent", agents_txt)
+            self.assertIn("Independent Code Review:** Once", agents_txt)
             self.assertIn(".github/agents/", agents_txt)
-            for agy_token in ("invoke_subagent", "define_subagent", "TypeName=", "conversationId"):
+            for agy_token in ("invoke_subagent", "define_subagent", "TypeName=", "conversationId", "runSubagent", ".claude/", ".codex/"):
                 self.assertNotIn(agy_token, agents_txt, f"Unexpected Antigravity leak '{agy_token}' in AGENTS.md")
 
             copilot_txt = (target / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
             self.assertIn("code-reviewer", copilot_txt)
             self.assertIn(".github/agents/code-reviewer.agent.md", copilot_txt)
             self.assertIn("runSubagent", copilot_txt)
-            self.assertIn("regardless of file count", copilot_txt)
             self.assertNotIn("conversationId", copilot_txt)
             self.assertNotIn("invoke_subagent", copilot_txt)
 
@@ -1136,12 +1174,12 @@ class TestM10CustomComposition(unittest.TestCase):
 
             agents_disabled = (target / "AGENTS.md").read_text(encoding="utf-8")
             self.assertIn("Independent Code Review:** Disabled", agents_disabled)
-            self.assertNotIn("MUST run an independent", agents_disabled)
+            self.assertNotIn("read-only `code-reviewer`", agents_disabled)
             self.assertNotIn("conversationId", agents_disabled)
 
             copilot_disabled = (target / ".github" / "copilot-instructions.md").read_text(encoding="utf-8")
             self.assertIn("Independent Code Review:** Disabled", copilot_disabled)
-            self.assertNotIn("runSubagent", copilot_disabled)
+            self.assertNotIn("code-reviewer.agent.md", copilot_disabled)
 
             passed, report, _, _ = validate.run_validation_full(
                 target, mode="consumer", home_dir=fake_home
@@ -1167,8 +1205,7 @@ class TestM10CustomComposition(unittest.TestCase):
             self.assertIn("BEFORE editing", agents_txt)
 
             fw_rule = (target / ".agents" / "rules" / "framework-core.md").read_text(encoding="utf-8")
-            self.assertIn("required_skills", fw_rule)
-            self.assertIn("anti-slop", fw_rule)
+            self.assertIn("AGENTS.md", fw_rule)
 
             fe_claude = (target / ".claude" / "agents" / "frontend-engineer.md").read_text(encoding="utf-8")
             fe_copilot = (target / ".github" / "agents" / "frontend-engineer.agent.md").read_text(encoding="utf-8")
@@ -1247,6 +1284,9 @@ class TestM10CustomComposition(unittest.TestCase):
                 optional_packs=["frontend-design"],
                 stacks=bootstrap.detect_project_stacks(react_app),
             )
+            react_skills = {p.name for p in (react_app / ".agents" / "skills").iterdir()}
+            self.assertIn("web-ui-standards", react_skills)
+            self.assertFalse({"angular-developer", "angular-new-app"} & react_skills)
             cfg = json.loads((react_app / ".aief" / "config.json").read_text(encoding="utf-8"))
             self.assertEqual(cfg["stacks"], ["node-react"])
             passed, report, _, _ = validate.run_validation_full(
@@ -1391,7 +1431,7 @@ class TestM10CustomComposition(unittest.TestCase):
                 "producer_role": "product-analyst",
                 "next_role": "product-analyst",
                 "input_artifacts": [],
-                "output_artifacts": ["docs/specs/01-discovery.md"],
+                "output_artifacts": [],
             }
             hf_file = state_dir / "handoffs" / "phase-01-handoff.json"
             hf_file.write_text(json.dumps(valid_handoff, indent=2) + "\n", encoding="utf-8")
@@ -1730,17 +1770,14 @@ class TestM10CustomComposition(unittest.TestCase):
 
             for rel in expected_files:
                 txt = (target / Path(rel)).read_text(encoding="utf-8")
-                self.assertIn(".aief/state", txt, f"Missing .aief/state in {rel}")
                 self.assertNotIn(".framework-state", txt, f"Stale .framework-state in {rel}")
 
-            for rel in (
-                ".aief/core/rules/context-handoff-protocol.md",
-                ".aief/workflows/01-discovery-and-grill-me.md",
-                ".aief/workflows/02-specification-and-adr.md",
-            ):
-                txt = (target / Path(rel)).read_text(encoding="utf-8")
-                self.assertIn(".aief/core/schemas/handoff-packet.schema.json", txt, rel)
-                self.assertIn(".aief/templates/HANDOFF_PACKET.template.json", txt, rel)
+            rule_txt = (target / expected_files[0]).read_text(encoding="utf-8")
+            self.assertIn(".aief/state/handoffs/", rule_txt)
+            self.assertIn(".aief/core/schemas/handoff-packet.schema.json", rule_txt)
+            self.assertIn(".aief/templates/PRD.template.md", (target / expected_files[1]).read_text(encoding="utf-8"))
+            for rel in expected_files[:3]:
+                self.assertIn("python .aief/scripts/handoff.py", (target / rel).read_text(encoding="utf-8"), rel)
 
             import re
 
@@ -1766,8 +1803,7 @@ class TestM10CustomComposition(unittest.TestCase):
 
             for entry_rel in ("AGENTS.md", "CLAUDE.md"):
                 entry_txt = (target / entry_rel).read_text(encoding="utf-8")
-                self.assertIn(".aief/core/schemas/handoff-packet.schema.json", entry_txt, entry_rel)
-                self.assertIn(".aief/templates/HANDOFF_PACKET.template.json", entry_txt, entry_rel)
+                self.assertIn("python .aief/scripts/handoff.py", entry_txt, entry_rel)
                 self.assertIn(".aief/state/handoffs/phase-<NN>-handoff.json", entry_txt, entry_rel)
                 self.assertIn(".aief/state/manifest.json", entry_txt, entry_rel)
 
@@ -1792,13 +1828,11 @@ class TestM10CustomComposition(unittest.TestCase):
 
             for rel in expected_files:
                 txt = (target / Path(rel)).read_text(encoding="utf-8")
-                self.assertIn(".local-state", txt, f"Missing .local-state in {rel}")
                 self.assertNotIn(".framework-state", txt, f"Stale .framework-state in {rel}")
 
             for entry_rel in ("AGENTS.md", "CLAUDE.md"):
                 entry_txt = (target / entry_rel).read_text(encoding="utf-8")
-                self.assertIn(".aief/core/schemas/handoff-packet.schema.json", entry_txt, entry_rel)
-                self.assertIn(".aief/templates/HANDOFF_PACKET.template.json", entry_txt, entry_rel)
+                self.assertIn("python .aief/scripts/handoff.py", entry_txt, entry_rel)
                 self.assertIn(".local-state/handoffs/phase-<NN>-handoff.json", entry_txt, entry_rel)
                 self.assertIn(".local-state/manifest.json", entry_txt, entry_rel)
 
@@ -1851,7 +1885,7 @@ class TestM10CustomComposition(unittest.TestCase):
             crlf_rels = (
                 ".aief/scripts/compose.py",
                 ".aief/workflows/01-discovery-and-grill-me.md",
-                ".agents/skills/grill-me/SKILL.md",
+                ".agents/skills/requirements-interview/SKILL.md",
             )
             for rel in crlf_rels:
                 p = target / Path(rel)

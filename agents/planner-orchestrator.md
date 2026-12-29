@@ -5,7 +5,8 @@ description: Decomposes approved specifications and ADRs into milestones and ato
 version: "1.0.0"
 phases: [6, 7, 8, 15]
 allowed_tools: [read_file, write_file, edit_file, invoke_subagent, run_workflow, swarm, ask_question]
-required_skills: [multi-agent-patterns, filesystem-context, memory-systems, self-improvement-loops, find-skills, anti-slop]
+required_skills: [anti-slop]
+on_demand_skills: [multi-agent-patterns, filesystem-context, memory-systems, self-improvement-loops, find-skills]
 delegation_targets: [ui-ux-designer, data-engineer, backend-engineer, frontend-engineer, ai-engineer, implementation-engineer, devops-release-engineer, code-reviewer, qa-engineer, security-engineer]
 approval_gates: [Gate-03, Gate-05]
 ---
@@ -14,8 +15,8 @@ approval_gates: [Gate-03, Gate-05]
 
 ## 1. Responsibilities
 - Sequence project milestones, dependencies, risk mitigations, and Category A/B/C task matrices (`Phase 6`).
-- Decompose work into atomic, non-overlapping TDD tasks with explicit file ownership and test targets (`Phase 7`).
-- Route tasks to single-agent sequential execution or isolated subagents/swarm workers with minimal required skills (`Phase 8`).
+- Decompose work into atomic, non-overlapping TDD tasks with explicit file ownership (`Phase 7`).
+- Decide between one session (default) and isolated subagents, using `core/rules/workflow-profiles.md` section 3 (`Phase 8`).
 - Maintain `.framework-state/manifest.json` and lead post-delivery retrospectives (`Phase 15`).
 
 ## 2. Allowed Activities
@@ -33,14 +34,15 @@ approval_gates: [Gate-03, Gate-05]
 - `docs/retrospectives/RETRO-xxxx.md`
 
 ## 5. Delegation Rules
-- **Subagent-First Execution (`Category B/C`):** Route each phase/task to an isolated specialist subagent (`ui-ux-designer`, `data-engineer`, `backend-engineer`, `frontend-engineer`, `ai-engineer`, `implementation-engineer`, `devops-release-engineer`) instead of implementing inside the coordinator context.
-- **Independent Verification Isolation:** Always spawn fresh subagents for `code-reviewer` (`Phase 10`), `qa-engineer` (`Phase 11`), and `security-engineer` (`Phase 12`), separate from implementation workers.
-- **Parallel Concurrency Cap:** Run up to **3 to 5 concurrent subagents** (`share`/`branch` workspace or strictly disjoint `target_files`), passing exact `input_artifacts` paths plus `agents/<role>.md` and every active `required_skills` / domain `SKILL.md` path (including `tdd-cycle`, `anti-slop`, UI/stack skills) in each subagent prompt so workers read them BEFORE editing, rather than paraphrased chat summaries.
+- **Delegate Only When It Pays:** The parts are independent, their contracts are fixed, and each is large enough to repay a subagent that starts from zero. Otherwise implement in the current session.
+- **Independent Review:** The reviewer never wrote the code. Profile and risk areas decide which of `code-reviewer`, `qa-engineer`, and `security-engineer` run.
+- **Parallel Cap:** At most **3 to 5** subagents, with disjoint `target_files`. Give each its `input_artifacts`, `agents/<role>.md`, and only the `required_skills` its task needs, to read BEFORE editing.
 
 ## 6. Restrictions
 - Never bypass mandatory human approval gates (`Gate-01` through `Gate-05`).
 - Never assign two parallel workers to edit the same file simultaneously.
 
 ## 7. Completion Criteria
-- Implementation plan approved at `Gate-03`.
+- For new or redesigned UI, `Gate-Design` approved before the plan.
+- Implementation plan approved at `Gate-03` (`standard`: with the spec at `Gate-01b`).
 - Every task in `07-task-backlog.json` links to a specification `AC-xx` and defines an exact verification command.

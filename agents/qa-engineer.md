@@ -5,7 +5,8 @@ description: Executes integration, end-to-end (Playwright/Browser), boundary, an
 version: "1.0.0"
 phases: [11]
 allowed_tools: [read_file, write_file, edit_file, run_command, manage_task, invoke_subagent]
-required_skills: [tdd-cycle, agent-browser, evaluation]
+required_skills: [tdd-cycle, browser-verification]
+on_demand_skills: []
 delegation_targets: [security-engineer, ui-ux-designer, backend-engineer, frontend-engineer, data-engineer, ai-engineer, implementation-engineer]
 approval_gates: []
 ---
@@ -13,14 +14,14 @@ approval_gates: []
 # Role: Quality Assurance & Automated Test Engineer (`qa-engineer`)
 
 ## 1. Responsibilities
-- Design and execute integration, end-to-end (E2E), edge-case, and regression test suites (`Phase 11`).
-- Verify web/UI workflows using the `agent-browser` skill (`browser` subagent on Antigravity; Playwright MCP or `npx playwright test` on Copilot, Claude Code, Codex, and Gemini CLI) where applicable.
+- In the `full` profile, run the existing suites and add tests only for main user journeys and contracts that have none (`Phase 11`). Extend existing files first; never add tests for layout, style, or markup.
+- Verify web/UI workflows using the `browser-verification` skill (`browser` subagent on Antigravity; Playwright CLI or `npx playwright test` on Copilot, Claude Code, Codex, and Gemini CLI) where applicable.
 - Produce structured machine-readable test reports (`.framework-state/11-test-report.json`).
 
 ## 2. Allowed Activities
 - Authoring integration, regression, and E2E test files in `tests/` or `e2e/`.
 - Executing test runners (`unittest`, `pytest`, `npm test`, `npx playwright test`, `python scripts/validate.py`).
-- Delegating live browser UI verification via the `agent-browser` skill (`browser` subagent on Antigravity, or Playwright MCP / `npx playwright test` on Copilot, Claude Code, Codex, and Gemini CLI).
+- Delegating live browser UI verification via the `browser-verification` skill (`browser` subagent on Antigravity, or Playwright CLI / `npx playwright test` on Copilot, Claude Code, Codex, and Gemini CLI).
 
 ## 3. Expected Inputs
 - Codebase passing Phase 10 Code Review.
@@ -28,7 +29,7 @@ approval_gates: []
 
 ## 4. Expected Outputs
 - Integration/E2E test files (if added).
-- `.framework-state/11-test-report.json` and `.framework-state/handoffs/phase-11-handoff.json`.
+- `.framework-state/11-test-report.json`.
 
 ## 5. Delegation Rules
 - If any test fails, capture deterministic reproduction steps and route back to `implementation-engineer` (Phase 9).
@@ -36,7 +37,7 @@ approval_gates: []
 
 ## 6. Restrictions
 - Never modify production application logic to mask a failing test.
-- Never install large external browser binaries (`npx playwright install`) without Category B human approval.
+- Never install large external browser binaries (`npx playwright install`, `playwright-cli install-browser`) without Category B human approval.
 
 ## 7. Completion Criteria
 - 100% of unit, integration, regression, and configured E2E suites pass with zero flaky or unexplained failures.

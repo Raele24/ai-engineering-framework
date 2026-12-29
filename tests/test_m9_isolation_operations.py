@@ -20,6 +20,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import bootstrap  # noqa: E402
+import compose  # noqa: E402
 import readiness  # noqa: E402
 import validate  # noqa: E402
 
@@ -64,7 +65,7 @@ class TestM9ConsumerValidation(unittest.TestCase):
                 "ownership": "platform_projected_skill",
                 "skill": "local-helper",
                 "source": ".aief/skills/core/local-helper/SKILL.md",
-                "sha256": bootstrap.sha256_file(extra),
+                "sha256": compose.sha256_file(extra),
                 "platforms": ["antigravity"],
             }
             lock_path.write_text(json.dumps(lock, indent=2), encoding="utf-8")
@@ -82,11 +83,11 @@ class TestM9ConsumerValidation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "missing-proj"
             bootstrap.bootstrap_project(target_dir=target, platforms=["claude-code"], optional_packs=[])
-            (target / ".claude" / "skills" / "grill-me" / "SKILL.md").unlink()
+            (target / ".claude" / "skills" / "requirements-interview" / "SKILL.md").unlink()
 
             passed, report, _, _ = validate.run_validation_full(target, mode="consumer", home_dir=Path(tmp))
             self.assertFalse(passed)
-            self.assertTrue(any(".claude/skills/grill-me/SKILL.md" in e for e in report["consumer_state"]))
+            self.assertTrue(any(".claude/skills/requirements-interview/SKILL.md" in e for e in report["consumer_state"]))
 
     def test_03_stale_ownership_entry_is_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -96,7 +97,7 @@ class TestM9ConsumerValidation(unittest.TestCase):
             lock = json.loads(lock_path.read_text(encoding="utf-8"))
             lock["projected_skills"]["claude-code"] = {
                 "projection_root": ".claude/skills",
-                "skills": ["grill-me"],
+                "skills": ["requirements-interview"],
             }
             lock_path.write_text(json.dumps(lock, indent=2), encoding="utf-8")
 
@@ -111,14 +112,14 @@ class TestM9ConsumerValidation(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "modified-proj"
             bootstrap.bootstrap_project(target_dir=target, platforms=["antigravity"], optional_packs=[])
-            proj_file = target / ".agents" / "skills" / "grill-me" / "SKILL.md"
+            proj_file = target / ".agents" / "skills" / "requirements-interview" / "SKILL.md"
             proj_file.write_text(proj_file.read_text(encoding="utf-8") + "\n# Local edit\n", encoding="utf-8")
 
             passed, report, warnings, _ = validate.run_validation_full(
                 target, mode="consumer", home_dir=Path(tmp)
             )
             self.assertTrue(passed, f"Locally customized file should warn cleanly, not error: {report}")
-            self.assertTrue(any(".agents/skills/grill-me/SKILL.md" in w for w in warnings), warnings)
+            self.assertTrue(any(".agents/skills/requirements-interview/SKILL.md" in w for w in warnings), warnings)
 
     def test_05_invalid_platform_ownership_is_error(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -126,7 +127,7 @@ class TestM9ConsumerValidation(unittest.TestCase):
             bootstrap.bootstrap_project(target_dir=target, platforms=["antigravity"], optional_packs=[])
             lock_path = target / ".aief" / "lock.json"
             lock = json.loads(lock_path.read_text(encoding="utf-8"))
-            lock["managed_files"][".agents/skills/grill-me/SKILL.md"]["platforms"] = ["claude-code", "bogus-cli"]
+            lock["managed_files"][".agents/skills/requirements-interview/SKILL.md"]["platforms"] = ["claude-code", "bogus-cli"]
             lock_path.write_text(json.dumps(lock, indent=2), encoding="utf-8")
 
             passed, report, _, _ = validate.run_validation_full(target, mode="consumer", home_dir=Path(tmp))
@@ -141,8 +142,8 @@ class TestM9ConsumerValidation(unittest.TestCase):
             bootstrap.bootstrap_project(target_dir=target, platforms=["antigravity"], optional_packs=[])
             lock_path = target / ".aief" / "lock.json"
             lock = json.loads(lock_path.read_text(encoding="utf-8"))
-            sample = dict(lock["managed_files"][".agents/skills/grill-me/SKILL.md"])
-            lock["managed_files"][".agents/skills/Grill-Me/SKILL.md"] = sample
+            sample = dict(lock["managed_files"][".agents/skills/requirements-interview/SKILL.md"])
+            lock["managed_files"][".agents/skills/Requirements-Interview/SKILL.md"] = sample
             lock_path.write_text(json.dumps(lock, indent=2), encoding="utf-8")
 
             passed, report, _, _ = validate.run_validation_full(target, mode="consumer", home_dir=Path(tmp))
@@ -172,7 +173,7 @@ class TestM9ConsumerValidation(unittest.TestCase):
             before_hashes = {}
             for path, content in sentinels:
                 path.write_text(content, encoding="utf-8")
-                before_hashes[path] = bootstrap.sha256_file(path)
+                before_hashes[path] = compose.sha256_file(path)
 
             bootstrap.bootstrap_project(target_dir=target, platforms=["antigravity"], optional_packs=[])
             passed, report, warnings, info = validate.run_validation_full(
@@ -186,7 +187,7 @@ class TestM9ConsumerValidation(unittest.TestCase):
                     f"Missing INFO visibility entry for {expected_tilde}: {info}",
                 )
             for path, before_hash in before_hashes.items():
-                self.assertEqual(bootstrap.sha256_file(path), before_hash)
+                self.assertEqual(compose.sha256_file(path), before_hash)
 
             # Sandbox PermissionError ([WinError 5]) on external home folders must emit INFO only, never FAIL
             with mock.patch.object(Path, "exists", side_effect=PermissionError(5, "Access is denied", str(fake_home))):
@@ -272,7 +273,7 @@ class TestM9ConsumerValidation(unittest.TestCase):
             self.assertGreater(warn_payload["total_info"], 0)
 
             # 3. Consumer error -> exit 1
-            (target / ".agents" / "skills" / "grill-me" / "SKILL.md").unlink()
+            (target / ".agents" / "skills" / "requirements-interview" / "SKILL.md").unlink()
             err_proc = subprocess.run(
                 [sys.executable, str(val_py), "--root", str(target), "--mode", "consumer", "--json"],
                 capture_output=True,
@@ -337,7 +338,7 @@ class TestM9OperationalReliability(unittest.TestCase):
                 self.assertEqual(proc.returncode, 0, proc.stderr)
                 payload = json.loads(proc.stdout)
                 self.assertEqual(payload["status"], "PASS")
-                self.assertTrue((spaced_cli / ".agents" / "skills" / "grill-me" / "SKILL.md").exists())
+                self.assertTrue((spaced_cli / ".agents" / "skills" / "requirements-interview" / "SKILL.md").exists())
 
                 ang_cfg.write_text(json.dumps({"projects": {"web": {"architect": {"serve": {"options": {"port": 4299}}}}}}), encoding="utf-8")
                 bad_pkg = spaced_cli / "package.json"

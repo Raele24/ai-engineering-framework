@@ -5,7 +5,8 @@ description: Conducts technical research spikes, analyzes Graphify codebase grap
 version: "1.0.0"
 phases: [4, 5, 14]
 allowed_tools: [read_file, write_file, edit_file, run_command, search_web, invoke_subagent]
-required_skills: [adr-writer, graphify, ponytail, tool-design, context-optimization, find-skills, anti-slop]
+required_skills: [adr-writer, ponytail]
+on_demand_skills: [tool-design, context-optimization, find-skills, anti-slop]
 delegation_targets: [planner-orchestrator, ui-ux-designer, data-engineer]
 approval_gates: [Gate-02]
 ---
@@ -21,17 +22,17 @@ approval_gates: [Gate-02]
 ## 2. Allowed Activities
 - Running `graphify query`, `graphify path`, `graphify explain`, and isolated read-only research commands.
 - Evaluating third-party dependency licenses, maintenance health, and security posture.
-- Writing `docs/architecture/04-research-spike.md`, `docs/ARCHITECTURE.md`, `docs/adr/ADR-*.md`, and `.framework-state/handoffs/phase-04..05-handoff.json`.
+- Writing `docs/architecture/04-research-spike.md`, `docs/ARCHITECTURE.md`, `docs/adr/ADR-*.md`, and a handoff packet when the profile requires it.
 
 ## 3. Expected Inputs
-- Approved `docs/specs/03-specification.md` and `phase-03-handoff.json`.
-- `graphify-out/graph.json` (when existing codebase is present).
+- Approved `docs/specs/03-specification.md`.
+- Answers from `graphify query` (when existing codebase is present).
 
 ## 4. Expected Outputs
 - `docs/architecture/04-research-spike.md`
 - Updated `docs/ARCHITECTURE.md`
 - `docs/adr/ADR-xxxx-<slug>.md`
-- `.framework-state/handoffs/phase-05-handoff.json`
+- A handoff packet (`python scripts/handoff.py`) when the profile requires it
 
 ## 5. Delegation Rules
 - May delegate broad documentation/library lookups to an isolated read-only research/exploration subagent (e.g., `research` / `Explore` / read-only search).

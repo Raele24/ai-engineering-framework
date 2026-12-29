@@ -1,27 +1,11 @@
 ---
 name: ui-styling
-description: "Build accessible UIs with shadcn/ui (Radix UI + Tailwind CSS), utility-first styling, responsive layouts, dark mode, and design tokens, with helper scripts for component setup and Tailwind config."
-version: "1.0.0"
-source: "claudekit"
-license: "MIT"
-category: "ui-ux-design"
-tier: "optional-frontend"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [read_file, write_file, edit_file, run_command]
-dependencies: ["node>=20 (optional for npx shadcn)"]
-security_scope: "workspace-write"
----
-
-## Framework Provenance, Activation & Security
-
-- **Upstream Source:** `claudekit` (`MIT` frontmatter / `Apache-2.0` [`LICENSE.txt`](./LICENSE.txt))
-- **Original File Preserved:** [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md)
-- **License File:** [`LICENSE.txt`](./LICENSE.txt)
-- **Category / Tier:** `ui-ux-design` / `optional-frontend` (Priority: `P1`)
-- **Activation Conditions:** Workflow Phases `[5, 9, 10, 11]` (Progressive disclosure: loads on demand when relevant; `default_enabled: false`).
-- **Security Scope:** `workspace-write`
-- **Adaptation Note:** Standardized frontmatter and preserved bundled `LICENSE.txt`, `references/`, and `scripts/`. Original preserved in `UPSTREAM_SKILL.md`.
-
+description: Create beautiful, accessible user interfaces with shadcn/ui components (built on Radix UI + Tailwind), Tailwind CSS utility-first styling, and canvas-based visual designs. Use when building user interfaces, implementing design systems, creating responsive layouts, adding accessible components (dialogs, dropdowns, forms, tables), customizing themes and colors, implementing dark mode, generating visual designs and posters, or establishing consistent styling patterns across applications.
+argument-hint: "[component or layout]"
+license: MIT
+metadata:
+  author: claudekit
+  version: "1.0.0"
 ---
 
 # UI Styling Skill
@@ -68,6 +52,10 @@ Use when:
 - Sophisticated visual communication
 - Minimal text, maximum visual impact
 - Systematic patterns and refined aesthetics
+
+## Script Paths
+
+Script paths in this skill and its `references/` are relative to the directory that contains this SKILL.md, not to the project: `scripts/<file>` is this skill's own `scripts/` folder, and `../<skill>/scripts/<file>` is a sibling sub-skill installed alongside it. Build the full path from that directory (Claude Code reports it as the skill's base directory when the skill loads) and keep the working directory at the project root — the scripts read and write project files such as `docs/brand-guidelines.md`, `assets/design-tokens.json` or `src/` relative to it.
 
 ## Quick Start
 
@@ -235,9 +223,26 @@ python scripts/shadcn_add.py button card dialog
 ```
 
 ### tailwind_config_gen.py
-Generate tailwind.config.js with custom theme:
+Generate tailwind.config.ts with custom theme:
 ```bash
 python scripts/tailwind_config_gen.py --colors brand:blue --fonts display:Inter
+```
+
+Tailwind CSS v4 does not load this file by itself. In a v4 project, also load
+it below the `@import` lines of the main CSS file, with a path relative to that
+file:
+```css
+/* src/index.css */
+@import "tailwindcss";
+@config "../tailwind.config.ts";
+```
+
+The generator refuses to create or replace a config when any sibling
+`tailwind.config.js`, `.cjs`, `.mjs`, or `.ts` file already exists. Review the
+reported config first, then pass `--force` only when the competing output is
+intentional:
+```bash
+python scripts/tailwind_config_gen.py --colors brand:blue --force
 ```
 
 ## Best Practices

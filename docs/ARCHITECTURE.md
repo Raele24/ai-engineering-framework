@@ -1,7 +1,7 @@
 # Architecture Guide (`ARCHITECTURE.md`)
 
 **Status:** Canonical Architecture Specification  
-**Version:** `0.7.1`  
+**Version:** `0.8.0`  
 
 ---
 
@@ -28,10 +28,10 @@ flowchart TD
     subgraph T2["Tier 2: Thin Platform Adapters (Upstream sync_adapters.py & Consumer bootstrap.py)"]
         A_UNI["Universal Entry Points: AGENTS.md, CLAUDE.md, GEMINI.md"]
         A_COP["GitHub Copilot: .github/copilot-instructions.md, .github/agents/, .agents/skills/"]
-        A_AGY["Google Antigravity: .agents/rules/, .agents/skills.json, .agents/skills/, hooks.json"]
+        A_AGY["Google Antigravity: .agents/rules/, .agents/skills.json, .agents/skills/, .agents/hooks.json"]
         A_CLC["Claude Code: .claude/agents/, .claude/commands/, .claude/skills/, settings.json"]
-        A_CDX["OpenAI Codex: .codex/config.toml, .agents/skills/"]
-        A_GEM["Gemini CLI: .gemini/commands/*.toml, .gemini/settings.json, .agents/skills/"]
+        A_CDX["OpenAI Codex: .codex/config.toml, .codex/agents/, .codex/hooks.json, .agents/skills/"]
+        A_GEM["Gemini CLI: .gemini/commands/*.toml, .gemini/agents/, .gemini/settings.json, .agents/skills/"]
     end
 
     subgraph T3["Tier 3: Consumer Project Layer (Project-Owned / Never Overwritten)"]
@@ -67,12 +67,12 @@ flowchart TD
 | **Core Rules** | `core/rules/` | Defines non-negotiable engineering, approval, context-handoff, and security invariants | None | All agents, workflows, and platform adapters |
 | **Core Schemas & Capabilities** | `core/schemas/`, `core/platform-capabilities.json` | Defines JSON schemas for roles, skills, handoffs, and config, plus declarative verified platform capability states | None | `scripts/platform_capabilities.py`, `scripts/validate.py`, `scripts/bootstrap.py`, `scripts/sync_adapters.py` |
 | **Canonical Roles** | `agents/` | Defines the 13 specialized engineering roles, tool permissions, and boundaries | `core/schemas/agent-role.schema.json` | `workflows/`, `adapters/` |
-| **Skill Library & Projections** | `skills/`, `.agents/skills/`, `.claude/skills/` | Stores canonical `core/` and `optional/` runbooks (`SKILL.md`, `registry.json`); `bootstrap.py` projects active skills into native runtime directories (excluding `UPSTREAM_SKILL.md`/`__pycache__`) and rewrites relocated links | `core/schemas/skill-frontmatter.schema.json`, `core/platform-capabilities.json` | `agents/`, host skill loaders |
+| **Skill Library & Projections** | `skills/`, `.agents/skills/`, `.claude/skills/` | Stores canonical `core/` and `optional/` runbooks (`SKILL.md`, `registry.json`); `bootstrap.py` projects active skills into native runtime directories (excluding `__pycache__`) and rewrites relocated links | `core/schemas/skill-frontmatter.schema.json`, `core/platform-capabilities.json` | `agents/`, host skill loaders |
 | **Workflow Runbooks** | `workflows/` | Operational stage playbooks implementing the 15 phases of `docs/WORKFLOW.md` (incl. PowerShell 5.1 & readiness protocols) | `core/rules/`, `agents/`, `skills/` | Host agents, slash commands, orchestrators |
 | **Platform Adapters** | `adapters/` | Maps canonical roles, rules, tools, and workflows to native platform files | `core/`, `agents/`, `skills/`, `workflows/` | All 5 supported platforms (`antigravity`, `copilot`, `claude-code`, `codex`, `gemini-cli`) |
 | **Quality & Security** | `quality/`, `security/` | Enforces TDD contracts, review rubrics, secret scanning, and Strix authorization (`Gate-Sec`) | `core/rules/security-guardrails.md` | Phases 9–12 (`implementation-engineer`, `code-reviewer`, `qa-engineer`, `security-engineer`) |
 | **Integrations** | `integrations/` | Bridges optional MCP servers, Graphify knowledge graphs, RTK, and external orchestrators | `core/` | Optional project workflows |
-| **CLI Scripts** | `scripts/`, `aief_cli/` | Pure-stdlib utilities: `bootstrap.py`, `compose.py`, `validate.py`, `sync_adapters.py`, `preflight.py`, `platform_capabilities.py`, `readiness.py`, `run_tests.py` + `aief` CLI | Python 3.11+ stdlib, `core/schemas/` | Developers, agents, consumer repos, CI runners |
+| **CLI Scripts** | `scripts/`, `aief_cli/` | Pure-stdlib utilities: `bootstrap.py`, `compose.py`, `validate.py`, `sync_adapters.py`, `preflight.py`, `platform_capabilities.py`, `readiness.py`, `guard.py`, `review_diff.py`, `handoff.py`, `run_tests.py` + `aief` CLI | Python 3.11+ stdlib, `core/schemas/` | Developers, agents, consumer repos, CI runners |
 
 ---
 
@@ -83,14 +83,14 @@ The framework incorporates modern context engineering principles (`context-funda
 ### 4.1 Context Isolation Over Anthropomorphism
 Multiple agents exist in this framework **to isolate context windows**, not to simulate corporate bureaucracy:
 - **Single-Agent Sequential Mode:** On platforms or tasks where a single agent executes the workflow, the agent transitions across phases by writing the phase handoff file to `.aief/state/handoffs/` (or `.framework-state/handoffs/` in legacy consumer and upstream framework layouts) and compacting/clearing prior conversational noise before starting the next stage.
-- **Supervisor / Subagent Mode:** On platforms supporting subagents (Google Antigravity `invoke_subagent` / `run_workflow` / `swarm`, Claude Code subagents), `planner-orchestrator` dispatches fresh subagent instances with only the specific input files (`input_artifacts`) required for that task.
+- **Supervisor / Subagent Mode:** On platforms supporting subagents (Google Antigravity `invoke_subagent` / `run_workflow` / `swarm`, Claude Code subagents), fresh subagent instances receive only the input files (`input_artifacts`) their task needs. One session is the default; when to delegate is defined in [`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md).
 - **Hard Worker Cap:** A supervisor turn never spawns more than **3 to 5 concurrent workers**, preventing supervisor context saturation.
 
 ### 4.2 Progressive Skill Disclosure & Domain Isolation
 Loading every guideline into the global system prompt causes the **Lost-in-the-Middle Effect** and wastes token budget.
-- **Always-On Context (`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`):** Kept concise. Contains only core workflow routing, safety/approval gates, and a compact metadata index (`11,432 bytes` / `~2,858 tokens` in total for `AGENTS.md` across all 37 registered skills — keeping full `SKILL.md` bodies out of startup context).
-- **On-Demand Context (`skills/`):** Organized into `skills/core/` (8 core SDLC, YAGNI `ponytail`, and `graphify` skills) and 6 isolated optional domain packs (`communication`, `context-engineering`, `agent-architecture`, `frontend-design`, `growth-media`, `backend-dotnet`). See [`docs/SKILL_COMPATIBILITY_MATRIX.md`](./SKILL_COMPATIBILITY_MATRIX.md) and [`docs/TOKEN_OPTIMIZATION.md`](./TOKEN_OPTIMIZATION.md).
-- **Offline Script & Database Execution:** Heavy reference assets (such as the 28 CSV databases in `ui-ux-pro-max` or the 36 Angular guides in `angular-developer`) remain on disk and are queried via standard-library Python scripts (`search.py`) or targeted `read_file` calls.
+- **Always-On Context (`AGENTS.md` / `CLAUDE.md` / `GEMINI.md`):** Kept concise. Contains only core workflow routing, safety/approval gates, and a compact index of skill names (about 2,000 tokens for the whole `AGENTS.md` of a project), keeping full `SKILL.md` bodies out of startup context.
+- **On-Demand Context (`skills/`):** Organized into `skills/core/` (9 core skills: SDLC, YAGNI `ponytail`, `graphify`, and `multilingual-ui` when needed) and 6 isolated optional domain packs (`communication`, `context-engineering`, `agent-architecture`, `frontend-design`, `growth-media`, `backend-dotnet`). See [`docs/SKILL_COMPATIBILITY_MATRIX.md`](./SKILL_COMPATIBILITY_MATRIX.md) and [`docs/TOKEN_OPTIMIZATION.md`](./TOKEN_OPTIMIZATION.md).
+- **Offline Script & Database Execution:** Heavy reference assets (such as the 28 CSV databases in `ui-ux-pro-max` or the Angular guides in `angular-developer`) remain on disk and are queried via standard-library Python scripts (`search.py`) or targeted `read_file` calls.
 
 ---
 
@@ -101,7 +101,7 @@ To prevent architectural drift and blind file grepping on medium-to-large reposi
 1. **Minimum Corpus Threshold Guard:** Only build or update `graphify-out/` when a repository has **$\ge 15$ tracked code/doc files OR $> 2,000$ lines of code**. For tiny projects ($< 15$ files), agents read files directly to avoid unnecessary graph overhead.
 2. **Knowledge Graph Generation (`graphify .` / `graphify update .`):** Parses repository source code, SQL schemas, and documentation into `graphify-out/graph.json` and `graphify-out/GRAPH_REPORT.md` using local deterministic `tree-sitter` AST parsing (zero external LLM API cost).
 3. **Phase 1 & 4 (Discovery & Research):** When `graphify-out/graph.json` exists, agents query the graph (`graphify query "<question>"`, `graphify path "<A>" "<B>"`, `graphify explain "<node>"`, `graphify god-nodes`) before scanning raw directory trees.
-4. **Phase 10 & 14 (Code Review & Docs):** Agents run `graphify update .` to incrementally refresh the AST/concept graph and verify that new changes do not introduce unintended god-nodes or cross-layer couplings.
+4. **Phase 10 & 14 (Code Review & Docs):** The calling agent (the reviewer has no shell) runs `graphify update .` to incrementally refresh the AST/concept graph and verify that new changes do not introduce unintended god-nodes or cross-layer couplings.
 
 ---
 

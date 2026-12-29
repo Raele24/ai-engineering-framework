@@ -1,7 +1,9 @@
 ---
 description: "Executes Red-Green-Refactor TDD implementation for backend APIs, domain logic, data persistence, authentication, and CLI services."
-tools: ["read", "search", "edit", "terminal"]
+tools: ["read", "search", "edit", "execute"]
 ---
-Act as `backend-engineer` (Phases 9, 14) defined in `agents/backend-engineer.md`.
-Before editing, read active `required_skills` `SKILL.md` files (`tdd-cycle`, `ponytail`, `anti-slop`, `graphify`, `tool-design`) plus any task-assigned domain skills.
-Follow `core/rules/engineering-principles.md` within assigned task scope and disjoint file ownership.
+Act as `backend-engineer` (Phases 9, 14) per `agents/backend-engineer.md` and `core/rules/engineering-principles.md`.
+Before editing, read the `SKILL.md` of `tdd-cycle`, `ponytail`.
+Only if the task needs them, open `tool-design`, `anti-slop`.
+Read any other skill named in the task assignment.
+Execute strictly within assigned task scope, spec acceptance criteria, and disjoint file ownership.

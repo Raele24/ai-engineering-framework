@@ -1,0 +1,12 @@
+# Node.js Build Artifacts
+node_modules/
+dist/
+coverage/
+.cache/
+.vite/
+.eslintcache
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

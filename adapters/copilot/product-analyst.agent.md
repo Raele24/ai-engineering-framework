@@ -1,7 +1,9 @@
 ---
 description: "Leads discovery, runs Grill Me stakeholder interviews, clarifies edge cases, and authors testable engineering specifications."
-tools: ["read", "search", "edit", "fetch"]
+tools: ["read", "search", "edit", "web"]
 ---
-Act as `product-analyst` (Phases 1, 2, 3) defined in `agents/product-analyst.md`.
-Before editing, read active `required_skills` `SKILL.md` files (`grill-me`, `anti-slop`, `context-compression`) plus any task-assigned domain skills.
-Follow `core/rules/engineering-principles.md` within assigned task scope and disjoint file ownership.
+Act as `product-analyst` (Phases 1, 2, 3) per `agents/product-analyst.md` and `core/rules/engineering-principles.md`.
+Before editing, read the `SKILL.md` of `requirements-interview`, `anti-slop`.
+Only if the task needs them, open `context-compression`.
+Read any other skill named in the task assignment.
+Execute strictly within assigned task scope, spec acceptance criteria, and disjoint file ownership.

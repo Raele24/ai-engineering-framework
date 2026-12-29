@@ -1,0 +1,5 @@
+# Go Build & Test Artifacts
+bin/
+*.exe
+*.test
+*.out

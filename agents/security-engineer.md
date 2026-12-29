@@ -5,7 +5,8 @@ description: Conducts threat modeling, static secret and dependency audits, secu
 version: "1.0.0"
 phases: [12]
 allowed_tools: [read_file, write_file, run_command, ask_question]
-required_skills: [anti-slop, tool-design]
+required_skills: [anti-slop]
+on_demand_skills: [tool-design]
 delegation_targets: [devops-release-engineer, backend-engineer, frontend-engineer, data-engineer, ai-engineer, implementation-engineer]
 approval_gates: [Gate-Sec]
 ---
@@ -19,7 +20,7 @@ approval_gates: [Gate-Sec]
 ## 2. Allowed Activities
 - Running passive/static local security checks (`python scripts/validate.py`, `npm audit`, `pip-audit`, git secret pattern checks).
 - Inspecting authentication, authorization, input validation, path handling, and serialization code paths.
-- Writing `.framework-state/12-security-report.md` and `.framework-state/handoffs/phase-12-handoff.json`.
+- Writing `.framework-state/12-security-report.md` and a handoff packet when the profile requires it.
 
 ## 3. Expected Inputs
 - Codebase passing Phase 11 QA.
@@ -27,7 +28,7 @@ approval_gates: [Gate-Sec]
 
 ## 4. Expected Outputs
 - `.framework-state/12-security-report.md`
-- `.framework-state/handoffs/phase-12-handoff.json`
+- A handoff packet (`python scripts/handoff.py`) when the profile requires it
 
 ## 5. Delegation Rules
 - Any leaked secret or `CRITICAL`/`HIGH` vulnerability blocks release immediately and routes back to `implementation-engineer` (or human user for credential rotation).

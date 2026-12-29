@@ -1,7 +1,7 @@
 # Canonical Software Development Workflow (`WORKFLOW.md`)
 
 **Status:** Canonical Source of Truth  
-**Version:** `0.7.1`  
+**Version:** `0.8.0`  
 **Applies To:** All supported AI coding agents and platform adapters  
 
 ---
@@ -48,7 +48,7 @@ sequenceDiagram
 ```
 
 ### 2.2 Canonical Handoff Packet Structure
-Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (legacy/upstream: `.framework-state/handoffs/`) must conform strictly to [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json), containing:
+Packets are written by `scripts/handoff.py`, which calculates the hashes. Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (legacy/upstream: `.framework-state/handoffs/`) must conform strictly to [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json), containing:
 - `schema_version`: String constant (`"1.0.0"`).
 - `phase_number`: Integer (`1` through `15`) and `phase_slug`: string (e.g., `"03-specification"`).
 - `status`: `"completed"` | `"blocked"` | `"awaiting_human_approval"`.
@@ -83,7 +83,7 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 | | **14** | Documentation Updates | `implementation-engineer`, `software-architect`, `backend-engineer`, `frontend-engineer`, `data-engineer`, `ai-engineer` | Updated `README.md`, `docs/`, `graphify-out/` | None |
 | | **15** | Retrospectives & Continuous Improvement | `planner-orchestrator` | `docs/retrospectives/RETRO-xxxx.md` | **Gate-05 (Rule/Skill Mutation Approval)** |
 
-> **State Path Note:** Consumer repositories store runtime state under `.aief/state/`; legacy `v0.3.x`/`v0.4.x` consumer layouts and the upstream framework repository use `.framework-state/`. **Subagent-First HARD GATE:** Changes touching `>=3` files or `>=2` layers must delegate specialist layers to subagents (`agents/*.md`) and pass an independent `code-reviewer` subagent (`conversationId` + verdict) before completion.
+> **State Path Note:** Consumer repositories store runtime state under `.aief/state/`; legacy `v0.3.x`/`v0.4.x` consumer layouts and the upstream framework repository use `.framework-state/`. **Profiles:** this table is the `full` process. `standard` and `hotfix` run fewer phases, and delegation and review depth depend on independence and risk ([`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md)).
 
 ---
 
@@ -94,12 +94,12 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 ### Phase 1 — Discovery and Requirements Gathering
 
 - **Purpose:** Capture the raw problem statement, business context, target users, existing system topology, and operational constraints before proposing solutions.
-- **Required Inputs:** User request/prompt, existing repository files (if brownfield), and `graphify-out/GRAPH_REPORT.md` (if existing codebase).
+- **Required Inputs:** User request/prompt, existing repository files (if brownfield).
 - **Expected Outputs:**
   - `docs/specs/01-discovery-brief.md` (based on `templates/PRD.template.md`).
   - `.aief/state/handoffs/phase-01-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-01-handoff.json`).
 - **Responsible Agent Role:** `product-analyst`.
-- **Tools and Skills:** `read_file`, `search_web` (if market/domain lookup required), `graphify` skill (query `graphify-out/graph.json`, or read `graphify-out/GRAPH_REPORT.md` / `graph.json` directly when CLI execution is blocked in a sandbox).
+- **Tools and Skills:** `read_file`, `search_web` (if market/domain lookup required), `graphify query "<question>"` when a graph exists (normal search when the CLI is missing or blocked; never read `graph.json` or the whole `GRAPH_REPORT.md`).
 - **Entry Criteria:** User initiates a new project, feature, or architectural change request.
 - **Exit Criteria:** Problem statement, user personas, known constraints, and candidate ambiguities are documented in `01-discovery-brief.md`.
 - **Quality Gates:** Brief contains zero implementation code; distinguishes verified facts from assumptions; lists all unresolved questions for Phase 2.
@@ -118,7 +118,7 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
   - `docs/specs/02-clarified-requirements.md` containing every question asked, options presented, user decisions, and locked invariants.
   - `.aief/state/handoffs/phase-02-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-02-handoff.json`).
 - **Responsible Agent Role:** `product-analyst`.
-- **Tools and Skills:** `grill-me` core skill (`skills/core/grill-me/SKILL.md`), `ask_question` tool (or structured multiple-choice questions with recommended defaults).
+- **Tools and Skills:** `requirements-interview` core skill (`skills/core/requirements-interview/SKILL.md`), `ask_question` tool (or structured multiple-choice questions with recommended defaults).
 - **Entry Criteria:** `01-discovery-brief.md` exists and contains at least one open design question or assumption.
 - **Exit Criteria:** All high-impact questions are answered by the user (or explicit defaults are approved), and zero `[AMBIGUOUS]` or `[TBD]` markers remain.
 - **Quality Gates:**
@@ -160,7 +160,7 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
   - `docs/architecture/04-research-spike.md`.
   - `.aief/state/handoffs/phase-04-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-04-handoff.json`).
 - **Responsible Agent Role:** `software-architect` (plus `ui-ux-designer` for UI/design-system research and `data-engineer` for storage/data-pipeline spikes; delegating to `research` subagent where supported).
-- **Tools and Skills:** `search_web`, `read_file`, `run_command` (for isolated prototype checks), `find-skills` (`skills/core/find-skills/SKILL.md`), `agent-browser` (if inspecting live docs/web apps), `graphify` (`graphify query`, or reading `graphify-out/GRAPH_REPORT.md` / `graph.json` directly if CLI is sandbox-blocked).
+- **Tools and Skills:** `search_web`, `read_file`, `run_command` (for isolated prototype checks), `find-skills` (`skills/core/find-skills/SKILL.md`), `browser-verification` (if inspecting live docs/web apps), `graphify query`.
 - **Entry Criteria:** `03-specification.md` is approved.
 - **Exit Criteria:** Candidate technical approaches are evaluated across maintenance health, license compatibility, security posture, and complexity.
 - **Quality Gates:** At least two viable alternatives (including "minimal/stdlib approach") are compared with explicit pros, cons, and rejection rationale.
@@ -174,13 +174,13 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 ### Phase 5 — Architecture and ADR Creation
 
 - **Purpose:** Define system component boundaries, data schemas, interfaces, security controls, and record consequential choices in immutable Architecture Decision Records (ADRs).
-- **Required Inputs:** `docs/specs/03-specification.md`, `docs/architecture/04-research-spike.md`, existing `graphify-out/graph.json` (if present).
+- **Required Inputs:** `docs/specs/03-specification.md`, `docs/architecture/04-research-spike.md`.
 - **Expected Outputs:**
   - Updated `docs/ARCHITECTURE.md` (or feature architecture doc).
   - One or more `docs/adr/ADR-xxxx-<slug>.md` files (based on `templates/ADR.template.md`).
   - `.aief/state/handoffs/phase-05-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-05-handoff.json`).
 - **Responsible Agent Role:** `software-architect` (with `ui-ux-designer` for component/accessibility architecture and `data-engineer` for schema/storage ADRs).
-- **Tools and Skills:** `adr-writer` core skill (`skills/core/adr-writer/SKILL.md`), `graphify` (`graphify path` / `graphify explain`, or direct `graphify-out/GRAPH_REPORT.md` / `graph.json` fallback when CLI is sandbox-blocked), `project-development` principles (architectural reduction).
+- **Tools and Skills:** `adr-writer` core skill (`skills/core/adr-writer/SKILL.md`), `graphify path` / `graphify explain`, `project-development` principles (architectural reduction).
 - **Entry Criteria:** Phase 4 research spike complete.
 - **Exit Criteria:** Interfaces, data flow diagrams (Mermaid), module boundaries, and ADRs are written to disk.
 - **Quality Gates:**
@@ -190,6 +190,12 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 - **Failure and Recovery Procedures:**
   - *Failure:* Proposed architecture violates an existing ADR or introduces circular module dependencies.
   - *Recovery:* Create a superseding ADR explicitly marking the old ADR as `Superseded by ADR-yyyy`, or refactor module boundaries to restore a directed acyclic dependency graph.
+
+---
+
+### Visual Spike (`Gate-Design`)
+
+For new or redesigned UI, before planning and delegation: a four-question visual brief, three different directions to choose from, one screen with fake data, a self-critique on the screenshots, and the user's approval. The approved look is frozen in `DESIGN.md` ([open format by Google](https://github.com/google-labs-code/design.md)), which every agent reads before changing the UI. Runbook: [`workflows/visual-spike.md`](../workflows/visual-spike.md).
 
 ---
 
@@ -222,7 +228,7 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 - **Responsible Agent Role:** `planner-orchestrator`.
 - **Tools and Skills:** `write_file`.
 - **Entry Criteria:** `06-implementation-plan.md` approved (`Gate-03`).
-- **Exit Criteria:** Each task specifies: `task_id`, `title`, `spec_ac_refs` (links to `AC-xx`), `target_files`, `test_files`, `verification_command`, and `dependencies`.
+- **Exit Criteria:** Each task specifies: `task_id`, `title`, `spec_ac_refs` (links to `AC-xx`), `target_files`, `verification_command`, `dependencies`, and `test_files` when it has logic, contracts, or a bug to fix.
 - **Quality Gates:**
   - No single atomic task modifies more than one cohesive module boundary without justification.
   - Two parallel tasks must have disjoint `target_files` sets to prevent merge/edit collisions.
@@ -245,7 +251,7 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 - **Entry Criteria:** Task backlog validated in Phase 7.
 - **Exit Criteria:** Every task is assigned to one of the 13 canonical specialist roles (`implementation-engineer`, `backend-engineer`, `frontend-engineer`, `data-engineer`, `ai-engineer`, `devops-release-engineer`, `ui-ux-designer`, `qa-engineer`, etc.), an explicit list of `SKILL.md` files to load, and an isolation mode (`inherit`, `share`, or `branch`).
 - **Quality Gates:**
-  - **Subagent-First Rule (HARD GATE on `>=3` modified/created files or `>=2` layers):** Delegate each disjoint layer to a specialist subagent (`invoke_subagent` / `define_subagent`, or `.claude/agents/` / `.github/agents/`) and reserve Phase 10 for an independent `code-reviewer` subagent reporting `conversationId` + verdict; keep single-agent sequential execution strictly for trivial `<3`-file single-layer edits.
+  - **Delegation Rule:** One session is the default. Delegate implementation only when the parts are independent and each is large enough to repay a subagent ([`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md), section 3).
   - **Supervisor Cap:** Never assign more than 3–5 concurrent subagents to a single supervisor turn.
 - **Human Approval Requirements:** Required only if installing a new external skill from a third-party repository (**Category B**).
 - **Failure and Recovery Procedures:**
@@ -259,11 +265,11 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 - **Purpose:** Implement features and fixes strictly following the **Red $\rightarrow$ Green $\rightarrow$ Refactor** cycle against approved specification acceptance criteria.
 - **Required Inputs:** `docs/specs/03-specification.md`, `docs/adr/ADR-*.md`, `docs/plans/07-task-backlog.json`, `.aief/state/08-assignments.json` (legacy/upstream: `.framework-state/08-assignments.json`).
 - **Expected Outputs:**
-  - Unit/component test files proving each `AC-xx`.
+  - Tests for logic, contracts, and regressions; browser checks for visual results.
   - Production implementation files satisfying the tests.
   - `.aief/state/handoffs/phase-09-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-09-handoff.json`).
-- **Responsible Agent Role:** `implementation-engineer`, `backend-engineer`, `frontend-engineer`, `data-engineer`, `ai-engineer`, and `devops-release-engineer` (delegated per disjoint layer under the Phase 8 Subagent-First `HARD GATE` when `>=3` files or `>=2` layers).
-- **Tools and Skills:** `tdd-cycle` core skill (`skills/core/tdd-cycle/SKILL.md`), stack-specific skills (e.g., `dotnet-backend-patterns`, `dotnet-best-practices`, `angular-developer`, `ui-styling`, `web-design-guidelines`), `read_file`, `write_file`, `edit_file`, `run_command`.
+- **Responsible Agent Role:** `implementation-engineer`, `backend-engineer`, `frontend-engineer`, `data-engineer`, `ai-engineer`, and `devops-release-engineer` (delegated per disjoint layer under the Phase 8 rule: only when the parts are independent and large enough).
+- **Tools and Skills:** `tdd-cycle` core skill (`skills/core/tdd-cycle/SKILL.md`), stack-specific skills (e.g., `dotnet-backend-patterns`, `dotnet-best-practices`, `angular-developer`, `ui-styling`, `web-ui-standards`), `read_file`, `write_file`, `edit_file`, `run_command`.
 - **Entry Criteria:** Task assignment and upstream spec/ADR artifacts verified.
 - **Exit Criteria:**
   1. **RED:** Test written first and verified to fail for the expected reason.
@@ -283,17 +289,17 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 ### Phase 10 — Code Review
 
 - **Purpose:** Perform an independent, adversarial review of the implementation diff against the specification, ADRs, security rules, and architectural graph.
-- **Required Inputs:** Git diff (`git diff`), `docs/specs/03-specification.md`, `docs/adr/ADR-*.md`, `quality/code-review-rubric.md`.
+- **Required Inputs:** `.aief/state/review/changes.diff` (written by the calling agent with `python .aief/scripts/review_diff.py`), `docs/specs/03-specification.md`, `docs/adr/ADR-*.md`, `quality/code-review-rubric.md`.
 - **Expected Outputs:**
   - `.aief/state/10-review-report.md` (legacy/upstream: `.framework-state/10-review-report.md`) (Pass / Changes Requested with file:line citations).
   - `.aief/state/handoffs/phase-10-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-10-handoff.json`).
 - **Responsible Agent Role:** `code-reviewer` (**Must be an independent subagent context distinct from Phase 9, reporting `conversationId` + verdict**).
-- **Tools and Skills:** `read_file`, `run_command` (`git diff`, `git status`), `graphify` (`graphify update .`, or direct `graphify-out/GRAPH_REPORT.md` / `graph.json` read when CLI is sandbox-blocked), `anti-slop` skill.
+- **Tools and Skills:** `read_file` only: the reviewer has no shell or write access and returns its findings, which the calling agent records. `anti-slop` skill.
 - **Entry Criteria:** Phase 9 TDD implementation complete and local unit tests passing.
 - **Exit Criteria:** Review report classifies findings into `BLOCKER`, `MAJOR`, `MINOR`, or `NIT`. Zero `BLOCKER` or `MAJOR` findings remain unresolved.
 - **Quality Gates:**
-  - Every `AC-xx` in `03-specification.md` is traced to a concrete implementation and test assertion.
-  - `graphify update .` (or direct `graph.json` inspection when sandboxed) confirms no unintended circular dependencies or architectural boundary violations.
+  - Every `AC-xx` touched by the diff is implemented, with a test for logic and contracts or a browser check for visual results.
+  - `graphify update .`, when the CLI is available, confirms no unintended circular dependencies or architectural boundary violations.
   - No hardcoded secrets, debug print leftovers, or swallowed exceptions.
 - **Human Approval Requirements:** Escalates to human if the reviewer and implementation engineer disagree after 2 review rounds, or if the diff alters public contracts.
 - **Failure and Recovery Procedures:**
@@ -311,12 +317,12 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
   - `.aief/state/11-test-report.json` (legacy/upstream: `.framework-state/11-test-report.json`) recording total tests, passed, failed, duration, and coverage metrics.
   - `.aief/state/handoffs/phase-11-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-11-handoff.json`).
 - **Responsible Agent Role:** `qa-engineer` (with `ui-ux-designer` for UI/accessibility verification).
-- **Tools and Skills:** `run_command` (`pytest`, `unittest`, `npm test`, `npx playwright test`), `agent-browser` skill (`skills/core/agent-browser/SKILL.md`), `browser` subagent (for live UI verification).
+- **Tools and Skills:** `run_command` (`pytest`, `unittest`, `npm test`, `npx playwright test`), `browser-verification` skill (`skills/core/browser-verification/SKILL.md`), `browser` subagent (for live UI verification).
 - **Entry Criteria:** Phase 10 Code Review passed with zero blockers.
 - **Exit Criteria:** Full unit, integration, regression, and (where applicable) E2E Playwright suites pass with zero flaky or failing tests.
 - **Quality Gates:**
   - Zero regression failures in existing test suites.
-  - Edge cases (empty inputs, malformed payloads, boundary numbers, permission denials) explicitly tested.
+  - Edge cases tested where the code handles them differently.
 - **Human Approval Requirements:** None for running local test suites; Category B approval required before installing heavy browser binaries (`npx playwright install`).
 - **Failure and Recovery Procedures:**
   - *Failure:* Integration or E2E test fails.
@@ -361,7 +367,7 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 - **Entry Criteria:** Phases 10, 11, and 12 all report `PASS` (no `CRITICAL` or `HIGH` findings, and no `NOT_RUN`/`BLOCKED` checks mislabeled as `PASS`).
 - **Exit Criteria:** Local validation script (`python scripts/validate.py --mode auto`) exits `0`, Git working tree is clean, and approved release artifacts are published.
 - **Quality Gates:**
-  - Inside consumer projects: `python scripts/validate.py --mode consumer` exits `0`. Inside the upstream framework repo: `python scripts/sync_adapters.py --check`, `python scripts/validate.py --mode framework`, and `python scripts/run_tests.py --fail-on-skip` pass (`90/90` tests, 0 errors).
+  - Inside consumer projects: `python scripts/validate.py --mode consumer` exits `0`. Inside the upstream framework repo: `python scripts/sync_adapters.py --check`, `python scripts/validate.py --mode framework`, and `python scripts/run_tests.py --fail-on-skip` pass with no failures.
   - Note: Phase 11 live E2E startup verification should derive endpoints from config and poll via `scripts/readiness.py` under PowerShell `5.1`-safe commands (see [`workflows/05-review-qa-and-security.md`](../workflows/05-review-qa-and-security.md)).
   - Rollback procedure is documented before deployment executes.
 - **Human Approval Requirements:** **Mandatory (`Gate-04: Release & Publish Approval`)** before pushing commits/tags to remote GitHub repositories, creating public releases, or deploying to staging/production environments.
@@ -377,7 +383,7 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 - **Required Inputs:** Shipped code changes, `docs/specs/03-specification.md`, `docs/adr/ADR-*.md`.
 - **Expected Outputs:**
   - Updated `README.md`, `docs/*.md`, inline API docstrings.
-  - Updated `graphify-out/graph.json` and `graphify-out/GRAPH_REPORT.md` via `graphify update .` (or verified directly when `graphify` CLI is blocked in a sandbox).
+  - Updated `graphify-out/graph.json` and `graphify-out/GRAPH_REPORT.md` via `graphify update .`, when the CLI is available.
   - `.aief/state/handoffs/phase-14-handoff.json` (legacy/upstream: `.framework-state/handoffs/phase-14-handoff.json`).
 - **Responsible Agent Role:** `implementation-engineer` / `software-architect` (plus `backend-engineer`, `frontend-engineer`, `data-engineer`, and `ai-engineer` for module-specific docs).
 - **Tools and Skills:** `write_file`, `edit_file`, `graphify` skill, `anti-slop` skill, `scripts/validate.py`.
@@ -415,10 +421,4 @@ Every phase handoff packet in `.aief/state/handoffs/phase-<NN>-handoff.json` (le
 
 ## 5. Fast-Track Profiles (Scaling the Workflow to Task Size)
 
-Not every engineering change requires 15 separate ceremony turns. The canonical workflow supports **three execution profiles** configured in `.aief/config.json` (legacy `project.framework.json`), while preserving all quality and security invariants:
-
-| Profile | Target Use Case | Phase Execution Path | Required Human Gates |
-| :--- | :--- | :--- | :--- |
-| **`full` (Default for New Projects & Major Features)** | New repositories, major features, database/auth changes | All 15 phases (`01` $\rightarrow$ `15`) | `Gate-01a`, `Gate-01b`, `Gate-02`, `Gate-03`, `Gate-Sec` (if active scan), `Gate-04` |
-| **`standard` (Day-to-Day Feature & Refactoring)** | Scoped features within existing architecture | Phases `01–03` combined $\rightarrow$ `06–07` $\rightarrow$ `09` (TDD) $\rightarrow$ `10–12` $\rightarrow$ `13–14` | Combined `Spec + Plan Gate` + `Gate-04 (Release)` |
-| **`hotfix` (Bug Fixes & Small Patches)** | Isolated bug reproduction and fix without architectural changes | Phase `03` (Minimal Bug Spec) $\rightarrow$ Phase `09` (Regression Test + Fix) $\rightarrow$ Phases `10–12` $\rightarrow$ `13` | `Gate-04 (Release)` |
+Not every change needs 15 phases. `workflowProfile` in `.aief/config.json` (legacy `project.framework.json`) selects `hotfix`, `standard` (default), or `full`. What each one runs, the risk areas, the review depth, and when to delegate are defined once, in [`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md), which is also installed in every project.

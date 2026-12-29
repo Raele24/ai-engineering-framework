@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/Raele24/ai-engineering-framework/core/schemas/skill-frontmatter.schema.json",
   "title": "Agent Skill Frontmatter Schema",
-  "description": "Validates YAML frontmatter of portable SKILL.md files in skills/",
+  "description": "Validates YAML frontmatter of first-party and adapted SKILL.md files in skills/. Official skills keep their original frontmatter; their metadata lives in skills/registry.json",
   "type": "object",
   "required": [
     "name",

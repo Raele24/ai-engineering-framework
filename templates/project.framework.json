@@ -1,6 +1,6 @@
 {
   "$schema": "./core/schemas/framework-config.schema.json",
-  "frameworkVersion": "0.7.3",
+  "frameworkVersion": "0.8.0",
   "projectName": "ai-engineering-framework",
   "workflowProfile": "full",
   "enabledPlatforms": [
@@ -17,6 +17,7 @@
       "rtk-cli",
       "i-have-adhd",
       "humanizer",
+      "stop-slop",
       "prompt-master"
     ],
     "contextEngineering": [
@@ -33,11 +34,11 @@
       "ui-ux-pro-max",
       "angular-developer",
       "angular-new-app",
-      "web-design-guidelines",
-      "canvas-design",
+      "web-ui-standards",
+      "design-tokens",
       "ui-styling",
       "modern-web-guidance",
-      "taste-skill"
+      "design-taste-frontend"
     ],
     "growthMedia": [],
     "backendDotnet": [
@@ -48,12 +49,9 @@
   "qualityGates": {
     "requireTddRedGreen": true,
     "requireIndependentCodeReview": true,
-    "requireGraphifyCheck": true,
-    "minimumTestCoveragePercent": 80
+    "requireGraphifyCheck": true
   },
   "security": {
-    "enforcePreCommitSecretScan": true,
-    "allowActiveSecurityTesting": false,
     "strixProfilePath": ".aief/security/strix-profile.yaml"
   },
   "paths": {

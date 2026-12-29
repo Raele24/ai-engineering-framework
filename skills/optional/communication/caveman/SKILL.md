@@ -1,26 +1,9 @@
 ---
 name: caveman
-description: "Ultra-terse, high-signal communication voice for chat responses that cuts 65-75% of output tokens while preserving 100% of technical accuracy."
-version: "1.0.0"
-source: "https://github.com/JuliusBrussee/caveman"
-license: "MIT"
-category: "token-optimization"
-tier: "optional-communication"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [read_file]
-dependencies: []
-security_scope: "read-only"
----
-
-## Framework Provenance, Activation & Security
-
-- **Upstream Source:** `https://github.com/JuliusBrussee/caveman` (`MIT` License)
-- **Original File Preserved:** [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md)
-- **Category / Tier:** `token-optimization` / `optional-communication` (Priority: `P0`)
-- **Activation Conditions:** Workflow Phases `[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]` (Progressive disclosure: loads on demand when relevant).
-- **Security Scope:** `read-only`
-- **Adaptation Note:** Standardized frontmatter for framework schema validation while preserving 100% of JuliusBrussee/caveman rules and UPSTREAM_SKILL.md.
-
+description: >
+  Terse caveman voice: answer first, fluff gone, every technical fact kept.
+  Use for /caveman, "caveman mode", "talk like caveman", "be brief", "less
+  tokens". Stays on until "stop caveman" or "normal mode".
 ---
 
 # caveman

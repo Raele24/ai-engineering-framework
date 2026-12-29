@@ -1,0 +1,8 @@
+# Java / Kotlin Build Artifacts
+target/
+build/
+.gradle/
+.kotlin/
+*.class
+hs_err_pid*.log
+local.properties

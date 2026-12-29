@@ -66,7 +66,16 @@
       "type": "array",
       "items": {
         "type": "string"
-      }
+      },
+      "maxItems": 2,
+      "description": "Skills loaded at every start of the role: one or two"
+    },
+    "on_demand_skills": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Skills the role opens only when the task needs them"
     },
     "delegation_targets": {
       "type": "array",

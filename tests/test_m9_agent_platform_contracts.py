@@ -22,6 +22,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import bootstrap  # noqa: E402
+import compose  # noqa: E402
 import platform_capabilities  # noqa: E402
 import sync_adapters  # noqa: E402
 import validate  # noqa: E402
@@ -49,7 +50,7 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
         self.assertTrue(meta.get("description"))
         tools = validate._parse_tools_field(meta.get("tools"))
         self.assertEqual(set(tools), {"read", "search"})
-        self.assertFalse(any(t in {"edit", "terminal", "read_file", "run_command"} for t in tools))
+        self.assertFalse(any(t in {"edit", "execute", "read_file", "run_command"} for t in tools))
 
     def test_03_rejects_unmapped_or_write_tools_in_reviewer_agents(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -62,7 +63,7 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
                 encoding="utf-8",
             )
             (root / "adapters" / "copilot" / "code-reviewer.agent.md").write_text(
-                "---\ndescription: Review\ntools: [\"read\", \"terminal\"]\n---\nBody\n",
+                "---\ndescription: Review\ntools: [\"read\", \"execute\"]\n---\nBody\n",
                 encoding="utf-8",
             )
 
@@ -83,25 +84,20 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
         self.assertEqual(copilot_cap["tool_id_map"]["state"], "documentation_derived")
         self.assertEqual(codex_cap["tool_id_map"]["state"], "unknown")
         self.assertEqual(codex_cap["tool_id_map"]["canonical_to_native"], {})
-        self.assertEqual(gemini_cap["tool_id_map"]["state"], "unknown")
-        self.assertEqual(gemini_cap["tool_id_map"]["canonical_to_native"], {})
+        self.assertEqual(gemini_cap["tool_id_map"]["canonical_to_native"]["edit_file"], "replace")
 
         # Static contract alignment never implies RUNTIME_VERIFIED
         for pid in ("copilot", "claude-code", "gemini-cli"):
             self.assertNotEqual(platform_capabilities.get_platform(model, pid)["runtime_status"], "RUNTIME_VERIFIED")
 
-    def test_05_antigravity_hooks_contract_valid_and_disabled_by_default(self) -> None:
+    def test_05_antigravity_hooks_contract_valid(self) -> None:
         hooks_path = REPO_ROOT / "adapters" / "antigravity" / "hooks.json"
         hooks = json.loads(hooks_path.read_text(encoding="utf-8"))
         self.assertNotIn("description", hooks)
         self.assertNotIn("hooks", hooks)
-        self.assertIn("framework-validation-reminder", hooks)
-
-        cfg = hooks["framework-validation-reminder"]
-        self.assertIs(cfg.get("enabled"), False)
-        self.assertIn("Stop", cfg)
-        self.assertEqual(cfg["Stop"][0]["type"], "command")
-        self.assertIn("scripts/validate.py", cfg["Stop"][0]["command"])
+        group = hooks["aief-guard"]["PreToolUse"][0]
+        self.assertEqual(group["matcher"], "run_command")
+        self.assertIn("scripts/guard.py", group["hooks"][0]["command"])
 
         errs = validate.check_m9_agent_and_settings_contracts(REPO_ROOT, mode="framework")
         self.assertEqual(errs, [])
@@ -134,7 +130,7 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
             (REPO_ROOT / "adapters" / "gemini-cli" / "settings.json").read_text(encoding="utf-8")
         )
         self.assertNotIn("description", gemini_settings)
-        self.assertEqual(gemini_settings.get("contextFileName"), ["GEMINI.md", "AGENTS.md"])
+        self.assertEqual(gemini_settings["context"]["fileName"], ["GEMINI.md", "AGENTS.md"])
 
         # Negative test rejecting description key in settings
         with tempfile.TemporaryDirectory() as tmp:
@@ -191,10 +187,23 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
                 json.loads((target / ".gemini" / "settings.json").read_text(encoding="utf-8")),
             )
 
-            # Consumer hooks template is valid, disabled, and points to consumer validate mode
-            c_hooks = json.loads((target / ".aief" / "adapters" / "antigravity" / "hooks.json").read_text(encoding="utf-8"))
-            self.assertIs(c_hooks["framework-validation-reminder"]["enabled"], False)
-            self.assertIn("--mode consumer", c_hooks["framework-validation-reminder"]["Stop"][0]["command"])
+            # Every platform runs the same guard, from the file that the platform reads
+            hook_files = (
+                ".agents/hooks.json", ".claude/settings.json", ".codex/hooks.json", ".gemini/settings.json", ".github/hooks/aief-guard.json",
+            )  # fmt: skip
+            for rel in hook_files:
+                self.assertIn(".aief/scripts/guard.py", (target / rel).read_text(encoding="utf-8"), rel)
+            self.assertTrue((target / ".aief" / "scripts" / "guard.py").is_file())
+
+            cfg_path = target / ".aief" / "config.json"
+            cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+            cfg.setdefault("disabled", {})["mechanisms"] = ["hooks"]
+            cfg_path.write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
+            compose.compose_consumer(target)
+            for rel in hook_files:
+                self.assertFalse((target / rel).exists() and "guard.py" in (target / rel).read_text(encoding="utf-8"), rel)
+            passed, report = validate.run_validation(target, mode="consumer")
+            self.assertTrue(passed, report)
 
     def test_09_all_required_platform_files_toml_schemas_and_frontmatter(self) -> None:
         # Verify all schema files and project template parse cleanly
@@ -209,7 +218,7 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
             self.assertIsInstance(parsed, dict, rel)
 
         # Verify all upstream mapped adapter source files exist
-        for pid, mappings in bootstrap.PLATFORM_ADAPTER_MAPPINGS.items():
+        for pid, mappings in compose.PLATFORM_ADAPTER_MAPPINGS.items():
             for src_rel, _ in mappings:
                 self.assertTrue((REPO_ROOT / Path(src_rel)).exists(), f"Missing adapter source {src_rel} for {pid}")
 
@@ -250,8 +259,6 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
                 self.assertNotIn(banned, str(c_gemini.get("prompt", "")))
 
     def test_10_all_canonical_roles_projected_to_claude_and_copilot(self) -> None:
-        import compose
-
         expected_specialists = [
             "product-analyst",
             "software-architect",
@@ -270,7 +277,7 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
             target = Path(tmp) / "subagent-consumer"
             bootstrap.bootstrap_project(
                 target_dir=target,
-                platforms=["claude-code", "copilot", "antigravity"],
+                platforms=["claude-code", "copilot", "codex", "gemini-cli"],
                 optional_packs=["all"],
             )
             self.assertTrue((target / ".claude" / "agents" / "framework-code-reviewer.md").exists())
@@ -280,6 +287,12 @@ class TestM9AgentPlatformContracts(unittest.TestCase):
                 copilot_f = target / ".github" / "agents" / f"{role}.agent.md"
                 self.assertTrue(claude_f.exists(), f"Missing Claude subagent {claude_f}")
                 self.assertTrue(copilot_f.exists(), f"Missing Copilot subagent {copilot_f}")
+                codex_agent = tomllib.loads((target / ".codex" / "agents" / f"{role}.toml").read_text(encoding="utf-8"))
+                self.assertEqual(set(codex_agent), {"name", "description", "developer_instructions"})
+                gemini_agent = validate.parse_simple_frontmatter((target / ".gemini" / "agents" / f"{role}.md").read_text(encoding="utf-8"))
+                self.assertIn("read_file", gemini_agent["tools"])
+            designer = (target / ".claude" / "agents" / "ui-ux-designer.md").read_text(encoding="utf-8")
+            self.assertIn("skills: [design-taste-frontend, anti-slop]", designer)
 
             cfg_path = target / ".aief" / "config.json"
             cfg = json.loads(cfg_path.read_text(encoding="utf-8"))

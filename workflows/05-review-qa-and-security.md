@@ -1,27 +1,31 @@
 # Stage 5 Runbook: Code Review, QA & Security Validation (Phases 10–12)
 
 **Canonical Reference:** [`AGENTS.md`](../AGENTS.md) & [`core/rules/engineering-principles.md`](../core/rules/engineering-principles.md) (Phases 10, 11, 12)  
-**Responsible Roles:** [`code-reviewer`](../agents/code-reviewer.md), [`qa-engineer`](../agents/qa-engineer.md), [`ui-ux-designer`](../agents/ui-ux-designer.md) (UI audit), [`security-engineer`](../agents/security-engineer.md) *(each executed in an isolated fresh subagent)*  
-**Required Skills:** [`anti-slop`](../skills/core/anti-slop/SKILL.md), [`tdd-cycle`](../skills/core/tdd-cycle/SKILL.md), [`agent-browser`](../skills/core/agent-browser/SKILL.md)  
+**Responsible Roles:** [`code-reviewer`](../agents/code-reviewer.md), [`qa-engineer`](../agents/qa-engineer.md), [`ui-ux-designer`](../agents/ui-ux-designer.md) (UI audit), [`security-engineer`](../agents/security-engineer.md)  
+**Required Skills:** [`anti-slop`](../skills/core/anti-slop/SKILL.md), [`tdd-cycle`](../skills/core/tdd-cycle/SKILL.md), [`browser-verification`](../skills/core/browser-verification/SKILL.md)  
+**Profiles:** what each profile keeps of this stage is in [`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md)  
 **Human Approval Gates:** `Gate-Sec` (Required before any active/dynamic security scan such as Strix)  
 
 ---
 
 ## Step 1: Phase 10 — Independent Code Review (`code-reviewer`)
 
-- **Required Inputs:** Working tree / branch diff (`git diff`), approved specification (`docs/specs/03-specification.md`), architecture decisions (`docs/adr/ADR-*.md`), and [`quality/code-review-rubric.md`](../quality/code-review-rubric.md).
+- **Required Inputs:** `.framework-state/review/changes.diff` and, for a deep review, the approved specification (`docs/specs/03-specification.md`), architecture decisions (`docs/adr/ADR-*.md`), and [`quality/code-review-rubric.md`](../quality/code-review-rubric.md).
 - **Execution Rules:**
-  0. **Fresh Subagent Isolation (HARD GATE):** Phase 10 MUST execute in an independent read-only subagent or session (subagent / fresh session ID distinct from implementation) on ANY production code, UI, or configuration change regardless of file count. NEVER self-review implementation changes in the Phase 9 author session.
-  1. Conduct read-only adversarial review against every acceptance criterion (`AC-01..N`), ADR boundary, and `skills/core/anti-slop/SKILL.md` (flagging prose filler AND unrequested UI slop such as gratuitous status banners, obvious subtitles, or template helper boxes).
-  2. If `graphify` is installed, run `graphify update .` to check module dependencies and architectural drift.
-  3. Record findings classified by severity (`BLOCKER`, `MAJOR`, `MINOR`, `NIT`) with exact `file:line` references.
+  0. **When:** `hotfix`: only for a change in a risk area. `standard`: once, when the work is finished. `full`: once per milestone. The reviewer is always a read-only subagent or a fresh session, never the author of the code.
+  1. The calling agent runs `python scripts/review_diff.py` (add `--base <main branch>` for work already committed on a branch) and passes the file it writes to the reviewer, which has no shell or write access.
+  2. Tell the reviewer which depth to use (quick or deep, section 2 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md)). It checks the diff against the rubric, the acceptance criteria involved (`AC-01..N`), and `skills/core/anti-slop/SKILL.md` (flagging prose filler AND unrequested UI slop such as gratuitous status banners, obvious subtitles, or template helper boxes).
+  3. For a deep review, if `graphify` is installed, the calling agent runs `graphify update .` before the review so the reviewer can check module dependencies and architectural drift.
+  4. The reviewer returns findings classified by severity (`BLOCKER`, `MAJOR`, `MINOR`, `NIT`) with exact `file:line` references.
 - **Expected Outputs & Gate Behavior:**
-  - Read [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json) first, then write `.framework-state/10-review-report.md`, `.framework-state/handoffs/phase-10-handoff.json`, and update `.framework-state/manifest.json`.
-  - If any `BLOCKER` or `MAJOR` defect exists, route fixes back to Phase 9 (`backend-engineer` / `frontend-engineer` / `data-engineer` / `ai-engineer` / `devops-release-engineer` / `implementation-engineer`) before Phase 11.
+  - The calling agent reports the verdict to the user. In `full`, it also writes `.framework-state/10-review-report.md` and the handoff packet (`python scripts/handoff.py`).
+  - Fix `BLOCKER` and `MAJOR` findings and confirm with the tests. Review again only if one of them was in a risk area.
 
 ---
 
 ## Step 2: Phase 11 — Automated Testing & Live Readiness (`qa-engineer`)
+
+- **By profile:** in `hotfix` and `standard`, the main agent runs the existing suites and, for UI, checks the changed screens in the browser, against `DESIGN.md` when it exists, before Step 1. A separate `qa-engineer` runs only in `full`, on the main user journeys.
 
 - **Required Inputs:** Passed Phase 10 review handoff, Phase 9 implementation & test suites, and application configuration (`angular.json`, `package.json`, or API launch settings) defining local endpoints.
 - **Execution Rules:**
@@ -38,23 +42,25 @@
        try {
            python "scripts/readiness.py" --angular-config "$frontendDir\angular.json" --timeout 60 --json
            if ($LASTEXITCODE -ne 0) { throw "Application readiness check failed." }
-           # Run browser E2E verification via agent-browser here
+           # Run browser E2E verification via browser-verification here
        } finally {
            if ($proc -and -not $proc.HasExited) { Stop-Process -Id $proc.Id -Force }
        }
        ```
      - Never terminate unrelated user processes by process name (`node`, `dotnet`, `chrome`).
-  4. Verify live UI flows via [`skills/core/agent-browser/SKILL.md`](../skills/core/agent-browser/SKILL.md) with zero uncaught console errors and zero failed requests after readiness.
-- **Expected Outputs:** `.framework-state/11-test-report.json` recording exact suite names, individual pass/fail/skipped counts (never summing separate suites silently), and exit codes.
+  4. Verify live UI flows via [`skills/core/browser-verification/SKILL.md`](../skills/core/browser-verification/SKILL.md) with zero uncaught console errors and zero failed requests after readiness.
+- **Expected Outputs:** exact results reported to the user. In `full`, `.framework-state/11-test-report.json` recording exact suite names, individual pass/fail/skipped counts (never summing separate suites silently), and exit codes.
 
 ---
 
 ## Step 3: Phase 12 — Security Validation (`security-engineer`)
 
+- **By profile:** `python scripts/validate.py` (secret scan) always runs. A separate `security-engineer` runs in `full`, or when the change touches authentication, payments, or secrets.
+
 - **Required Inputs:** Repository tree, Phase 11 test report, dependency manifests, and [`security/pre-commit-secrets.md`](../security/pre-commit-secrets.md).
 - **Execution Rules:**
-  1. Run passive/static security checks (`python scripts/validate.py --mode auto`, dependency vulnerability audits, secret scanning).
+  1. Run passive/static security checks (`python scripts/validate.py --full-scan`, dependency vulnerability audits, secret scanning).
   2. Classify findings by severity (`CRITICAL`, `HIGH`, `MEDIUM`, `LOW`, `INFO`). Any `CRITICAL` or `HIGH` finding blocks release approval (`Gate-04`).
   3. **Conditional Active Security Scan (`Gate-Sec`):** Active scanning (e.g. Strix) requires **both** explicit user request/scope in [`security/strix-profile.yaml`](../security/strix-profile.yaml) and explicit human approval at **`Gate-Sec`**.
   4. **Unavailable Tools / Skipped Scans Rule:** If a scanner, authenticated CLI runtime, or `Gate-Sec` approval is unavailable or declined, record its status explicitly as **`NOT_RUN`** or **`BLOCKED`** with the exact blocker reason. **Never** report a skipped or unexecuted check as `PASS`.
-- **Expected Outputs:** Read [`core/schemas/handoff-packet.schema.json`](../core/schemas/handoff-packet.schema.json) and [`templates/HANDOFF_PACKET.template.json`](../templates/HANDOFF_PACKET.template.json) first, then write `.framework-state/12-security-report.md`, `.framework-state/handoffs/phase-12-handoff.json`, and update `.framework-state/manifest.json`.
+- **Expected Outputs:** findings reported to the user. In `full`, also `.framework-state/12-security-report.md` and the handoff packet (`python scripts/handoff.py`).

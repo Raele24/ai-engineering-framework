@@ -1,11 +1,11 @@
 {
   "schema_version": "2.0.0",
-  "framework_version": "0.7.3",
+  "framework_version": "0.8.0",
   "description": "Central registry of First-Party, Vendored Third-Party, and External Tool Bridge skills in the AI Engineering Framework",
-  "total_skills": 39,
+  "total_skills": 41,
   "skills": [
     {
-      "name": "grill-me",
+      "name": "requirements-interview",
       "description": "Structured stakeholder interview methodology for Phase 2 requirement clarification that resolves ambiguities, edge cases, and non-goals before coding.",
       "version": "1.0.0",
       "source": "first-party",
@@ -14,7 +14,7 @@
       "tier": "core",
       "origin_type": "first-party",
       "priority": "P0",
-      "path": "skills/core/grill-me/SKILL.md",
+      "path": "skills/core/requirements-interview/SKILL.md",
       "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
@@ -34,11 +34,14 @@
       "workflow_phases": [
         2
       ],
-      "sha256": "236c7e520114b95fe50aeed6ed4f8bb134debbb21319ab4f2fd36cbafc740553"
+      "sha256": "e63b71a0e50f64fc01dd07a06ec375f457199e500710bee6ef13bb3787699405",
+      "upstream": {
+        "related_url": "https://github.com/mattpocock/skills"
+      }
     },
     {
       "name": "tdd-cycle",
-      "description": "Enforces strict Red-Green-Refactor Test-Driven Development during Phase 9 implementation with specification traceability and circuit-breaker recovery.",
+      "description": "Red-Green-Refactor development for logic, contracts, and bug fixes during Phase 9, with specification traceability and circuit-breaker recovery.",
       "version": "1.0.0",
       "source": "first-party",
       "license": "Apache-2.0",
@@ -68,20 +71,22 @@
         9,
         11
       ],
-      "sha256": "49a09d77d80883fe5b3685038b6472d1345dcc221d58cbceeed44ef0a9bf67ed"
+      "sha256": "7e521dd9960b6279809522768d6fac49a1f7d0e4a639a77da1eaa6dd58b0b043",
+      "upstream": {
+        "related_url": "https://github.com/mattpocock/skills"
+      }
     },
     {
       "name": "ponytail",
       "description": "Enforces the 7-rung YAGNI decision ladder to eliminate over-engineering, speculative abstractions, and unnecessary code while preserving security and correctness.",
-      "version": "1.0.0",
+      "version": "2026-10-16+df9e899",
       "source": "https://github.com/DietrichGebert/ponytail",
       "license": "MIT",
       "category": "token-optimization",
       "tier": "core",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P0",
       "path": "skills/core/ponytail/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -102,7 +107,11 @@
         9,
         10
       ],
-      "sha256": "ad666a3da8f7e6d25c208f7cadc015347b303398e29c96224aae832fd63467df"
+      "sha256": "9badd22a32e19cb884e46dfa8d3aae82bb81dfa5484105b8b4f0262df823a509",
+      "upstream": {
+        "pinned_url": "https://github.com/DietrichGebert/ponytail/tree/df9e89941d50419fd5bcf1de41e28097f1db49b2/skills/ponytail",
+        "latest_url": "https://github.com/DietrichGebert/ponytail/tree/HEAD/skills/ponytail"
+      }
     },
     {
       "name": "adr-writer",
@@ -139,15 +148,14 @@
     {
       "name": "graphify",
       "description": "Builds and queries deterministic AST and concept knowledge graphs (graphify-out/) for architecture discovery, dependency paths, and impact analysis.",
-      "version": "0.9.48",
+      "version": "2026-12-05+e1857cf",
       "source": "https://github.com/Graphify-Labs/graphify",
       "license": "Apache-2.0",
       "category": "codebase-intelligence",
       "tier": "core",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P0",
       "path": "skills/core/graphify/SKILL.md",
-      "upstream_preserved_path": "skills/core/graphify/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -171,11 +179,15 @@
         10,
         14
       ],
-      "sha256": "bb2eb0e427610b8f028eb27a5852060a1f53a0efab083c4f5bd6f97f9bc2688b"
+      "sha256": "1f6ebb5c412624a19b7447bed0c9d2ee4f29a104be307cb90819c8ffcc2bf902",
+      "upstream": {
+        "pinned_url": "https://github.com/Graphify-Labs/graphify/tree/e1857cf6312ee78b3e3a31224fce3124930b667c/skills/graphify",
+        "latest_url": "https://github.com/Graphify-Labs/graphify/tree/HEAD/skills/graphify"
+      }
     },
     {
-      "name": "agent-browser",
-      "description": "Standardized browser automation and live UI inspection protocol for research and Phase 11 E2E verification across native subagents and Playwright MCP.",
+      "name": "browser-verification",
+      "description": "Standardized browser automation and live UI inspection protocol for research and Phase 11 E2E verification with the native browser subagent or the Playwright CLI.",
       "version": "1.0.0",
       "source": "first-party",
       "license": "Apache-2.0",
@@ -183,7 +195,7 @@
       "tier": "core",
       "origin_type": "first-party",
       "priority": "P0",
-      "path": "skills/core/agent-browser/SKILL.md",
+      "path": "skills/core/browser-verification/SKILL.md",
       "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
@@ -204,20 +216,22 @@
         4,
         11
       ],
-      "sha256": "017294dfa033e148ca478fa80ae0674bdecf5be5801e29221bdfcfb079e67904"
+      "sha256": "11b51e6463328100d129d7037bed44f49f086a5c812e63f0a5776c443424efdf",
+      "upstream": {
+        "related_url": "https://github.com/vercel-labs/agent-browser"
+      }
     },
     {
       "name": "find-skills",
       "description": "Discovers, audits for security, and registers external Agent Skills (SKILL.md) from open catalogs without introducing prompt injection or malware.",
-      "version": "1.0.0",
+      "version": "2026-12-29+69d7363",
       "source": "https://github.com/vercel-labs/skills",
       "license": "MIT",
       "category": "core-sdlc",
       "tier": "core",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P0",
       "path": "skills/core/find-skills/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -238,17 +252,21 @@
         4,
         8
       ],
-      "sha256": "1dcecc79c2a3d005461f0ac16e0db6f136fbbe92529fc6f2c6f19d2d42090dd4"
+      "sha256": "f519e586c7ddcb05ef62f226f09467e2a4beeb948f120ba55b97f6c8bc2c1325",
+      "upstream": {
+        "pinned_url": "https://github.com/vercel-labs/skills/tree/69d73634c66af94d1a381dac31bc01a2908834da/skills/find-skills",
+        "latest_url": "https://github.com/vercel-labs/skills/tree/HEAD/skills/find-skills"
+      }
     },
     {
       "name": "anti-slop",
-      "description": "Eliminates predictable AI writing patterns, promotional filler, vague adjectives, and bloated boilerplate from documentation, specs, and UI copy.",
+      "description": "Eliminates predictable AI writing patterns, promotional filler, and bloated boilerplate from documentation, specs, and UI copy, and keeps interfaces from looking generic.",
       "version": "1.0.0",
-      "source": "https://hvpandya.com/stop-slop",
+      "source": "https://github.com/hardikpandya/stop-slop",
       "license": "MIT",
       "category": "token-optimization",
       "tier": "core",
-      "origin_type": "vendored-third-party",
+      "origin_type": "adapted",
       "priority": "P0",
       "path": "skills/core/anti-slop/SKILL.md",
       "upstream_preserved_path": null,
@@ -272,20 +290,56 @@
         10,
         14
       ],
-      "sha256": "d2eeb4e737d2b15e97057bafea3ddfc295f8e60beb2ba9422f86487add6d61b3"
+      "sha256": "04a0846e3145375eccc905ba8b9d3b914932b6194ad2064df2574b1b91cc42cd",
+      "upstream": {
+        "related_url": "https://github.com/hardikpandya/stop-slop"
+      }
+    },
+    {
+      "name": "multilingual-ui",
+      "description": "Rules for interfaces in more than one language: message keys, plurals, dates and numbers, missing translations. Use when writing or changing interface text in a multilingual project.",
+      "version": "1.0.0",
+      "source": "first-party",
+      "license": "Apache-2.0",
+      "category": "core-sdlc",
+      "tier": "core",
+      "origin_type": "first-party",
+      "priority": "P1",
+      "path": "skills/core/multilingual-ui/SKILL.md",
+      "upstream_preserved_path": null,
+      "platforms": [
+        "antigravity",
+        "copilot",
+        "claude-code",
+        "codex",
+        "gemini-cli"
+      ],
+      "requires_tools": [
+        "read_file",
+        "write_file",
+        "edit_file"
+      ],
+      "dependencies": [],
+      "security_scope": "workspace-write",
+      "default_enabled": false,
+      "workflow_phases": [
+        9,
+        10,
+        11
+      ],
+      "sha256": "8bc834cfc2026b5a1df2029f55cf0668cf0f1ef42e38e58ccff7501ab5421128"
     },
     {
       "name": "caveman",
       "description": "Ultra-terse, high-signal communication voice for chat responses that cuts 65-75% of output tokens while preserving 100% of technical accuracy.",
-      "version": "1.0.0",
+      "version": "2026-10-06+7d76b13",
       "source": "https://github.com/JuliusBrussee/caveman",
-      "license": "MIT",
+      "license": "Apache-2.0",
       "category": "token-optimization",
       "tier": "optional-communication",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P0",
       "path": "skills/optional/communication/caveman/SKILL.md",
-      "upstream_preserved_path": "skills/optional/communication/caveman/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -316,7 +370,11 @@
         14,
         15
       ],
-      "sha256": "365458b1388787b4e87d42f1aff8c815b5e70bdc1b0eac5b7e4454325bd36cab"
+      "sha256": "415d43518f2b1a9498c15a445d4657117b129ee5e81b19454ce348439cc6672b",
+      "upstream": {
+        "pinned_url": "https://github.com/JuliusBrussee/caveman/tree/7d76b13b00c620599a840dcc131ad43f0eeb2e6b/skills/caveman",
+        "latest_url": "https://github.com/JuliusBrussee/caveman/tree/HEAD/skills/caveman"
+      }
     },
     {
       "name": "rtk-cli",
@@ -326,7 +384,7 @@
       "license": "Apache-2.0",
       "category": "token-optimization",
       "tier": "optional-communication",
-      "origin_type": "external-tool-bridge",
+      "origin_type": "first-party",
       "priority": "P0",
       "path": "skills/optional/communication/rtk-cli/SKILL.md",
       "upstream_preserved_path": null,
@@ -353,20 +411,22 @@
         12,
         13
       ],
-      "sha256": "557599149a14e6519f9da25cd4a3af27325b1d072298e5b4d8e57b57e1b4ec0e"
+      "sha256": "557599149a14e6519f9da25cd4a3af27325b1d072298e5b4d8e57b57e1b4ec0e",
+      "upstream": {
+        "related_url": "https://github.com/rtk-ai/rtk"
+      }
     },
     {
       "name": "context-optimization",
       "description": "Extends effective context capacity via KV-cache prefix stability, observation masking, 70% compaction triggers, and context partitioning.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "context-engineering",
       "tier": "optional-context",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P0",
       "path": "skills/optional/context-engineering/context-optimization/SKILL.md",
-      "upstream_preserved_path": "skills/optional/context-engineering/context-optimization/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -389,20 +449,23 @@
         8,
         9
       ],
-      "sha256": "5442b0b3a3f6ebbd3af660b2a8db6defbec6a53be0bd327493aa95b2b3b7e031"
+      "sha256": "c67e720ff63fb749ffe0c82e6c2d0b95feaee4454094087cc92c8ec2255b37ae",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/context-optimization",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/context-optimization"
+      }
     },
     {
       "name": "context-compression",
       "description": "Implements anchored iterative summarization, artifact-trail tracking, and tokens-per-task optimization for long-running sessions.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "context-engineering",
       "tier": "optional-context",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P0",
       "path": "skills/optional/context-engineering/context-compression/SKILL.md",
-      "upstream_preserved_path": "skills/optional/context-engineering/context-compression/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -427,20 +490,23 @@
         8,
         15
       ],
-      "sha256": "2ed160547526e0554cd7660383137513e5dc3ba615a63a6bd2defa5d04f89787"
+      "sha256": "8aab111a2a3ab81d440e4572907b539886eadf9bb9d32e245a0294b251ec8bb9",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/context-compression",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/context-compression"
+      }
     },
     {
       "name": "filesystem-context",
       "description": "Uses the filesystem for durable scratchpads, tool-output offloading (>2,000 chars), plan persistence, and file-backed subagent handoffs.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "context-engineering",
       "tier": "optional-context",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/context-engineering/filesystem-context/SKILL.md",
-      "upstream_preserved_path": "skills/optional/context-engineering/filesystem-context/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -465,20 +531,23 @@
         9,
         11
       ],
-      "sha256": "270172fcb4db9aea1589f1ba85c028eb270f93f54f374a8e76ef61640853c524"
+      "sha256": "2b6883cf303618160d3e8805c5c356a4390fe4a4bfffd30ca33e90d193807ff4",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/filesystem-context",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/filesystem-context"
+      }
     },
     {
       "name": "memory-systems",
       "description": "Designs persistent cross-session semantic memory, entity tracking, temporal validity windows, and file/graph memory consolidation.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "context-engineering",
       "tier": "optional-context",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/context-engineering/memory-systems/SKILL.md",
-      "upstream_preserved_path": "skills/optional/context-engineering/memory-systems/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -501,20 +570,23 @@
         8,
         15
       ],
-      "sha256": "724cd9f20e50998a292d55626abe761f430a7498c67f0a0edf9b7f3ca4f6f126"
+      "sha256": "009774c8b31927db9493987a5db44450fe2a90e0d9810fd5903b6c0e9d2dba47",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/memory-systems",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/memory-systems"
+      }
     },
     {
       "name": "multi-agent-patterns",
       "description": "Governs Supervisor, Swarm, and Hierarchical agent topologies, 3-5 worker caps, context isolation, and anti-sycophancy debate protocols.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "agent-architecture",
       "tier": "optional-agent-architecture",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/agent-architecture/multi-agent-patterns/SKILL.md",
-      "upstream_preserved_path": "skills/optional/agent-architecture/multi-agent-patterns/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -538,20 +610,23 @@
         7,
         8
       ],
-      "sha256": "d490eaa52bb23e85e7f4bade6e27f2abb15327b6b6b2ffe0357989588803b282"
+      "sha256": "56a1248824ee07da304986c83fce874b3b52195657a9daa35d9964f2e6f097e3",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/multi-agent-patterns",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/multi-agent-patterns"
+      }
     },
     {
       "name": "tool-design",
       "description": "Guides tool-interface design, description routing, architectural reduction (Vercel d0 pattern), actionable error recovery, and MCP schemas.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "agent-architecture",
       "tier": "optional-agent-architecture",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/agent-architecture/tool-design/SKILL.md",
-      "upstream_preserved_path": "skills/optional/agent-architecture/tool-design/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -574,20 +649,23 @@
         9,
         12
       ],
-      "sha256": "f116b2e72f3bd07915f6ab488c6200696a801357df1b3ee20b01a11a4f18b3f0"
+      "sha256": "b35ec3e64c475e2407306207d550c6e3f9bd61e368201cfa2be94342d43b6a0a",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/tool-design",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/tool-design"
+      }
     },
     {
       "name": "evaluation",
       "description": "Builds deterministic evaluation suites, multi-dimensional rubrics, regression quality gates, and outcome measurement for code and agents.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "agent-architecture",
       "tier": "optional-agent-architecture",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/agent-architecture/evaluation/SKILL.md",
-      "upstream_preserved_path": "skills/optional/agent-architecture/evaluation/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -610,20 +688,23 @@
         11,
         15
       ],
-      "sha256": "6261b0ddaca34dc7398b1e863bde2ac3df2a204b7b8140a4d534a06f02009c25"
+      "sha256": "89f83389fe35ee7f4348d5a162276b8289d1af382db80bfc388785912a107495",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/evaluation",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/evaluation"
+      }
     },
     {
       "name": "self-improvement-loops",
       "description": "Governs bounded recursive self-improvement (RSI), failure mining, and acceptance gates for evolving framework rules and skills in Phase 15.",
-      "version": "2.1.0",
+      "version": "2026-12-23+8a523cb",
       "source": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering",
       "license": "MIT",
       "category": "agent-architecture",
       "tier": "optional-agent-architecture",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/agent-architecture/self-improvement-loops/SKILL.md",
-      "upstream_preserved_path": "skills/optional/agent-architecture/self-improvement-loops/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -641,20 +722,23 @@
       "workflow_phases": [
         15
       ],
-      "sha256": "bc069648d50163470aba84a23f9bf3460b3bd8c9fb52b5090b32a635df2bb9e5"
+      "sha256": "d9fa87d3595d60ba8f8c76b47166569e2dbc28adadb7eb0cca46145b375369d1",
+      "upstream": {
+        "pinned_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/8a523cb4747688115a8a128c80271fb1fa8b0074/skills/self-improvement-loops",
+        "latest_url": "https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/tree/HEAD/skills/self-improvement-loops"
+      }
     },
     {
       "name": "ui-ux-pro-max",
-      "description": "Offline BM25 design intelligence engine across 67 UI styles, 161 color palettes, 57 font pairings, 99 UX guidelines, 25 charts, and 22 stacks (including Angular).",
-      "version": "2.0.0",
+      "description": "Searchable offline catalog of UX guidelines, charts, icons, font pairings, palettes, and stack rules. Query it for one specific doubt; it does not choose the visual direction.",
+      "version": "2026-12-27+336a501",
       "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
       "license": "MIT",
       "category": "ui-ux-design",
       "tier": "optional-frontend",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P0",
       "path": "skills/optional/frontend-design/ui-ux-pro-max/SKILL.md",
-      "upstream_preserved_path": "skills/optional/frontend-design/ui-ux-pro-max/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -678,20 +762,23 @@
         10,
         11
       ],
-      "sha256": "81f87d79d5e185917c2349ca9032d8bbdc2e9693677550f1221b9025360316c6"
+      "sha256": "da9076af213b8cf93043cd80501dc45845713e9ba83dec2c1b4bdf797188e6df",
+      "upstream": {
+        "pinned_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/336a501bafa5d34c3d91f39b45d35636d410252b/.claude/skills/ui-ux-pro-max",
+        "latest_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/HEAD/.claude/skills/ui-ux-pro-max"
+      }
     },
     {
       "name": "angular-developer",
       "description": "Official Angular architectural and coding guide covering signals, linkedSignal, resource, Signal Forms, DI, SSR, ARIA accessibility, Tailwind, and testing.",
-      "version": "1.0.0",
+      "version": "2026-12-23+58a6a5b",
       "source": "https://github.com/angular/skills",
       "license": "MIT",
       "category": "ui-ux-design",
       "tier": "optional-frontend",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/frontend-design/angular-developer/SKILL.md",
-      "upstream_preserved_path": "skills/optional/frontend-design/angular-developer/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -717,20 +804,23 @@
         10,
         11
       ],
-      "sha256": "a93bd6812faa7d88fe420ccbc4a2fb689e26b56e14d6f694bd88d73dd4f43d44"
+      "sha256": "6e8b34fb62518f40b4988f9c4bc037896f73024786d262acf2afa6fca25ca83e",
+      "upstream": {
+        "pinned_url": "https://github.com/angular/skills/tree/58a6a5bd92b64eafe737e6cbec84f806009053c8/angular-developer",
+        "latest_url": "https://github.com/angular/skills/tree/HEAD/angular-developer"
+      }
     },
     {
       "name": "angular-new-app",
       "description": "Creates new modern Angular applications using the Angular CLI with standalone components, signals, and verified workspace defaults.",
-      "version": "1.0.0",
+      "version": "2026-04-01+c933027",
       "source": "https://github.com/angular/skills",
       "license": "MIT",
       "category": "ui-ux-design",
       "tier": "optional-frontend",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/frontend-design/angular-new-app/SKILL.md",
-      "upstream_preserved_path": "skills/optional/frontend-design/angular-new-app/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -752,10 +842,14 @@
       "workflow_phases": [
         9
       ],
-      "sha256": "8d1db2f08624cfa9b512f3e5113cfd60574a9a2da6f8b67e3404f18efdfc41be"
+      "sha256": "807120998cc2161b14963300fcb8fd594c71f3a527f67f0172123b458178631e",
+      "upstream": {
+        "pinned_url": "https://github.com/angular/skills/tree/c93302783f10b06fbe01bc5c0c2a58368ec380f7/angular-new-app",
+        "latest_url": "https://github.com/angular/skills/tree/HEAD/angular-new-app"
+      }
     },
     {
-      "name": "web-design-guidelines",
+      "name": "web-ui-standards",
       "description": "Enforces WCAG AA/AAA accessibility, semantic HTML/ARIA, responsive layout grids, typography scales, and interaction states for web UI implementation.",
       "version": "1.0.0",
       "source": "first-party",
@@ -764,7 +858,7 @@
       "tier": "optional-frontend",
       "origin_type": "first-party",
       "priority": "P1",
-      "path": "skills/optional/frontend-design/web-design-guidelines/SKILL.md",
+      "path": "skills/optional/frontend-design/web-ui-standards/SKILL.md",
       "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
@@ -786,11 +880,14 @@
         10,
         11
       ],
-      "sha256": "ebcc5e4210b4ddc7a154446962c9299350fcd954f130c899f14b638267f01549"
+      "sha256": "4c846787bdf5e14be0e7513ca7ec8fe7771a85b75a648ea90b4d11396380c0a8",
+      "upstream": {
+        "related_url": "https://github.com/vercel-labs/agent-skills"
+      }
     },
     {
-      "name": "canvas-design",
-      "description": "Token-driven visual architecture (primitive -> semantic -> component), HTML/Canvas layout composition, and structured slide/diagram generation.",
+      "name": "design-tokens",
+      "description": "Turns DESIGN.md or an existing palette into layered CSS variables (primitive -> semantic -> component). Does not choose the visual direction.",
       "version": "1.0.0",
       "source": "first-party",
       "license": "Apache-2.0",
@@ -798,7 +895,7 @@
       "tier": "optional-frontend",
       "origin_type": "first-party",
       "priority": "P1",
-      "path": "skills/optional/frontend-design/canvas-design/SKILL.md",
+      "path": "skills/optional/frontend-design/design-tokens/SKILL.md",
       "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
@@ -819,20 +916,22 @@
         5,
         9
       ],
-      "sha256": "0a6176e7ec6e39280f6d0089c5b87503575605e9decf8045999523327962ca4f"
+      "sha256": "165ae6b21a9e1d12010fe1a8c96778750eba2606e08c5eb6f50ce9e41f677d3b",
+      "upstream": {
+        "related_url": "https://github.com/anthropics/skills"
+      }
     },
     {
       "name": "seo-audit",
       "description": "Technical SEO inspection covering crawlability, canonical tags, XML sitemaps, schema.org JSON-LD, meta tags, and Core Web Vitals for public web sites.",
-      "version": "1.0.0",
+      "version": "2026-12-11+d9fcfab",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "license": "MIT",
       "category": "seo-growth",
       "tier": "optional-growth",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P2",
       "path": "skills/optional/growth-media/seo-audit/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -852,20 +951,23 @@
         11,
         14
       ],
-      "sha256": "6cbcfe98a1eb11be215835e5edcba7972fd2b614a163b98ed8a3308efab8adb1"
+      "sha256": "050b9f238dc28061f76dc6645cd43b628f3adbc9de53983d6cc1d55a9692fcde",
+      "upstream": {
+        "pinned_url": "https://github.com/coreyhaines31/marketingskills/tree/d9fcfab83f6fe2dc3e365f8bb1466b010316518f/skills/seo-audit",
+        "latest_url": "https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/seo-audit"
+      }
     },
     {
       "name": "ai-seo",
       "description": "Generative Engine Optimization (GEO / AEO) for public docs and web apps, including llms.txt generation, entity disambiguation, and citation structure.",
-      "version": "1.0.0",
+      "version": "2026-12-13+8ea2d17",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "license": "MIT",
       "category": "seo-growth",
       "tier": "optional-growth",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P2",
       "path": "skills/optional/growth-media/ai-seo/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -884,20 +986,23 @@
       "workflow_phases": [
         14
       ],
-      "sha256": "87ce46d92c5aef865a51869ec4e82dee541fec830b121391e6c4b49d32e185ae"
+      "sha256": "d17536c27724cfbd3c945c0e133bd5cbe6f1740f998dcaac5c66db55a4ea1862",
+      "upstream": {
+        "pinned_url": "https://github.com/coreyhaines31/marketingskills/tree/8ea2d17c987deee36edf9bb289988c6c7c30b798/skills/ai-seo",
+        "latest_url": "https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/ai-seo"
+      }
     },
     {
       "name": "content-strategy",
       "description": "Developer-focused technical content architecture, Diataxis documentation taxonomy, launch messaging, and audience positioning for software products.",
-      "version": "1.0.0",
+      "version": "2026-12-11+d9fcfab",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "license": "MIT",
       "category": "seo-growth",
       "tier": "optional-growth",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P2",
       "path": "skills/optional/growth-media/content-strategy/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -916,20 +1021,23 @@
         1,
         14
       ],
-      "sha256": "231588b93c598c5a8b48a8a62b772c7ed100eadb6632c465691a5263e32d3886"
+      "sha256": "475d3c462eaa7475cba34da991f0ecd4596abb2502309c385cd5fd5deb3ba0c9",
+      "upstream": {
+        "pinned_url": "https://github.com/coreyhaines31/marketingskills/tree/d9fcfab83f6fe2dc3e365f8bb1466b010316518f/skills/content-strategy",
+        "latest_url": "https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/content-strategy"
+      }
     },
     {
       "name": "pricing",
       "description": "Unit-economics modeling, LLM token/compute margin calculation, usage-based rate card design, and SaaS tier packaging for AI-powered software.",
-      "version": "1.0.0",
+      "version": "2026-12-06+bf39bde",
       "source": "https://github.com/coreyhaines31/marketingskills",
       "license": "MIT",
       "category": "seo-growth",
       "tier": "optional-growth",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P2",
       "path": "skills/optional/growth-media/pricing/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -948,20 +1056,23 @@
         1,
         6
       ],
-      "sha256": "013f08fd2251a4a5f43ad1da267d718eb0ecfbcf7165b2628b4bbf322d9f7844"
+      "sha256": "769d242b8337968c7dfaaae09406eb495669ad9931d37f11daeba9b763e102a0",
+      "upstream": {
+        "pinned_url": "https://github.com/coreyhaines31/marketingskills/tree/bf39bde8091067abe51eabf895839f29a9693f86/skills/pricing",
+        "latest_url": "https://github.com/coreyhaines31/marketingskills/tree/HEAD/skills/pricing"
+      }
     },
     {
-      "name": "brand-strategy",
+      "name": "brand",
       "description": "Brand voice consistency, messaging frameworks, visual identity rules, and design-token alignment for public product and documentation assets.",
-      "version": "1.0.0",
-      "source": "https://github.com/coreyhaines31/marketingskills",
+      "version": "2026-12-19+8e8e3f9",
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
       "license": "MIT",
       "category": "seo-growth",
       "tier": "optional-growth",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P2",
-      "path": "skills/optional/growth-media/brand-strategy/SKILL.md",
-      "upstream_preserved_path": "skills/optional/growth-media/brand-strategy/UPSTREAM_SKILL.md",
+      "path": "skills/optional/growth-media/brand/SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -980,20 +1091,23 @@
         1,
         14
       ],
-      "sha256": "c1be6dd07440ec14ad557dbb938033c3f9eefb02ce2a99a54355435eb2962ce2"
+      "sha256": "1c24139633e2ebf11da4f97eaeb1c0564f8658a40b3ad779387a5b8c6cb76dbc",
+      "upstream": {
+        "pinned_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/8e8e3f93225267bf1e3fc11809c111a8e289f943/.claude/skills/brand",
+        "latest_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/HEAD/.claude/skills/brand"
+      }
     },
     {
       "name": "video-lens",
       "description": "Multimodal analysis of recorded video files and YouTube transcripts into structured HTML/Markdown technical reports with timestamped event logs.",
-      "version": "1.0.0",
+      "version": "2026-12-23+be6fd5f",
       "source": "https://github.com/kar2phi/video-lens",
       "license": "MIT",
       "category": "seo-growth",
       "tier": "optional-growth",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P2",
       "path": "skills/optional/growth-media/video-lens/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -1008,27 +1122,30 @@
       "dependencies": [
         "opencv-python (optional fallback)"
       ],
-      "security_scope": "read-only",
+      "security_scope": "network-external",
       "default_enabled": false,
       "workflow_phases": [
         1,
         4,
         11
       ],
-      "sha256": "babec249ece62ddf728b228360950374174ff46ce066354c032b3390d10d249e"
+      "sha256": "5dbc00f7a2ce73813c2ebc7ebe34803abcb14ff85bed9bbd94ee24c427089caf",
+      "upstream": {
+        "pinned_url": "https://github.com/kar2phi/video-lens/tree/be6fd5f8956d5ff54f84c9654718d2987d286501/skills/video-lens",
+        "latest_url": "https://github.com/kar2phi/video-lens/tree/HEAD/skills/video-lens"
+      }
     },
     {
       "name": "video-use",
       "description": "Agentic video editing, filler-word/silence cutting, Playwright/Remotion demo capture, and reproducible release walkthrough assembly.",
-      "version": "1.0.0",
+      "version": "2026-10-08+43cfc56",
       "source": "https://github.com/browser-use/video-use",
       "license": "MIT",
       "category": "seo-growth",
       "tier": "optional-growth",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P2",
       "path": "skills/optional/growth-media/video-use/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -1043,26 +1160,29 @@
       "dependencies": [
         "ffmpeg or playwright (when recording/editing)"
       ],
-      "security_scope": "workspace-write",
+      "security_scope": "network-external",
       "default_enabled": false,
       "workflow_phases": [
         11,
         14
       ],
-      "sha256": "a3d8e14ba388ff2c9af7a7ed5729de3233bc8ea30aa870e8eb51feb431dc106d"
+      "sha256": "d3bbeb19bc0e81e197d74806fba15e0a5f5694a0cdf33f0a2348bffe8472a27b",
+      "upstream": {
+        "pinned_url": "https://github.com/browser-use/video-use/tree/43cfc566833548093455c9d4a46bd69913b7e552",
+        "latest_url": "https://github.com/browser-use/video-use"
+      }
     },
     {
       "name": "i-have-adhd",
       "description": "Formats responses for ADHD-friendly execution: leads with concrete next actions, uses bounded numbered steps (max 5), restates state across turns, suppresses tangents, and eliminates filler.",
-      "version": "1.0.0",
+      "version": "2026-10-19+8b2ebe1",
       "source": "https://github.com/ayghri/i-have-adhd",
       "license": "MIT",
       "category": "token-optimization",
       "tier": "optional-communication",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/communication/i-have-adhd/SKILL.md",
-      "upstream_preserved_path": "skills/optional/communication/i-have-adhd/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -1093,20 +1213,23 @@
         14,
         15
       ],
-      "sha256": "fb840e895eed2f5984f59e885af0ed423bb66ad5c6aafbbc93de0a483dd187ea"
+      "sha256": "88955c019bbb1419ff4b49dbb1f80a867467de6233d7865af2e06a7d7b76c7d3",
+      "upstream": {
+        "pinned_url": "https://github.com/ayghri/i-have-adhd/tree/8b2ebe1769ebbba539ccfcd5176ea5b329926fe4/skills/i-have-adhd",
+        "latest_url": "https://github.com/ayghri/i-have-adhd/tree/HEAD/skills/i-have-adhd"
+      }
     },
     {
       "name": "humanizer",
       "description": "Removes AI-generated writing tells from prose (inflated symbolism, -ing analyses, negative parallelisms, rule of three, em dash overuse, filler) based on Wikipedia Signs of AI writing.",
-      "version": "2.10.2",
+      "version": "2026-12-20+0c6cec5",
       "source": "https://github.com/blader/humanizer",
       "license": "MIT",
       "category": "token-optimization",
       "tier": "optional-communication",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/communication/humanizer/SKILL.md",
-      "upstream_preserved_path": "skills/optional/communication/humanizer/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -1126,7 +1249,47 @@
         10,
         14
       ],
-      "sha256": "6a20074c374910c7af28d2b35238752bead34ec7e4f8b34000ac0eacba830186"
+      "sha256": "c9eeeb780531b412312b4649be974920306daa8676568e1be7ba7fddf33cb5d5",
+      "upstream": {
+        "pinned_url": "https://github.com/blader/humanizer/tree/0c6cec54e991838dec02f94cb796f219489ecaab/skills/humanizer",
+        "latest_url": "https://github.com/blader/humanizer/tree/HEAD/skills/humanizer"
+      }
+    },
+    {
+      "name": "stop-slop",
+      "description": "Removes predictable AI writing patterns from prose.",
+      "version": "2026-03-18+8da1f03",
+      "source": "https://github.com/hardikpandya/stop-slop",
+      "license": "MIT",
+      "category": "token-optimization",
+      "tier": "optional-communication",
+      "origin_type": "official",
+      "priority": "P1",
+      "path": "skills/optional/communication/stop-slop/SKILL.md",
+      "platforms": [
+        "antigravity",
+        "copilot",
+        "claude-code",
+        "codex",
+        "gemini-cli"
+      ],
+      "requires_tools": [
+        "read_file",
+        "edit_file"
+      ],
+      "dependencies": [],
+      "security_scope": "workspace-write",
+      "default_enabled": true,
+      "workflow_phases": [
+        3,
+        10,
+        14
+      ],
+      "sha256": "7432a1d9ebdd42b27666da8458af252edf549f723fb14bcd4791425103930310",
+      "upstream": {
+        "pinned_url": "https://github.com/hardikpandya/stop-slop/tree/8da1f030185bdfe8471220585162991eaeb970e9",
+        "latest_url": "https://github.com/hardikpandya/stop-slop"
+      }
     },
     {
       "name": "session-handoff",
@@ -1136,7 +1299,7 @@
       "license": "MIT",
       "category": "context-engineering",
       "tier": "optional-context",
-      "origin_type": "vendored-third-party",
+      "origin_type": "adapted",
       "priority": "P0",
       "path": "skills/optional/context-engineering/session-handoff/SKILL.md",
       "upstream_preserved_path": "skills/optional/context-engineering/session-handoff/UPSTREAM_SKILL.md",
@@ -1172,20 +1335,22 @@
         14,
         15
       ],
-      "sha256": "bdbf71baee082a3e03527a9559386ef4fbcae9cd77e3d85fa1723994ff2e5b51"
+      "sha256": "bdbf71baee082a3e03527a9559386ef4fbcae9cd77e3d85fa1723994ff2e5b51",
+      "upstream": {
+        "related_url": "https://github.com/softaworks/agent-toolkit"
+      }
     },
     {
       "name": "prompt-master",
       "description": "Generates or refines prompts for specific AI tools (LLMs, coding agents, Midjourney, image/video/3D AI) using intent extraction and templates. Activates only on explicit prompt-engineering requests.",
-      "version": "1.8.2",
+      "version": "2026-12-11+b9f82f6",
       "source": "https://github.com/nidhinjs/prompt-master",
       "license": "MIT",
       "category": "token-optimization",
       "tier": "optional-communication",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/communication/prompt-master/SKILL.md",
-      "upstream_preserved_path": "skills/optional/communication/prompt-master/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -1217,20 +1382,23 @@
         14,
         15
       ],
-      "sha256": "ffb9bdb70888e42e2fd9d073ad3b90a8a042ae844a091645a601a31247f02282"
+      "sha256": "36e68cdcd62c38b2f99c2538c83fefb8c8837ea9b7eed75297fe76e45c452e75",
+      "upstream": {
+        "pinned_url": "https://github.com/nidhinjs/prompt-master/tree/b9f82f6173b93bc6a2663c131262aa49150ca045",
+        "latest_url": "https://github.com/nidhinjs/prompt-master"
+      }
     },
     {
       "name": "ui-styling",
       "description": "Build accessible UIs with shadcn/ui (Radix UI + Tailwind CSS), utility-first styling, responsive layouts, dark mode, and design tokens, with helper scripts for component setup and Tailwind config.",
-      "version": "1.0.0",
-      "source": "claudekit",
+      "version": "2026-12-26+6ee57c6",
+      "source": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
       "license": "MIT",
       "category": "ui-ux-design",
       "tier": "optional-frontend",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/frontend-design/ui-styling/SKILL.md",
-      "upstream_preserved_path": "skills/optional/frontend-design/ui-styling/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -1255,20 +1423,23 @@
         10,
         11
       ],
-      "sha256": "fc51785fc051dac9606bd709fb95b840a223c50c37cbaa383897d5f622ae24ee"
+      "sha256": "2ce8f0f7d315db3a75c2751928845b385769355f7e0f563c8c3adf5430a3b234",
+      "upstream": {
+        "pinned_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/6ee57c6a2942d0ab868b022229f5a20c306e9f9a/.claude/skills/ui-styling",
+        "latest_url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill/tree/HEAD/.claude/skills/ui-styling"
+      }
     },
     {
       "name": "dotnet-backend-patterns",
       "description": "Master C#/.NET backend development patterns for building APIs, MCP servers, and enterprise applications. Covers async/await, dependency injection, Entity Framework Core, Dapper, configuration, caching, and xUnit testing.",
-      "version": "1.0.0",
+      "version": "2026-03-07+47a5dbc",
       "source": "https://github.com/wshobson/agents",
       "license": "MIT",
       "category": "backend-engineering",
       "tier": "optional-backend",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/backend-dotnet/dotnet-backend-patterns/SKILL.md",
-      "upstream_preserved_path": "skills/optional/backend-dotnet/dotnet-backend-patterns/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -1289,20 +1460,23 @@
         9,
         10
       ],
-      "sha256": "608ee43964fff3b3951d131054157efc5d81e75974f8a723a128f7565d067a5b"
+      "sha256": "0c5abad798ef47ba0c0d785ea5bc4fc156c0dd17aef40d18239479447daeb949",
+      "upstream": {
+        "pinned_url": "https://github.com/wshobson/agents/tree/47a5dbc3f9c2661c6afb13638f80d4a4d4449040/plugins/dotnet-contribution/skills/dotnet-backend-patterns",
+        "latest_url": "https://github.com/wshobson/agents/tree/HEAD/plugins/dotnet-contribution/skills/dotnet-backend-patterns"
+      }
     },
     {
       "name": "dotnet-best-practices",
       "description": "Enforces C#/.NET best practices covering XML documentation, primary constructors, dependency injection, ResourceManager localization, async/await, MSTest/Moq testing, and security.",
-      "version": "1.0.0",
+      "version": "2026-02-24+caab1f6",
       "source": "https://github.com/github/awesome-copilot",
       "license": "MIT",
       "category": "backend-engineering",
       "tier": "optional-backend",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/backend-dotnet/dotnet-best-practices/SKILL.md",
-      "upstream_preserved_path": "skills/optional/backend-dotnet/dotnet-best-practices/UPSTREAM_SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -1322,20 +1496,23 @@
         9,
         10
       ],
-      "sha256": "485829f0641994e26835fd997ee9df19ce716f20077ba40fcdac470091881ec3"
+      "sha256": "3181f44dfc866313c96cd784a7f003b4b109836a6f02648f95b3323e73e85d62",
+      "upstream": {
+        "pinned_url": "https://github.com/github/awesome-copilot/tree/caab1f623bb68a330f294a11279597d7ae7be737/skills/dotnet-best-practices",
+        "latest_url": "https://github.com/github/awesome-copilot/tree/HEAD/skills/dotnet-best-practices"
+      }
     },
     {
       "name": "modern-web-guidance",
       "description": "Query-on-demand Google Chrome Modern Web Guidance for Baseline HTML/CSS/Web APIs (<dialog>, Popover API, CSS Anchor Positioning, INP/LCP, CSP/WebAuthn) without legacy JS hacks.",
-      "version": "1.0.0",
-      "source": "https://developer.chrome.com/docs/modern-web-guidance",
+      "version": "2026-12-14+f86bda7",
+      "source": "https://github.com/GoogleChrome/modern-web-guidance",
       "license": "Apache-2.0",
       "category": "ui-ux-design",
       "tier": "optional-frontend",
-      "origin_type": "external-bridge",
+      "origin_type": "official",
       "priority": "P1",
       "path": "skills/optional/frontend-design/modern-web-guidance/SKILL.md",
-      "upstream_preserved_path": null,
       "platforms": [
         "antigravity",
         "copilot",
@@ -1348,7 +1525,7 @@
         "run_command"
       ],
       "dependencies": [],
-      "security_scope": "read-only",
+      "security_scope": "network-external",
       "default_enabled": false,
       "workflow_phases": [
         4,
@@ -1357,20 +1534,23 @@
         10,
         11
       ],
-      "sha256": "de28ff6b98e323fee4bc1963a657baf1b844c7b39c662cee766633ce3ee4ed0a"
+      "sha256": "a7d4ef83cd43097ba2f79da609c1c608602802b1a9d53ac49d7f656e09d42b91",
+      "upstream": {
+        "pinned_url": "https://github.com/GoogleChrome/modern-web-guidance/tree/f86bda736bdb4cf7391e097b74adb0c2c8b700d0/skills/modern-web-guidance",
+        "latest_url": "https://github.com/GoogleChrome/modern-web-guidance/tree/HEAD/skills/modern-web-guidance"
+      }
     },
     {
-      "name": "taste-skill",
-      "description": "High-craft frontend art direction skill (brief inference, variance/motion/density dials, authentic typography, anti-template layout) for landing pages and modern UI redesigns.",
-      "version": "1.0.0",
-      "source": "https://github.com/leonxlnx/taste-skill",
+      "name": "design-taste-frontend",
+      "description": "Main guide for art direction: brief-specific layout and typography for websites, product pages, and working dashboards, with a local browser check (Node 22+, Chrome or Edge).",
+      "version": "2.6.0",
+      "source": "https://github.com/Leonxlnx/taste-skill",
       "license": "MIT",
       "category": "ui-ux-design",
       "tier": "optional-frontend",
-      "origin_type": "vendored-third-party",
+      "origin_type": "official",
       "priority": "P1",
-      "path": "skills/optional/frontend-design/taste-skill/SKILL.md",
-      "upstream_preserved_path": null,
+      "path": "skills/optional/frontend-design/design-taste-frontend/SKILL.md",
       "platforms": [
         "antigravity",
         "copilot",
@@ -1381,9 +1561,13 @@
       "requires_tools": [
         "read_file",
         "write_file",
-        "edit_file"
+        "edit_file",
+        "run_command"
       ],
-      "dependencies": [],
+      "dependencies": [
+        "node>=22",
+        "Chrome, Edge or Chromium (for the visual check)"
+      ],
       "security_scope": "workspace-write",
       "default_enabled": false,
       "workflow_phases": [
@@ -1391,7 +1575,11 @@
         5,
         9
       ],
-      "sha256": "200ff6c08fb86b0ae334dae704425ecb9ae2123e3eadb628d191ffbd2aba3c4f"
+      "sha256": "ed6ec416ee393c9caa22e4bbe563b0e5aad0bc28af51a68048cfc928f7ec1cf0",
+      "upstream": {
+        "pinned_url": "https://github.com/Leonxlnx/taste-skill/releases/tag/v2.6.0",
+        "latest_url": "https://github.com/Leonxlnx/taste-skill/releases/latest"
+      }
     }
   ]
 }

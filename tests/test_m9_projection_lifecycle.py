@@ -23,6 +23,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import bootstrap  # noqa: E402
+import compose  # noqa: E402
 import validate  # noqa: E402
 
 
@@ -71,8 +72,8 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             self.assertGreater(len(summary["created"]), 20)
             self.assertEqual((target / "README.md").read_text(encoding="utf-8"), "# App Owned\n")
 
-            # 13 installed skills (8 core + 5 communication) projected to both roots
-            for sk in ("grill-me", "tdd-cycle", "find-skills", "graphify", "caveman", "rtk-cli"):
+            # 14 installed skills (8 core + 6 communication) projected to both roots
+            for sk in ("requirements-interview", "tdd-cycle", "find-skills", "graphify", "caveman", "rtk-cli"):
                 self.assertTrue((target / ".agents" / "skills" / sk / "SKILL.md").exists())
                 self.assertTrue((target / ".claude" / "skills" / sk / "SKILL.md").exists())
 
@@ -88,7 +89,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             self.assertEqual(lock["schema_version"], "2.0.0")
             self.assertEqual(lock["projection_state"]["status"], "completed")
             self.assertEqual(lock["projection_state"]["pending_entries"], {})
-            self.assertEqual(lock["projection_state"]["last_successful_projection"]["projected_skill_count"], 13)
+            self.assertEqual(lock["projection_state"]["last_successful_projection"]["projected_skill_count"], 14)
 
             passed, report = validate.run_validation(target, mode="consumer")
             self.assertTrue(passed, f"LT-01 consumer validation failed: {report}")
@@ -103,7 +104,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             )
 
             lock_path = target / ".aief" / "lock.json"
-            sample_proj = target / ".agents" / "skills" / "grill-me" / "SKILL.md"
+            sample_proj = target / ".agents" / "skills" / "requirements-interview" / "SKILL.md"
             before_lock_bytes = lock_path.read_bytes()
             before_lock_mtime = lock_path.stat().st_mtime_ns
             before_proj_mtime = sample_proj.stat().st_mtime_ns
@@ -134,7 +135,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 framework_root=mock_fw,
             )
 
-            upstream_skill = mock_fw / "skills" / "core" / "grill-me" / "SKILL.md"
+            upstream_skill = mock_fw / "skills" / "core" / "requirements-interview" / "SKILL.md"
             updated_text = upstream_skill.read_text(encoding="utf-8") + "\n<!-- M9 UPSTREAM UPDATE -->\n"
             upstream_skill.write_text(updated_text, encoding="utf-8", newline="\n")
 
@@ -145,9 +146,9 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 update_mode=True,
                 framework_root=mock_fw,
             )
-            self.assertIn(".agents/skills/grill-me/SKILL.md", res["updated"])
-            self.assertIn(".claude/skills/grill-me/SKILL.md", res["updated"])
-            self.assertIn("<!-- M9 UPSTREAM UPDATE -->", (target / ".agents" / "skills" / "grill-me" / "SKILL.md").read_text(encoding="utf-8"))
+            self.assertIn(".agents/skills/requirements-interview/SKILL.md", res["updated"])
+            self.assertIn(".claude/skills/requirements-interview/SKILL.md", res["updated"])
+            self.assertIn("<!-- M9 UPSTREAM UPDATE -->", (target / ".agents" / "skills" / "requirements-interview" / "SKILL.md").read_text(encoding="utf-8"))
 
             passed, report = validate.run_validation(target, mode="consumer")
             self.assertTrue(passed, f"LT-03 validation failed: {report}")
@@ -164,12 +165,12 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 framework_root=mock_fw,
             )
 
-            custom_proj = target / ".agents" / "skills" / "grill-me" / "SKILL.md"
+            custom_proj = target / ".agents" / "skills" / "requirements-interview" / "SKILL.md"
             custom_content = custom_proj.read_text(encoding="utf-8") + "\n# User Custom Note\n"
             custom_proj.write_text(custom_content, encoding="utf-8")
 
             # Change upstream to trigger update conflict on .agents copy while updating .claude copy
-            upstream_skill = mock_fw / "skills" / "core" / "grill-me" / "SKILL.md"
+            upstream_skill = mock_fw / "skills" / "core" / "requirements-interview" / "SKILL.md"
             upstream_skill.write_text(
                 upstream_skill.read_text(encoding="utf-8") + "\n<!-- NEW UPSTREAM -->\n",
                 encoding="utf-8",
@@ -182,14 +183,14 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 update_mode=True,
                 framework_root=mock_fw,
             )
-            self.assertIn(".agents/skills/grill-me/SKILL.md", res["skipped_modified"])
-            self.assertIn(".agents/skills/grill-me/SKILL.md", res["conflicts_preserved"])
-            self.assertIn(".claude/skills/grill-me/SKILL.md", res["updated"])
+            self.assertIn(".agents/skills/requirements-interview/SKILL.md", res["skipped_modified"])
+            self.assertIn(".agents/skills/requirements-interview/SKILL.md", res["conflicts_preserved"])
+            self.assertIn(".claude/skills/requirements-interview/SKILL.md", res["updated"])
             self.assertEqual(custom_proj.read_text(encoding="utf-8"), custom_content)
 
             passed, report, warnings = validate.run_validation_with_warnings(target, mode="consumer")
             self.assertTrue(passed, f"Expected pass with warning, got errors: {report}")
-            self.assertTrue(any(".agents/skills/grill-me/SKILL.md" in w for w in warnings))
+            self.assertTrue(any(".agents/skills/requirements-interview/SKILL.md" in w for w in warnings))
 
     def test_lt05_skill_removal_prunes_unmodified_and_preserves_customized(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -234,8 +235,8 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 platforms=["claude-code", "codex"],
                 optional_packs=["communication"],
             )
-            self.assertTrue((target / ".claude" / "skills" / "grill-me" / "SKILL.md").exists())
-            self.assertTrue((target / ".agents" / "skills" / "grill-me" / "SKILL.md").exists())
+            self.assertTrue((target / ".claude" / "skills" / "requirements-interview" / "SKILL.md").exists())
+            self.assertTrue((target / ".agents" / "skills" / "requirements-interview" / "SKILL.md").exists())
             self.assertTrue((target / ".codex" / "config.toml").exists())
 
             res = bootstrap.bootstrap_project(
@@ -246,9 +247,9 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             )
             self.assertFalse((target / ".claude" / "skills").exists())
             self.assertFalse((target / ".claude" / "commands" / "grill-me.md").exists())
-            self.assertTrue((target / ".agents" / "skills" / "grill-me" / "SKILL.md").exists())
+            self.assertTrue((target / ".agents" / "skills" / "requirements-interview" / "SKILL.md").exists())
             self.assertTrue((target / ".codex" / "config.toml").exists())
-            self.assertIn(".claude/skills/grill-me/SKILL.md", res["pruned"])
+            self.assertIn(".claude/skills/requirements-interview/SKILL.md", res["pruned"])
 
             passed, report = validate.run_validation(target, mode="consumer")
             self.assertTrue(passed, f"LT-06 validation failed: {report}")
@@ -266,7 +267,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             rogue_file = rogue_dir / "SKILL.md"
             rogue_file.write_text("# Local Private Skill\n", encoding="utf-8")
 
-            custom_note = target / ".agents" / "skills" / "grill-me" / "custom-notes.md"
+            custom_note = target / ".agents" / "skills" / "requirements-interview" / "custom-notes.md"
             custom_note.write_text("My local notes\n", encoding="utf-8")
 
             res = bootstrap.bootstrap_project(
@@ -282,7 +283,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             passed, report, warnings = validate.run_validation_with_warnings(target, mode="consumer")
             self.assertTrue(passed, f"Untracked user files should warn rather than hard-fail: {report}")
             self.assertTrue(any("my-local-skill/SKILL.md" in w for w in warnings), warnings)
-            self.assertTrue(any("grill-me/custom-notes.md" in w for w in warnings), warnings)
+            self.assertTrue(any("requirements-interview/custom-notes.md" in w for w in warnings), warnings)
 
     def test_lt08_interrupted_bootstrap_recovery(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -293,9 +294,9 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 optional_packs=[],
             )
             # Simulate interrupted expansion to claude-code: half-written file + in_progress lockfile
-            claude_skill = target / ".claude" / "skills" / "grill-me" / "SKILL.md"
+            claude_skill = target / ".claude" / "skills" / "requirements-interview" / "SKILL.md"
             claude_skill.parent.mkdir(parents=True, exist_ok=True)
-            expected_bytes = (target / ".agents" / "skills" / "grill-me" / "SKILL.md").read_bytes()
+            expected_bytes = (target / ".agents" / "skills" / "requirements-interview" / "SKILL.md").read_bytes()
             claude_skill.write_bytes(expected_bytes)
             expected_hash = bootstrap.sha256_bytes(expected_bytes)
 
@@ -303,10 +304,10 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             lock_data = json.loads(lock_path.read_text(encoding="utf-8"))
             lock_data["projection_state"]["status"] = "in_progress"
             lock_data["projection_state"]["pending_entries"] = {
-                ".claude/skills/grill-me/SKILL.md": {
+                ".claude/skills/requirements-interview/SKILL.md": {
                     "ownership": "platform_projected_skill",
-                    "skill": "grill-me",
-                    "source": ".aief/skills/core/grill-me/SKILL.md",
+                    "skill": "requirements-interview",
+                    "source": ".aief/skills/core/requirements-interview/SKILL.md",
                     "sha256": expected_hash,
                     "platforms": ["claude-code"],
                 }
@@ -325,7 +326,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 optional_packs=[],
                 update_mode=True,
             )
-            self.assertIn(".claude/skills/grill-me/SKILL.md", res["recovered"])
+            self.assertIn(".claude/skills/requirements-interview/SKILL.md", res["recovered"])
             self.assertEqual(res["unknown_preserved"], [])
             self.assertEqual(res["conflicts_preserved"], [])
 
@@ -340,7 +341,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 platforms=["antigravity"],
                 optional_packs=[],
             )
-            sentinel = target / ".agents" / "skills" / "grill-me" / "SKILL.md"
+            sentinel = target / ".agents" / "skills" / "requirements-interview" / "SKILL.md"
             before_bytes = sentinel.read_bytes()
             lock_path = target / ".aief" / "lock.json"
             lock_path.write_text("{truncated-json", encoding="utf-8")
@@ -377,7 +378,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             # Simulated or OS symlink/reparse point blocked on write/prune check
             link_candidate = target / ".agents" / "skills" / "evil" / "SKILL.md"
             link_candidate.parent.mkdir(parents=True)
-            with mock.patch.object(bootstrap, "_is_reparse_or_symlink", return_value=True):
+            with mock.patch.object(compose, "is_reparse_or_symlink", return_value=True):
                 with self.assertRaises(bootstrap.BootstrapSecurityError):
                     bootstrap.assert_safe_target_path(target, ".agents/skills/evil/SKILL.md")
             self.assertEqual(outside.read_text(encoding="utf-8"), "DO_NOT_DELETE")
@@ -413,8 +414,8 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 platforms=["antigravity", "copilot", "codex", "gemini-cli", "claude-code"],
                 optional_packs=[],
             )
-            shared_skill = target / ".agents" / "skills" / "grill-me" / "SKILL.md"
-            claude_skill = target / ".claude" / "skills" / "grill-me" / "SKILL.md"
+            shared_skill = target / ".agents" / "skills" / "requirements-interview" / "SKILL.md"
+            claude_skill = target / ".claude" / "skills" / "requirements-interview" / "SKILL.md"
             self.assertTrue(shared_skill.exists())
             self.assertTrue(claude_skill.exists())
 
@@ -426,9 +427,9 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 update_mode=True,
             )
             self.assertTrue(shared_skill.exists())
-            self.assertNotIn(".agents/skills/grill-me/SKILL.md", res1["pruned"])
+            self.assertNotIn(".agents/skills/requirements-interview/SKILL.md", res1["pruned"])
             lock1 = json.loads((target / ".aief" / "lock.json").read_text(encoding="utf-8"))
-            self.assertEqual(lock1["managed_files"][".agents/skills/grill-me/SKILL.md"]["platforms"], ["antigravity", "copilot"])
+            self.assertEqual(lock1["managed_files"][".agents/skills/requirements-interview/SKILL.md"]["platforms"], ["antigravity", "copilot"])
 
             # Remove copilot -> antigravity keeps .agents/skills intact
             bootstrap.bootstrap_project(
@@ -448,7 +449,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             )
             self.assertFalse(shared_skill.exists())
             self.assertTrue(claude_skill.exists())
-            self.assertIn(".agents/skills/grill-me/SKILL.md", res3["pruned"])
+            self.assertIn(".agents/skills/requirements-interview/SKILL.md", res3["pruned"])
 
             passed, report = validate.run_validation(target, mode="consumer")
             self.assertTrue(passed, f"LT-12 final validation failed: {report}")
@@ -508,8 +509,8 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 (target / ".framework-state" / "lock-backups" / "framework-lock-v0.3.0.json").exists()
             )
             self.assertEqual((target / "AGENTS.md").read_text(encoding="utf-8"), "# Legacy Custom AGENTS.md\n")
-            self.assertTrue((target / ".agents" / "skills" / "grill-me" / "SKILL.md").exists())
-            self.assertTrue((target / ".claude" / "skills" / "grill-me" / "SKILL.md").exists())
+            self.assertTrue((target / ".agents" / "skills" / "requirements-interview" / "SKILL.md").exists())
+            self.assertTrue((target / ".claude" / "skills" / "requirements-interview" / "SKILL.md").exists())
 
             passed_new, report_new, warnings_new = validate.run_validation_with_warnings(target, mode="consumer")
             self.assertTrue(passed_new, f"Post-migration validation failed: {report_new}")
@@ -529,7 +530,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             with self.assertRaises(bootstrap.LockfileError):
                 bootstrap.bootstrap_project(target_dir=bad_target, platforms=["antigravity"], optional_packs=[], update_mode=True)
 
-    def test_m9_markdown_link_rewriting_find_skills_and_multi_file_assets(self) -> None:
+    def test_m9_markdown_link_rewriting_first_party_and_multi_file_assets(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp) / "assets-links"
             bootstrap.bootstrap_project(
@@ -538,14 +539,14 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 optional_packs=["frontend-design"],
             )
 
-            # find-skills relative ../../registry.json must become ../../../.aief/skills/registry.json
-            fs_agents = (target / ".agents" / "skills" / "find-skills" / "SKILL.md").read_text(encoding="utf-8")
-            fs_claude = (target / ".claude" / "skills" / "find-skills" / "SKILL.md").read_text(encoding="utf-8")
-            self.assertNotIn("(../../registry.json)", fs_agents)
-            self.assertIn("(../../../.aief/skills/registry.json)", fs_agents)
-            self.assertIn("(../../../.aief/skills/registry.json)", fs_claude)
+            # First-party skill links are relocated (official skills are copied verbatim, see test_skill_sources)
+            fs_agents = (target / ".agents" / "skills" / "adr-writer" / "SKILL.md").read_text(encoding="utf-8")
+            fs_claude = (target / ".claude" / "skills" / "adr-writer" / "SKILL.md").read_text(encoding="utf-8")
+            self.assertNotIn("(../../../templates/ADR.template.md)", fs_agents)
+            self.assertIn("(../../../.aief/templates/ADR.template.md)", fs_agents)
+            self.assertIn("(../../../.aief/templates/ADR.template.md)", fs_claude)
             # Canonical source untouched
-            self.assertIn("(../../registry.json)", (REPO_ROOT / "skills" / "core" / "find-skills" / "SKILL.md").read_text(encoding="utf-8"))
+            self.assertIn("(../../../templates/ADR.template.md)", (REPO_ROOT / "skills" / "core" / "adr-writer" / "SKILL.md").read_text(encoding="utf-8"))
 
             # Multi-file skill assets projected & runnable offline
             proj_search = target / ".agents" / "skills" / "ui-ux-pro-max" / "scripts" / "search.py"
@@ -594,28 +595,37 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                     self.assertNotIn(token, txt, f"{rel} leaked upstream token {token}")
 
             # Stale projected skill in registry check fails cleanly
-            claude_md = target / ".claude" / "skills" / "grill-me" / "SKILL.md"
+            claude_md = target / ".claude" / "skills" / "requirements-interview" / "SKILL.md"
             claude_md.unlink()
             passed_miss, rep_miss = validate.run_validation(target, mode="consumer")
             self.assertFalse(passed_miss)
-            self.assertTrue(any("grill-me/SKILL.md" in e for e in rep_miss["consumer_state"]))
+            self.assertTrue(any("requirements-interview/SKILL.md" in e for e in rep_miss["consumer_state"]))
 
-    def test_m9_bootstrap_pack_and_platform_matrix(self) -> None:
-        pack_cases = [
-            ("empty-core", [], 8),
-            ("none-core", ["none"], 8),
-            ("only-communication", ["communication"], 13),
-            ("only-context-engineering", ["context-engineering"], 13),
-            ("only-agent-architecture", ["agent-architecture"], 12),
-            ("only-frontend-design", ["frontend-design"], 16),
-            ("only-design-ui-alias", ["design-ui"], 16),
-            ("only-growth-media", ["growth-media"], 15),
-            ("only-backend-dotnet", ["backend-dotnet"], 10),
-            ("only-dotnet-alias", ["dotnet"], 10),
-            ("multi-comm-growth", ["communication", "growth-media"], 20),
-            ("multi-ctx-arch", ["context-engineering", "agent-architecture"], 17),
-            ("all-packs", ["all"], 39),
-        ]
+    # The matrix is split so that the parallel runner can share it out; every case runs.
+    def test_m9_pack_matrix_single_packs(self) -> None:
+        self._check_packs([
+            ("empty-core", [], 9),
+            ("none-core", ["none"], 9),
+            ("only-communication", ["communication"], 15),
+            ("only-context-engineering", ["context-engineering"], 14),
+            ("only-agent-architecture", ["agent-architecture"], 13),
+            ("only-frontend-design", ["frontend-design"], 17),
+            ("only-design-ui-alias", ["design-ui"], 17),
+        ])
+
+    def test_m9_pack_matrix_other_packs(self) -> None:
+        self._check_packs([
+            ("only-growth-media", ["growth-media"], 16),
+            ("only-backend-dotnet", ["backend-dotnet"], 11),
+            ("only-dotnet-alias", ["dotnet"], 11),
+            ("multi-comm-growth", ["communication", "growth-media"], 22),
+            ("multi-ctx-arch", ["context-engineering", "agent-architecture"], 18),
+        ])
+
+    def test_m9_pack_matrix_all_packs(self) -> None:
+        self._check_packs([("all-packs", ["all"], 41)])
+
+    def _check_packs(self, pack_cases: list) -> None:
         for label, packs, expected_count in pack_cases:
             with self.subTest(pack_matrix=label):
                 with tempfile.TemporaryDirectory() as tmp:
@@ -629,12 +639,13 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                     self.assertEqual(reg["total_skills"], expected_count)
                     agents_proj = {p.name for p in (target / ".agents" / "skills").iterdir() if p.is_dir()}
                     claude_proj = {p.name for p in (target / ".claude" / "skills").iterdir() if p.is_dir()}
-                    expected_names = {s["name"] for s in reg["skills"]}
+                    expected_names = {s["name"] for s in reg["skills"] if s.get("enabled", True)}
                     self.assertEqual(agents_proj, expected_names)
                     self.assertEqual(claude_proj, expected_names)
                     passed, report = validate.run_validation(target, mode="consumer")
                     self.assertTrue(passed, f"{label} validation failed: {report}")
 
+    def test_m9_platform_matrix(self) -> None:
         platform_cases = [
             ("antigravity-only", ["antigravity"], True, False),
             ("claude-only", ["claude-code"], False, True),
@@ -683,7 +694,7 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
             lock = json.loads((target / ".aief" / "lock.json").read_text(encoding="utf-8"))
             self.assertEqual(lock["schema_version"], "2.0.0")
             self.assertEqual(lock["enabled_platforms"], ["claude-code", "codex"])
-            self.assertEqual(lock["projection_state"]["last_successful_projection"]["projected_skill_count"], 13)
+            self.assertEqual(lock["projection_state"]["last_successful_projection"]["projected_skill_count"], 14)
             passed, report = validate.run_validation(target, mode="consumer")
             self.assertTrue(passed, report)
 
@@ -696,14 +707,14 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
                 optional_packs=["communication"],
             )
             # Pruning optional pack when _is_reparse_or_symlink reports True on target path must fail closed
-            real_is_reparse = bootstrap._is_reparse_or_symlink
+            real_is_reparse = compose.is_reparse_or_symlink
 
             def _flag_caveman(path: Path) -> bool:
                 if path.name == "caveman" or path.parent.name == "caveman":
                     return True
                 return real_is_reparse(path)
 
-            with mock.patch.object(bootstrap, "_is_reparse_or_symlink", side_effect=_flag_caveman):
+            with mock.patch.object(compose, "is_reparse_or_symlink", side_effect=_flag_caveman):
                 with self.assertRaises(bootstrap.BootstrapSecurityError):
                     bootstrap.bootstrap_project(
                         target_dir=target,
@@ -714,16 +725,16 @@ class TestM9ProjectionLifecycle(unittest.TestCase):
 
             # End-to-end case-insensitive cross-pack skill collision rejected before consumer writes
             mock_fw = _copy_mock_framework(Path(tmp) / "collide-fw")
-            dup_skill_dir = mock_fw / "skills" / "optional" / "communication" / "Grill-Me"
+            dup_skill_dir = mock_fw / "skills" / "optional" / "communication" / "Requirements-Interview"
             dup_skill_dir.mkdir(parents=True)
             (dup_skill_dir / "SKILL.md").write_text("# Duplicate case\n", encoding="utf-8")
 
             reg_path = mock_fw / "skills" / "registry.json"
             reg_data = json.loads(reg_path.read_text(encoding="utf-8"))
             dup_entry = dict(reg_data["skills"][0])
-            dup_entry["name"] = "Grill-Me"
+            dup_entry["name"] = "Requirements-Interview"
             dup_entry["tier"] = "optional"
-            dup_entry["path"] = "skills/optional/communication/Grill-Me/SKILL.md"
+            dup_entry["path"] = "skills/optional/communication/Requirements-Interview/SKILL.md"
             reg_data["skills"].append(dup_entry)
             reg_data["total_skills"] = len(reg_data["skills"])
             reg_path.write_text(json.dumps(reg_data, indent=2), encoding="utf-8")

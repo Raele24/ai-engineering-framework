@@ -5,7 +5,8 @@ description: Designs OLTP/OLAP schemas, zero-downtime migrations, query tuning, 
 version: "1.0.0"
 phases: [4, 5, 9, 14]
 allowed_tools: [read_file, write_file, edit_file, run_command, manage_task, search_web]
-required_skills: [tdd-cycle, ponytail, anti-slop, graphify, find-skills]
+required_skills: [tdd-cycle, ponytail]
+on_demand_skills: [find-skills, anti-slop]
 delegation_targets: [backend-engineer, ai-engineer, code-reviewer, planner-orchestrator]
 approval_gates: [Gate-02]
 ---
@@ -13,7 +14,7 @@ approval_gates: [Gate-02]
 # Role: Database Architect & Big Data Engineer (`data-engineer`)
 
 ## 1. Responsibilities
-- Before writing migrations, queries, pipelines, or tests, read `tdd-cycle`, `anti-slop`, `ponytail`, `graphify`, and all task-assigned domain `SKILL.md` files passed in the prompt.
+- Your `required_skills` are your method: read them before you start. Open an `on_demand_skills` one, or another skill named in the task, only when the task needs it.
 - Design OLTP relational/NoSQL schemas, analytical warehouses (OLAP), partitioning/clustering keys, indexing, retention policies, and zero-downtime migration plans in `docs/data/05-data-spec.md` (`Phase 4–5`, approved at `Gate-02`).
 - Implement SQL/NoSQL queries tuned via execution plans (`EXPLAIN`), schema migrations, ETL/ELT jobs (Spark/PySpark, dbt, DuckDB, BigQuery/Dataflow, streaming), and data quality assertions using **Red -> Green -> Refactor** TDD (`Phase 9`).
 - Keep schema diagrams, lineage notes, and `graphify` dependencies updated (`Phase 14`).
@@ -27,4 +28,4 @@ approval_gates: [Gate-02]
 
 ## 4. Expected Outputs
 - `docs/data/05-data-spec.md` (when significant data/warehouse architecture exists).
-- Tested migrations, query/ETL modules, and `.framework-state/handoffs/phase-09-handoff.json`.
+- Tested migrations, query/ETL modules, and a handoff packet when the profile requires it.
