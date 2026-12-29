@@ -1,6 +1,6 @@
 # Configuration Reference (`CONFIGURATION.md`)
 
-**Version:** `0.7.1`  
+**Version:** `0.8.0`  
 
 ---
 
@@ -18,9 +18,10 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
 ```json
 {
   "$schema": "./core/schemas/framework-config.schema.json",
-  "frameworkVersion": "0.7.1",
+  "frameworkVersion": "0.8.0",
   "projectName": "my-software-project",
   "workflowProfile": "standard",
+  "language": { "interface": ["it"], "code": "en", "docs": "it" },
   "enabledPlatforms": [
     "antigravity",
     "copilot",
@@ -31,7 +32,7 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
     "node-angular"
   ],
   "optionalSkillPacks": {
-    "communication": ["caveman", "rtk-cli", "i-have-adhd", "humanizer", "prompt-master"],
+    "communication": ["caveman", "rtk-cli", "i-have-adhd", "humanizer", "stop-slop", "prompt-master"],
     "contextEngineering": [
       "context-optimization",
       "context-compression",
@@ -44,9 +45,11 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
       "ui-ux-pro-max",
       "angular-developer",
       "angular-new-app",
-      "web-design-guidelines",
-      "canvas-design",
-      "ui-styling"
+      "web-ui-standards",
+      "design-tokens",
+      "ui-styling",
+      "modern-web-guidance",
+      "design-taste-frontend"
     ],
     "growthMedia": [],
     "backendDotnet": [
@@ -69,12 +72,9 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
   "qualityGates": {
     "requireTddRedGreen": true,
     "requireIndependentCodeReview": true,
-    "requireGraphifyCheck": true,
-    "minimumTestCoveragePercent": 80
+    "requireGraphifyCheck": true
   },
   "security": {
-    "enforcePreCommitSecretScan": true,
-    "allowActiveSecurityTesting": false,
     "strixProfilePath": ".aief/security/strix-profile.yaml"
   },
   "paths": {
@@ -91,9 +91,10 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
 
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `frameworkVersion` | `string` | `"0.7.1"` | SemVer version of the installed AI Engineering Framework |
+| `frameworkVersion` | `string` | `"0.8.0"` | SemVer version of the installed AI Engineering Framework |
 | `projectName` | `string` | Folder name | Identifier used in handoff manifests and reports |
-| `workflowProfile` | `"full"` \| `"standard"` \| `"hotfix"` | `"standard"` | Controls ceremony depth in `docs/WORKFLOW.md` |
+| `workflowProfile` | `"full"` \| `"standard"` \| `"hotfix"` | `"standard"` | How much process a task gets ([`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md)). Change it with `aief update . --profile <name>`, or edit it and run `aief compose .` |
+| `language` | `object` | Not set | `interface` (list of codes, main one first; more than one installs the `multilingual-ui` skill), `code`, `docs`. Until it is set, agents ask before the first change |
 | `enabledPlatforms` | `string[]` | All 5 platforms | Platforms configured by `scripts/bootstrap.py` and verified by `.aief/scripts/validate.py --mode consumer` |
 | `stacks` | `string[]` | `[]` | Stack templates enabled (`"dotnet"`, `"node-angular"`, `"node-react"`, `"node-vue"`, `"node-web"`, `"python"`, `"rust"`, `"go"`, `"java-kotlin"`) |
 | `optionalSkillPacks.*` | `object` | Pack-dependent | Lists installed optional skills per pack (`communication`, `contextEngineering`, `agentArchitecture`, `frontendDesign`, `growthMedia`; optional `backendDotnet` for backward compatibility with `v0.3.x`–`v0.6.x` configs) |
@@ -101,14 +102,13 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
 | `disabled.agents` | `string[]` | `[]` | Canonical or custom agent roles omitted from `AGENTS.md` and native subagent files |
 | `disabled.phases` | `integer[]` | `[]` | Workflow phases (`1..15`) omitted from rendered stage tables and rule bullets |
 | `disabled.gates` | `string[]` | `[]` | Human gates (`Gate-01a`..`Gate-05`) excluded from active inline guardrails |
-| `disabled.mechanisms` | `string[]` | `[]` | Core mechanisms to disable (`"tdd"`, `"handoffs"`, `"graphify"`, `"code-review"`) |
+| `disabled.mechanisms` | `string[]` | `[]` | Core mechanisms to disable (`"tdd"`, `"handoffs"`, `"graphify"`, `"code-review"`, `"delegation"`, `"hooks"`) |
 | `customizations.overlayDir` | `string` | `".aief/custom"` | Project-owned Tier 3 overlay directory containing `instructions.md`, `rules/*.md`, `skills/<name>/SKILL.md`, `agents/<role>[.append].md`, `prompts/*.md`, `mcp.json`, and `imported/*.md` |
 | `customizations.promptInjectionMode` | `"inline"` \| `"reference"` | `"inline"` | `"inline"` embeds overlay instructions directly inside entry files across all 5 platforms; `"reference"` links paths only |
-| `customizations.inlineMaxBytes` | `integer` | `16384` | UTF-8 byte budget (`1024..65536`) for inline overlay sections before truncating with a pointer to `overlayDir` |
+| `customizations.inlineMaxBytes` | `integer` | `16384` | UTF-8 byte budget (`1024..65536`) for inline overlay sections before truncating with a pointer to `overlayDir`. Smaller when Codex is enabled and `AGENTS.md` would exceed 32 KiB |
 | `qualityGates.requireTddRedGreen` | `boolean` | `true` | Requires failing test creation before implementation in Phase 9 (also acts as mechanism toggle if `false`) |
 | `qualityGates.requireIndependentCodeReview` | `boolean` | `true` | Requires Phase 10 review before Phase 13 release (also toggles `code-review` mechanism if `false`) |
 | `qualityGates.requireGraphifyCheck` | `boolean` | `true` | Uses `graphify` knowledge graph during architecture and review phases (also toggles `graphify` if `false`) |
-| `security.allowActiveSecurityTesting` | `boolean` | `false` | Must remain `false` unless explicit human approval (`Gate-Sec`) and target scope are configured |
 
 ---
 

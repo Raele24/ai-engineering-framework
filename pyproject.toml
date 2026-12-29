@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ai-engineering-framework"
-version = "0.7.3"
+version = "0.8.0"
 description = "Platform-independent 15-phase SDLC, agent roles, skills, and multi-platform adapter composition engine (Antigravity, Copilot, Claude Code, Codex, Gemini CLI)"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -40,6 +40,8 @@ dependencies = []
 
 [project.scripts]
 aief = "aief_cli.cli:main"
+# `uvx ai-engineering-framework` runs the executable named like the package
+ai-engineering-framework = "aief_cli.cli:main"
 
 [tool.setuptools.packages.find]
 include = ["aief_cli*"]

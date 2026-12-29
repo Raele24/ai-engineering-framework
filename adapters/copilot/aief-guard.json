@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": "python3 -I -c \"import os,pathlib,runpy;p=pathlib.Path(os.environ.get('CLAUDE_PROJECT_DIR') or '.').resolve();g=[f for d in (p,*p.parents) for f in [d/'scripts/guard.py'] if f.is_file()];g and runpy.run_path(str(g[0]),run_name='__main__')\" || true",
+        "powershell": "python -I -c \"import os,pathlib,runpy;p=pathlib.Path(os.environ.get('CLAUDE_PROJECT_DIR') or '.').resolve();g=[f for d in (p,*p.parents) for f in [d/'scripts/guard.py'] if f.is_file()];g and runpy.run_path(str(g[0]),run_name='__main__')\"; exit 0",
+        "timeoutSec": 30
+      }
+    ]
+  }
+}

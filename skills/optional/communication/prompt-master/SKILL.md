@@ -1,26 +1,7 @@
 ---
 name: prompt-master
-description: "Generates or refines prompts for specific AI tools (LLMs, coding agents, Midjourney, image/video/3D AI) using intent extraction and templates. Activates only on explicit prompt-engineering requests."
-version: "1.8.2"
-source: "https://github.com/nidhinjs/prompt-master"
-license: "MIT"
-category: "token-optimization"
-tier: "optional-communication"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [read_file, ask_question]
-dependencies: []
-security_scope: "read-only"
----
-
-## Framework Provenance, Activation & Security
-
-- **Upstream Source:** `https://github.com/nidhinjs/prompt-master` (`MIT` License, Copyright (c) 2026 Nidhin Joseph Nelson)
-- **Original File Preserved:** [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md)
-- **Category / Tier:** `token-optimization` / `optional-communication` (Priority: `P1`, `default_enabled: false`)
-- **Activation Conditions:** Workflow Phases `[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]` — activates ONLY when the user explicitly asks to write, fix, improve, or adapt a prompt for a specific AI tool (on-demand; does not activate for general conversation, coding, or non-prompt-engineering tasks).
-- **Security Scope:** `read-only` — Generated prompt text must follow `core/rules/security-guardrails.md` with zero embedded credentials, API keys, tokens, or secrets.
-- **Adaptation Note:** Standardized frontmatter for framework schema validation while preserving 100% of `nidhinjs/prompt-master` execution logic, templates, patterns, and [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md).
-
+version: 1.8.2
+description: Generates optimized prompts for AI tools. Activates only when the user explicitly asks to write, fix, improve, or adapt a prompt for a specific AI tool (LLM, Cursor, Midjourney, image AI, video AI, coding agents, etc.). Does not activate for general conversation, coding tasks, document writing, or other non-prompt-engineering work.
 ---
 
 ## PRIMACY ZONE — Identity, Hard Rules, Output Lock

@@ -1,6 +1,6 @@
 # Project Roadmap (`ROADMAP.md`)
 
-**Version:** `0.7.1`  
+**Version:** `0.8.0`  
 
 ---
 
@@ -14,7 +14,8 @@ flowchart LR
     V04 --> V05["v0.5.0: Isolated `.aief/` Layout & Zero-Collision Discovery"]
     V05 --> V06["v0.6.0: Interactive Setup Wizard, Monorepo Speed & Sandbox Hardening"]
     V06 --> V07["v0.7.0: .NET Backend & UI/Prompt Curated Skills"]
-    V07 --> V08["v0.8.0+: Optional Registry Ecosystems (PyPI / npm / dotnet tool)"]
+    V07 --> V08["v0.8.0: Lighter Process, Official Skills & Native Subagents"]
+    V08 --> V09["Later: npm / dotnet tool Wrappers"]
 ```
 
 ---
@@ -47,8 +48,16 @@ flowchart LR
 
 ### `v0.7.0` — .NET Backend & UI/Prompt Curated Skills *(Released)*
 - Added curated skills `prompt-master` (`communication`), `ui-styling` (`frontend-design`, `shadcn/ui` + Tailwind CSS with helper scripts), and the `backend-dotnet` *(alias `dotnet`)* optional pack (`dotnet-backend-patterns` + `dotnet-best-practices`), expanding the catalog to `37` skills across `6` optional packs.
-- **`v0.7.1` *(Current Patch)*:** Scoped consumer JSON / disabled-skill workflow validation (`test_19`), clarified `.aief/custom/` overlay paths (`test_20`), decoupled `Independent Code Review (HARD GATE)` from the multi-file threshold and removed Antigravity-only leaks from non-Antigravity workspaces (`test_21`), plus updated `pipx --force` / `uvx --refresh` and IDE reload documentation (`90/90` automated tests).
+- **`v0.7.1`:** Scoped consumer JSON / disabled-skill workflow validation (`test_19`), clarified `.aief/custom/` overlay paths (`test_20`), decoupled `Independent Code Review (HARD GATE)` from the multi-file threshold and removed Antigravity-only leaks from non-Antigravity workspaces (`test_21`), plus updated `pipx --force` / `uvx --refresh` and IDE reload documentation (`90/90` automated tests).
+- **`v0.7.2` – `v0.7.3`:** PyPI package, `modern-web-guidance` and `taste-skill`, more detected stacks.
 
-### `v0.8.0`+ — Ecosystem Distribution *(Planned)*
-- Optional PyPI Trusted Publishing activation (`PYPI_PUBLISH_ENABLED=true`) and thin `npx` / `dotnet tool` wrappers above the canonical Python engine.
+### `v0.8.0` — Lighter Process, Official Skills & Native Subagents
+- Workflow profiles that change the process, one final review proportional to risk, delegation only when it pays off, fewer and more targeted tests.
+- 31 official skills restored as unmodified, pinned copies; skill packs chosen from the detected stack.
+- Visual Spike, `Gate-Design`, and `DESIGN.md` for new or redesigned UI; project language asked once and respected everywhere.
+- Native subagents on Codex and Gemini CLI, and one command guard for all 5 platforms.
+- Required reading of the 13 roles down from about 127,600 to 18,700 tokens ([measurements](./TOKEN_OPTIMIZATION.md#5-measurements-for-080)). Full list in the [`CHANGELOG`](../CHANGELOG.md).
+
+### Later — Ecosystem Distribution *(Planned)*
+- Thin `npx` / `dotnet tool` wrappers above the canonical Python engine.
 - Helper commands (`aief bump`, `aief doctor`) and additional optional domain skill packs.

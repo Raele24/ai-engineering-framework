@@ -119,7 +119,7 @@ class TestM9PlatformCapabilities(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             tmp_root = Path(tmp) / "parity-test"
             (tmp_root / "skills" / "optional" / "growth-media" / "seo-audit").mkdir(parents=True)
-            (tmp_root / "skills" / "core" / "grill-me").mkdir(parents=True)
+            (tmp_root / "skills" / "core" / "requirements-interview").mkdir(parents=True)
             (tmp_root / "skills" / "registry.json").write_text(
                 (REPO_ROOT / "skills" / "registry.json").read_text(encoding="utf-8"),
                 encoding="utf-8",
@@ -163,15 +163,15 @@ class TestM9PlatformCapabilities(unittest.TestCase):
                 self.assertIn(plat[domain]["state"], platform_capabilities.VALID_CAPABILITY_STATES)
 
         # Verify explicit unsupported / unknown capability boundaries remain documented
-        self.assertEqual(platform_capabilities.get_platform(model_a, "copilot")["hooks_support"]["state"], "unsupported")
-        self.assertEqual(platform_capabilities.get_platform(model_a, "codex")["hooks_support"]["state"], "unsupported")
-        self.assertEqual(platform_capabilities.get_platform(model_a, "gemini-cli")["hooks_support"]["state"], "unknown")
+        self.assertEqual(platform_capabilities.get_platform(model_a, "copilot")["hooks_support"]["target_file"], ".github/hooks/aief-guard.json")
+        self.assertEqual(platform_capabilities.get_platform(model_a, "codex")["hooks_support"]["target_file"], ".codex/hooks.json")
+        self.assertEqual(platform_capabilities.get_platform(model_a, "gemini-cli")["hooks_support"]["target_file"], ".gemini/settings.json")
 
     def test_m9_09_canonical_registry_hashes_uniqueness_and_contract_level(self) -> None:
         registry = json.loads((REPO_ROOT / "skills" / "registry.json").read_text(encoding="utf-8"))
         skills = registry.get("skills", [])
-        self.assertEqual(len(skills), 39)
-        self.assertEqual(registry.get("total_skills"), 39)
+        self.assertEqual(len(skills), 41)
+        self.assertEqual(registry.get("total_skills"), 41)
 
         names = [str(item["name"]) for item in skills]
         self.assertEqual(len(names), len(set(names)), "Duplicate skill entries in canonical skills/registry.json")

@@ -23,10 +23,18 @@ from pathlib import Path
 import re
 import shutil
 import stat
+import subprocess
 import sys
 from typing import Dict, Iterator, List, Set, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+if SCRIPT_DIR.parent.name == ".aief":
+    # Consumer installs: a __pycache__ here would outlive a switch to a branch without .aief/.gitignore.
+    sys.dont_write_bytecode = True
+if str(SCRIPT_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPT_DIR))
+
+import guard  # noqa: E402
 
 
 def _default_repo_root() -> Path:
@@ -63,6 +71,7 @@ REQUIRED_FOUNDATION_FILES = [
     "core/rules/engineering-principles.md",
     "core/rules/context-handoff-protocol.md",
     "core/rules/human-approval-gates.md",
+    "core/rules/workflow-profiles.md",
     "core/rules/security-guardrails.md",
     "core/schemas/agent-role.schema.json",
     "core/schemas/skill-frontmatter.schema.json",
@@ -77,6 +86,9 @@ REQUIRED_FOUNDATION_FILES = [
     "scripts/preflight.py",
     "scripts/platform_capabilities.py",
     "scripts/readiness.py",
+    "scripts/review_diff.py",
+    "scripts/handoff.py",
+    "scripts/guard.py",
     "scripts/run_tests.py",
 ]
 
@@ -87,6 +99,7 @@ REQUIRED_CONSUMER_FILES = [
     "core/rules/engineering-principles.md",
     "core/rules/context-handoff-protocol.md",
     "core/rules/human-approval-gates.md",
+    "core/rules/workflow-profiles.md",
     "core/rules/security-guardrails.md",
     "core/schemas/agent-role.schema.json",
     "core/schemas/skill-frontmatter.schema.json",
@@ -102,7 +115,7 @@ CONSUMER_PLATFORM_FILES: Dict[str, List[str]] = {
         "AGENTS.md",
         ".agents/rules/framework-core.md",
         ".agents/skills.json",
-        "adapters/antigravity/hooks.json",
+        ".agents/hooks.json",
     ],
     "copilot": [
         "AGENTS.md",
@@ -110,6 +123,7 @@ CONSUMER_PLATFORM_FILES: Dict[str, List[str]] = {
         ".github/instructions/framework.instructions.md",
         ".github/prompts/grill-me.prompt.md",
         ".github/agents/code-reviewer.agent.md",
+        ".github/hooks/aief-guard.json",
     ],
     "claude-code": [
         "CLAUDE.md",
@@ -122,12 +136,15 @@ CONSUMER_PLATFORM_FILES: Dict[str, List[str]] = {
     "codex": [
         "AGENTS.md",
         ".codex/config.toml",
+        ".codex/hooks.json",
+        ".codex/agents/code-reviewer.toml",
     ],
     "gemini-cli": [
         "GEMINI.md",
         "AGENTS.md",
         ".gemini/settings.json",
         ".gemini/commands/workflow.toml",
+        ".gemini/agents/code-reviewer.md",
     ],
 }
 
@@ -230,15 +247,7 @@ VALID_SECURITY_SCOPES = {
     "network-external",
 }
 
-SECRET_PATTERNS = [
-    ("RSA_PRIVATE_KEY", re.compile(r"-----BEGIN RSA PRIVATE KEY-----")),
-    ("OPENSSH_PRIVATE_KEY", re.compile(r"-----BEGIN OPENSSH PRIVATE KEY-----")),
-    ("GITHUB_PAT", re.compile(r"ghp_[A-Za-z0-9]{36}")),
-    ("GITHUB_FINE_PAT", re.compile(r"github_pat_[A-Za-z0-9_]{82}")),
-    ("OPENAI_KEY", re.compile(r"sk-proj-[A-Za-z0-9_-]{40,}")),
-    ("ANTHROPIC_KEY", re.compile(r"sk-ant-api03-[A-Za-z0-9_-]{80,}")),
-    ("AWS_ACCESS_KEY", re.compile(r"AKIA[0-9A-Z]{16}")),
-]
+SECRET_PATTERNS = [(rule_id, re.compile(pattern)) for rule_id, pattern in guard.SECRET_PATTERNS]
 
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
 MD_LINK_RE = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
@@ -406,7 +415,7 @@ def _resolve_consumer_layout_with_state_error(root: Path) -> Tuple[Dict[str, str
             "agents_rel": ".aief/agents",
             "core_rel": ".aief/core",
             "scripts_rel": ".aief/scripts",
-            "hooks_rel": ".aief/adapters/antigravity/hooks.json",
+            "hooks_rel": ".agents/hooks.json",
             "workflows_rel": ".aief/workflows",
         }, state_err
     state_rel, state_err = _resolve_consumer_state_dir(root, "project.framework.json", ".framework-state")
@@ -421,7 +430,7 @@ def _resolve_consumer_layout_with_state_error(root: Path) -> Tuple[Dict[str, str
         "agents_rel": "agents",
         "core_rel": "core",
         "scripts_rel": "scripts",
-        "hooks_rel": "adapters/antigravity/hooks.json",
+        "hooks_rel": ".agents/hooks.json",
         "workflows_rel": "workflows",
     }, state_err
 
@@ -482,20 +491,6 @@ def check_required_files(root: Path, mode: str = "framework") -> List[str]:
     return errors
 
 
-TEXT_SUFFIXES: Set[str] = {
-    ".md",
-    ".json",
-    ".py",
-    ".csv",
-    ".cjs",
-    ".js",
-    ".ts",
-    ".txt",
-    ".yaml",
-    ".yml",
-    ".toml",
-    ".gitignore",
-}
 
 
 def _sha256_file(path: Path) -> str:
@@ -516,7 +511,7 @@ def _file_matches_locked_hash(path: Path, expected_sha256: object) -> bool:
         raw_bytes = path.read_bytes()
         if hashlib.sha256(raw_bytes).hexdigest() == target_hex:
             return True
-        if path.suffix.lower() in TEXT_SUFFIXES:
+        if b"\x00" not in raw_bytes:
             return hashlib.sha256(raw_bytes.replace(b"\r\n", b"\n")).hexdigest() == target_hex
         return False
 
@@ -973,6 +968,16 @@ def check_consumer_state(
     # 4. Consumer handoffs/*.json
     handoffs_dir = root / Path(state_rel) / "handoffs"
     if handoffs_dir.is_dir():
+        if str(SCRIPT_DIR) not in sys.path:
+            sys.path.insert(0, str(SCRIPT_DIR))
+        try:
+            import handoff  # noqa: E402
+
+            # Older packets describe finished work, whose files may have changed since; only the latest must hold.
+            latest = handoff.latest_packet(handoffs_dir)
+        except ImportError as exc:  # handoff.py needs compose.py: check the keys only
+            latest = None
+            warn_list.append(f"{state_rel}/handoffs: the files named in the latest packet were not checked ({exc})")
         for hf_path in sorted(handoffs_dir.glob("*.json")):
             rel = hf_path.relative_to(root).as_posix()
             try:
@@ -980,6 +985,11 @@ def check_consumer_state(
                 missing_hf = REQUIRED_HANDOFF_KEYS - set(hf.keys())
                 if missing_hf:
                     errors.append(f"{rel}: Missing required handoff keys: {sorted(missing_hf)}")
+                elif hf_path == latest:
+                    problems, changed = handoff.check_artifacts(root, hf)
+                    errors.extend(f"{rel}: {problem}; write it again with scripts/handoff.py" for problem in problems)
+                    if changed:
+                        warn_list.append(f"{rel}: changed after the handoff: {', '.join(changed)}")
             except Exception as exc:
                 errors.append(f"{rel}: Invalid JSON ({exc})")
 
@@ -1039,24 +1049,13 @@ def _is_jsonc_config(rel_path: str) -> bool:
     )
 
 
-WORKSPACE_SCAN_SKIP_DIRS: Set[str] = {
-    ".git",
-    "node_modules",
-    "graphify-out",
-    "dist",
-    ".angular",
-    "bin",
-    "obj",
-    "__pycache__",
-    ".venv",
-    "venv",
-}
+WORKSPACE_SCAN_SKIP_DIRS: Set[str] = guard.CACHE_DIRS | {".git", "graphify-out"}
 
 
 def _iter_workspace_files(root: Path, suffix: str | None = None) -> Iterator[Path]:
     """Yield workspace files while pruning skipped vendor/build directories before descending."""
     for dirpath, dirnames, filenames in os.walk(root):
-        dirnames[:] = sorted(d for d in dirnames if d not in WORKSPACE_SCAN_SKIP_DIRS)
+        dirnames[:] = sorted(d for d in dirnames if d.lower() not in WORKSPACE_SCAN_SKIP_DIRS)
         dir_p = Path(dirpath)
         for fn in sorted(filenames):
             if suffix is not None and not fn.lower().endswith(suffix):
@@ -1177,11 +1176,11 @@ def check_agents_frontmatter(root: Path, mode: str = "framework") -> List[str]:
         if not isinstance(phases, list) or not phases or not all(isinstance(p, int) and 1 <= p <= 15 for p in phases):
             errors.append(f"{rel}: 'phases' must be a non-empty list of integers between 1 and 15")
 
-        req_skills = meta.get("required_skills", [])
-        if isinstance(req_skills, list) and valid_skills:
-            for sk in req_skills:
+        for key in ("required_skills", "on_demand_skills"):
+            role_skills = meta.get(key, [])
+            for sk in role_skills if isinstance(role_skills, list) and valid_skills else []:
                 if str(sk) not in valid_skills:
-                    errors.append(f"{rel}: required_skills references uninstalled/unregistered skill '{sk}'")
+                    errors.append(f"{rel}: {key} references uninstalled/unregistered skill '{sk}'")
 
         targets = meta.get("delegation_targets", [])
         if isinstance(targets, list):
@@ -1244,6 +1243,10 @@ def check_skills_and_registry(root: Path, mode: str = "auto") -> List[str]:
                     discovered_skills.append(cand)
     else:
         discovered_skills = sorted(skills_dir.rglob("SKILL.md")) if skills_dir.exists() else []
+    # Official skills may ship nested SKILL.md files; those belong to the parent skill.
+    discovered_skills = [
+        p for p in discovered_skills if not any((a / "SKILL.md").is_file() for a in p.parent.parents)
+    ]
     if not discovered_skills and not (effective_mode == "consumer" and skills_list):
         errors.append(f"No SKILL.md files found under {skills_rel}/")
 
@@ -1254,6 +1257,12 @@ def check_skills_and_registry(root: Path, mode: str = "auto") -> List[str]:
         if not meta:
             errors.append(f"{rel}: Missing YAML frontmatter")
             continue
+        entry = registered_by_name.get(folder_name, {})
+        if entry.get("origin_type") == "official":
+            # Official files stay verbatim, so framework metadata lives in the registry instead.
+            if not meta.get("description"):
+                errors.append(f"{rel}: Missing frontmatter keys: ['description']")
+            meta = {**entry, "name": meta.get("name")}
         missing = REQUIRED_SKILL_KEYS - set(meta.keys())
         if missing:
             errors.append(f"{rel}: Missing frontmatter keys: {sorted(missing)}")
@@ -1311,6 +1320,15 @@ def check_skills_and_registry(root: Path, mode: str = "auto") -> List[str]:
             errors.append(f".agents/skills.json parse error: {exc}")
 
     return errors
+
+
+def check_skill_sources(root: Path) -> List[str]:
+    """Official skills must be identical to the originals pinned in skills/sources.json."""
+    if str(SCRIPT_DIR) not in sys.path:
+        sys.path.insert(0, str(SCRIPT_DIR))
+    import sync_skills  # noqa: E402 - framework repository only, not installed in consumers
+
+    return sync_skills.check_sources(root)
 
 
 def check_platform_capabilities(root: Path) -> List[str]:
@@ -1389,7 +1407,7 @@ CANONICAL_TOOL_IDS = {"read_file", "write_file", "edit_file", "run_command"}
 CLAUDE_READONLY_TOOLS = {"Read", "Glob", "Grep"}
 CLAUDE_WRITE_TOOLS = {"Write", "Edit", "Bash"}
 COPILOT_READONLY_TOOLS = {"read", "search"}
-COPILOT_WRITE_TOOLS = {"edit", "terminal"}
+COPILOT_WRITE_TOOLS = {"edit", "execute"}
 CLAUDE_SETTINGS_ALLOWED_KEYS = {
     "$schema",
     "permissions",
@@ -1567,12 +1585,15 @@ def check_m9_agent_and_settings_contracts(
             else:
                 if "description" in gs_data:
                     _emit(f"{rel_gs}: unsupported top-level 'description' metadata key")
-                ctx_names = gs_data.get("contextFileName")
+                if "contextFileName" in gs_data:
+                    warn_list.append(f"{rel_gs}: 'contextFileName' is no longer read by Gemini CLI; use 'context': {{'fileName': [...]}}")
+                context = gs_data.get("context")
+                ctx_names = context.get("fileName") if isinstance(context, dict) else context
                 if ctx_names is not None and not (
                     isinstance(ctx_names, str)
                     or (isinstance(ctx_names, list) and all(isinstance(x, str) for x in ctx_names))
                 ):
-                    _emit(f"{rel_gs}: 'contextFileName' must be a string or list of strings")
+                    _emit(f"{rel_gs}: 'context.fileName' must be a string or list of strings")
         except Exception as exc:
             _emit(f"{rel_gs}: invalid JSON ({exc})")
 
@@ -1592,6 +1613,17 @@ def check_m9_agent_and_settings_contracts(
                 tomllib.loads(codex_toml.read_text(encoding="utf-8"))
             except Exception as exc:
                 _emit(f"{rel_ct}: invalid TOML ({exc})")
+
+        codex_agents_dir = root / "adapters" / "codex" / "agents" if mode == "framework" else root / ".codex" / "agents"
+        for toml_path in sorted(codex_agents_dir.glob("*.toml")):
+            rel_ca = toml_path.relative_to(root).as_posix()
+            try:
+                codex_agent = tomllib.loads(toml_path.read_text(encoding="utf-8"))
+                for key in ("name", "description", "developer_instructions"):
+                    if not str(codex_agent.get(key) or "").strip():
+                        _emit(f"{rel_ca}: Codex agent missing '{key}'")
+            except Exception as exc:
+                _emit(f"{rel_ca}: invalid TOML ({exc})")
 
         gemini_cmd_dir = (
             root / "adapters" / "gemini-cli" / "commands"
@@ -1652,14 +1684,12 @@ def check_adapter_sync(
 
     for plat in enabled_platforms:
         for req_rel in CONSUMER_PLATFORM_FILES.get(plat, []):
-            effective_req = lp["hooks_rel"] if req_rel == "adapters/antigravity/hooks.json" else req_rel
-            if reviewer_disabled and effective_req in {
-                ".github/agents/code-reviewer.agent.md",
-                ".claude/agents/framework-code-reviewer.md",
-            }:
+            if reviewer_disabled and "code-reviewer." in req_rel:
                 continue
-            if not (root / Path(effective_req)).exists():
-                errors.append(f"Missing consumer adapter file for platform '{plat}': {effective_req}")
+            if "hooks" in disabled_mechs and req_rel in {".agents/hooks.json", ".codex/hooks.json", ".github/hooks/aief-guard.json"}:
+                continue
+            if not (root / Path(req_rel)).exists():
+                errors.append(f"Missing consumer adapter file for platform '{plat}': {req_rel}")
 
     errors.extend(check_consumer_adapter_references(root, warnings=warnings))
     errors.extend(check_m9_agent_and_settings_contracts(root, mode="consumer", warnings=warnings))
@@ -1707,6 +1737,23 @@ def check_markdown_links(root: Path, mode: str = "auto") -> List[str]:
         if isinstance(disabled_ctrl, dict):
             disabled_skills = set(str(s) for s in disabled_ctrl.get("skills", set()))
 
+    official_skill_roots: Tuple[str, ...] = ()
+    if effective_mode == "consumer":
+        try:
+            reg_path = root / Path(resolve_consumer_layout_paths(root)["skills_rel"]) / "registry.json"
+            official = [s for s in json.loads(reg_path.read_text(encoding="utf-8"))["skills"] if s.get("origin_type") == "official"]
+        except (OSError, ValueError, KeyError):
+            official = []  # reported by check_skills_and_registry
+        official_skill_roots = tuple(
+            prefix
+            for s in official
+            for prefix in (
+                f".agents/skills/{s['name']}/",
+                f".claude/skills/{s['name']}/",
+                f"{str(s['path']).rsplit('/', 1)[0]}/",
+            )
+        )
+
     disabled_skill_target_re = re.compile(
         r"^(?:\.agents/skills/|\.claude/skills/|\.aief/skills/(?:core|optional/[^/]+)/|skills/(?:core|optional/[^/]+)/)([^/]+)/"
     )
@@ -1717,6 +1764,8 @@ def check_markdown_links(root: Path, mode: str = "auto") -> List[str]:
             continue
         seen.add(md_path)
         rel_source = md_path.relative_to(root).as_posix()
+        if rel_source.startswith(official_skill_roots):
+            continue  # verbatim third-party text: its links are not ours to fix
         text_no_code = FENCED_CODE_RE.sub("", md_path.read_text(encoding="utf-8"))
         for match in MD_LINK_RE.finditer(text_no_code):
             target_raw = match.group(1).strip()
@@ -1749,8 +1798,45 @@ def check_markdown_links(root: Path, mode: str = "auto") -> List[str]:
     return errors
 
 
-def check_secrets(root: Path) -> List[str]:
+def _git_paths(root: Path, *args: str) -> List[str] | None:
+    """Run a git command that lists paths, NUL-separated and relative to root. None when it fails."""
+    try:
+        proc = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=False, timeout=60)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    return [p for p in proc.stdout.decode("utf-8", "replace").split("\0") if p] if proc.returncode == 0 else None
+
+
+def secret_scan_files(root: Path, full_scan: bool = False) -> Tuple[List[Path], str]:
+    """Choose the files to scan for secrets, and say which ones they are.
+
+    Locally: what is not on the upstream branch yet (or not committed, without an upstream), plus new files.
+    In CI or with full_scan: every file that Git does not ignore. Outside Git: every file except build folders.
+    """
+    new_files = _git_paths(root, "ls-files", "--others", "--exclude-standard", "-z")
+    # `check-ignore` succeeds when the outer repository ignores this folder: its Git data says nothing about it.
+    if new_files is None or _git_paths(root, "check-ignore", "-q", ".") is not None:
+        return list(_iter_workspace_files(root)), "all files (no Git repository)"
+    changed = None
+    if not full_scan:
+        for base in ("@{upstream}", "HEAD"):
+            changed = _git_paths(root, "diff", "--name-only", "--relative", "--diff-filter=d", "-z", base)
+            if changed is not None:
+                break
+    scope = "all files tracked by Git and new ones"
+    if changed is None:
+        changed = _git_paths(root, "ls-files", "--cached", "-z") or []
+    else:
+        scope = "only changed and new files; CI scans everything, --full-scan does it here"
+    files = [root / rel for rel in sorted({*changed, *new_files})]
+    return [f for f in files if f.is_file() and not f.is_symlink()], scope
+
+
+def check_secrets(root: Path, full_scan: bool = False, info: List[str] | None = None) -> List[str]:
     errors: List[str] = []
+    files, scope = secret_scan_files(root, full_scan or bool(os.environ.get("CI")))
+    if info is not None:
+        info.append(f"Secret scan: {len(files)} file(s), {scope}.")
     exempt_rel_paths = {
         "security/pre-commit-secrets.md",
         "scripts/validate.py",
@@ -1758,7 +1844,7 @@ def check_secrets(root: Path) -> List[str]:
         ".aief/scripts/validate.py",
         "tests/test_framework.py",
     }
-    for file_path in _iter_workspace_files(root):
+    for file_path in files:
         rel = file_path.relative_to(root).as_posix()
         if rel in exempt_rel_paths:
             continue
@@ -1776,6 +1862,7 @@ def run_validation_full(
     root: Path,
     mode: str = "auto",
     home_dir: Path | None = None,
+    full_scan: bool = False,
 ) -> Tuple[bool, Dict[str, List[str]], List[str], List[str]]:
     effective_mode = detect_validation_mode(root) if mode == "auto" else mode
     if effective_mode not in {"framework", "consumer"}:
@@ -1790,10 +1877,11 @@ def run_validation_full(
         "skills_and_registry": check_skills_and_registry(root, mode=effective_mode),
         "adapter_sync": check_adapter_sync(root, mode=effective_mode, warnings=warnings),
         "markdown_links": check_markdown_links(root, mode=effective_mode),
-        "secret_scan": check_secrets(root),
+        "secret_scan": check_secrets(root, full_scan, info),
     }
     if effective_mode == "framework":
         report["platform_capabilities"] = check_platform_capabilities(root)
+        report["skill_sources"] = check_skill_sources(root)
     if effective_mode == "consumer":
         report["consumer_state"] = check_consumer_state(
             root, warnings=warnings, info=info, home_dir=home_dir
@@ -1827,11 +1915,16 @@ def main(argv: List[str] | None = None) -> int:
         help="Validation mode: framework (upstream repo), consumer (bootstrapped project), or auto",
     )
     parser.add_argument("--json", action="store_true", help="Emit validation report as JSON")
+    parser.add_argument(
+        "--full-scan",
+        action="store_true",
+        help="Look for secrets in the whole repository, not only in changed files (always so when the CI variable is set)",
+    )
     args = parser.parse_args(argv)
 
     root = args.root.resolve()
     effective_mode = detect_validation_mode(root) if args.mode == "auto" else args.mode
-    passed, report, warnings, info = run_validation_full(root, mode=effective_mode)
+    passed, report, warnings, info = run_validation_full(root, mode=effective_mode, full_scan=args.full_scan)
     total_errors = sum(len(v) for v in report.values())
 
     if args.json:

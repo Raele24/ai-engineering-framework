@@ -18,6 +18,7 @@
 ---
 
 ## 2. Edge Cases & Negative Scenarios
+Keep only the cases this code handles differently. No tests for layout, style, or markup.
 - [ ] Empty / null / missing required inputs
 - [ ] Boundary values (`0`, `-1`, `MAX_INT`, oversized payloads)
 - [ ] Path traversal / special characters / Windows vs. POSIX separators

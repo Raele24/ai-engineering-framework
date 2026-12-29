@@ -12,6 +12,7 @@ or imported directly by `scripts/bootstrap.py`. Pure Python standard library.
 from __future__ import annotations
 
 import argparse
+from dataclasses import dataclass
 import hashlib
 import json
 import os
@@ -23,9 +24,13 @@ import sys
 from typing import Dict, Iterable, List, Set, Tuple
 
 SCRIPT_DIR = Path(__file__).resolve().parent
+if SCRIPT_DIR.parent.name == ".aief":
+    # Consumer installs: a __pycache__ here would outlive a switch to a branch without .aief/.gitignore.
+    sys.dont_write_bytecode = True
 if str(SCRIPT_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPT_DIR))
 
+import guard  # noqa: E402
 import platform_capabilities  # noqa: E402
 
 def _default_repo_root() -> Path:
@@ -56,7 +61,8 @@ FRAMEWORK_ASSET_SUBDIRS: Tuple[str, ...] = (
 DEFAULT_INJECTION_MODE = "inline"
 DEFAULT_INLINE_MAX_BYTES = 16384
 MAX_INLINE_BYTES_CAP = 65536
-FRAMEWORK_VERSION = "0.7.3"
+CODEX_DOC_MAX_BYTES = 32768  # Codex cuts AGENTS.md beyond this size (default of project_doc_max_bytes)
+FRAMEWORK_VERSION = "0.8.0"
 LOCKFILE_NAME = ISOLATED_LOCK_REL
 LOCKFILE_SCHEMA_VERSION = "2.0.0"
 
@@ -76,9 +82,9 @@ def resolve_consumer_layout(root: Path, force_layout: str | None = None) -> Dict
             "lock_rel": LEGACY_LOCK_REL,
             "state_rel": LEGACY_STATE_REL,
             "overlay_default": LEGACY_OVERLAY_DIR,
-            "hooks_rel": "adapters/antigravity/hooks.json",
+            "hooks_rel": ".agents/hooks.json",
             "agy_skills_rel": "adapters/antigravity/skills.json",
-            "agy_mcp_rel": "adapters/antigravity/mcp_config.json",
+            "agy_mcp_rel": ".agents/mcp_config.json",
             "compose_cmd": "python scripts/compose.py",
             "validate_cmd": "python scripts/validate.py --mode consumer",
         }
@@ -89,28 +95,14 @@ def resolve_consumer_layout(root: Path, force_layout: str | None = None) -> Dict
         "lock_rel": ISOLATED_LOCK_REL,
         "state_rel": ISOLATED_STATE_REL,
         "overlay_default": DEFAULT_OVERLAY_DIR,
-        "hooks_rel": f"{AIEF_DIR}/adapters/antigravity/hooks.json",
+        "hooks_rel": ".agents/hooks.json",
         "agy_skills_rel": f"{AIEF_DIR}/adapters/antigravity/skills.json",
-        "agy_mcp_rel": f"{AIEF_DIR}/adapters/antigravity/mcp_config.json",
+        "agy_mcp_rel": ".agents/mcp_config.json",
         "compose_cmd": f"python {AIEF_DIR}/scripts/compose.py",
         "validate_cmd": f"python {AIEF_DIR}/scripts/validate.py --mode consumer",
     }
 
 SUPPORTED_PROJECTION_ROOTS: Set[str] = {".agents/skills", ".claude/skills"}
-TEXT_SUFFIXES: Set[str] = {
-    ".md",
-    ".json",
-    ".py",
-    ".csv",
-    ".cjs",
-    ".js",
-    ".ts",
-    ".txt",
-    ".yaml",
-    ".yml",
-    ".toml",
-    ".gitignore",
-}
 
 VALID_OWNERSHIP_CLASSES: Set[str] = {
     "framework_managed",
@@ -127,34 +119,42 @@ VALID_OWNERSHIP_CLASSES: Set[str] = {
 
 RESERVED_PROMPT_SLUGS: Set[str] = {"grill-me", "validate-framework", "workflow"}
 MCP_SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
-MCP_SECRET_PATTERNS: Tuple[Tuple[str, re.Pattern[str]], ...] = (
-    ("PRIVATE_KEY_HEADER", re.compile(r"-----BEGIN (?:RSA|OPENSSH|EC|DSA) PRIVATE KEY-----")),
-    ("GITHUB_PAT", re.compile(r"ghp_[A-Za-z0-9]{36}")),
-    ("GITHUB_FINE_PAT", re.compile(r"github_pat_[A-Za-z0-9_]{82}")),
-    ("OPENAI_KEY", re.compile(r"sk-proj-[A-Za-z0-9_-]{40,}")),
-    ("ANTHROPIC_KEY", re.compile(r"sk-ant-api03-[A-Za-z0-9_-]{80,}")),
-    ("AWS_ACCESS_KEY", re.compile(r"AKIA[0-9A-Z]{16}")),
-)
-
 VALID_GATES: Tuple[str, ...] = (
     "Gate-01a",
     "Gate-01b",
+    "Gate-Design",
     "Gate-02",
     "Gate-03",
     "Gate-Sec",
     "Gate-04",
     "Gate-05",
 )
-VALID_MECHANISMS: Set[str] = {"tdd", "handoffs", "graphify", "code-review"}
+VALID_MECHANISMS: Set[str] = {"tdd", "handoffs", "graphify", "code-review", "delegation", "hooks"}
+
+# What each workflow profile runs; the rules behind it are in core/rules/workflow-profiles.md.
+PROFILE_PHASES: Dict[str, Set[int]] = {
+    "hotfix": {9, 10, 13},
+    "standard": {2, 3, 5, 6, 9, 10, 11, 13, 14},
+    "full": set(range(1, 16)),
+}
+PROFILE_GATES: Dict[str, Set[str]] = {
+    "hotfix": {"Gate-02", "Gate-Sec", "Gate-04", "Gate-05"},
+    "standard": {"Gate-01b", "Gate-Design", "Gate-02", "Gate-Sec", "Gate-04", "Gate-05"},
+    "full": set(VALID_GATES),
+}
+RISK_AREAS = "authentication or permissions, stored or personal data, payments, security, public APIs"
+LANGUAGE_CODE_RE = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
+MULTILINGUAL_SKILL = "multilingual-ui"
 ALL_PLATFORMS: Tuple[str, ...] = ("antigravity", "copilot", "claude-code", "codex", "gemini-cli")
 
 FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
 INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
 MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
+EXTERNAL_LINK_PREFIXES = ("http://", "https://", "mailto:", "#", "file://", "customization://", "conversation://")
 FRONTMATTER_RE = re.compile(r"\A---\n(.*?)\n---\n", re.DOTALL)
-REQUIRED_SKILLS_LINE_RE = re.compile(r"^(required_skills:\s*\[)([^\]]*)(\]\s*)$", re.MULTILINE)
+ROLE_SKILLS_LINE_RE = re.compile(r"^((?:required|on_demand)_skills:\s*\[)([^\]]*)(\]\s*)$", re.MULTILINE)
 CONSUMER_ASSET_REF_RE = re.compile(
-    r"(?<![A-Za-z0-9_./-])(core/schemas/|templates/|scripts/(?:validate|compose|preflight|readiness)\.py)"
+    r"(?<![A-Za-z0-9_./-])(core/schemas/|templates/|scripts/(?:validate|compose|preflight|readiness|review_diff|handoff|guard)\.py)"
 )
 CONSUMER_PREFLIGHT_DOC_RE = re.compile(r"(?<![A-Za-z0-9_./-])docs/ENVIRONMENT_PREFLIGHT\.md")
 CONSUMER_LEGACY_CONFIG_RE = re.compile(r"(?<![A-Za-z0-9_./-])project\.framework\.json")
@@ -197,17 +197,20 @@ def sha256_file(path: Path) -> str:
     return sha256_bytes(path.read_bytes())
 
 
+def normalize_newlines(data: bytes) -> bytes:
+    """Convert CRLF to LF, leaving binary data (recognised by a NUL byte, as Git does) unchanged."""
+    return data if b"\x00" in data else data.replace(b"\r\n", b"\n")
+
+
 def file_matches_locked_hash(path: Path, expected_sha256: object) -> bool:
-    """Return True if path matches expected SHA-256 (or LF-normalized SHA-256 for text files)."""
+    """Return True if path matches expected SHA-256, also when Git checked it out with CRLF line endings."""
     if not isinstance(expected_sha256, str) or not expected_sha256:
         return False
     target_hex = expected_sha256.lower()
     raw_bytes = path.read_bytes()
     if sha256_bytes(raw_bytes) == target_hex:
         return True
-    if path.suffix.lower() in TEXT_SUFFIXES:
-        return sha256_bytes(raw_bytes.replace(b"\r\n", b"\n")) == target_hex
-    return False
+    return sha256_bytes(normalize_newlines(raw_bytes)) == target_hex
 
 
 def validate_safe_rel_path(rel_path: str, label: str = "path") -> str:
@@ -289,12 +292,7 @@ def atomic_write_bytes(target_path: Path, data: bytes) -> None:
 
 
 def read_normalized_text_bytes(src: Path) -> bytes:
-    if src.suffix.lower() in TEXT_SUFFIXES:
-        try:
-            return src.read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8")
-        except UnicodeDecodeError:
-            return src.read_bytes()
-    return src.read_bytes()
+    return normalize_newlines(src.read_bytes())
 
 
 def parse_simple_frontmatter(markdown_text: str) -> Tuple[Dict[str, object], str]:
@@ -376,7 +374,7 @@ def rewrite_markdown_relative_links(
         raw_target = match.group(2).strip()
         if (
             not raw_target
-            or raw_target.startswith(("http://", "https://", "mailto:", "#", "/", "file://", "customization://", "conversation://"))
+            or raw_target.startswith((*EXTERNAL_LINK_PREFIXES, "/"))
             or re.match(r"^[A-Za-z]:[/\\]", raw_target)
         ):
             return match.group(0)
@@ -420,24 +418,21 @@ def rewrite_markdown_relative_links(
 
 
 def verify_projected_markdown_links(dst_rel_path: str, markdown_text: str, available_targets: Set[str]) -> None:
-    """Verify relative links inside projected Markdown remain inside consumer root."""
-    stripped = FENCED_CODE_RE.sub("", markdown_text)
-    stripped = INLINE_CODE_RE.sub("", stripped)
+    """Verify that relative links in a projected Markdown file stay in the project and point to files that will exist."""
+    stripped = INLINE_CODE_RE.sub("", FENCED_CODE_RE.sub("", markdown_text))
     dst_dir = posixpath.dirname(dst_rel_path) or "."
     for match in MD_LINK_RE.finditer(stripped):
         raw_target = match.group(2).strip()
-        if not raw_target or raw_target.startswith(("http://", "https://", "mailto:", "#", "file://")):
-            continue
         target_clean = raw_target.split("#", 1)[0].strip()
-        if not target_clean:
+        if not target_clean or raw_target.startswith(EXTERNAL_LINK_PREFIXES):
             continue
+        if target_clean.startswith("/") or WINDOWS_DRIVE_RE.match(target_clean):
+            raise BootstrapSecurityError(f"Projected file '{dst_rel_path}' has an absolute link: '{raw_target}'")
         joined = posixpath.normpath(posixpath.join(dst_dir, target_clean))
         if joined == ".." or joined.startswith("../"):
             raise BootstrapSecurityError(f"Projected file '{dst_rel_path}' link escapes consumer root: '{raw_target}'")
         if joined not in available_targets:
-            raise BootstrapSecurityError(
-                f"Projected file '{dst_rel_path}' references missing target '{joined}' (from '{raw_target}')"
-            )
+            raise ValueError(f"Projected file '{dst_rel_path}' references missing target '{joined}' (from '{raw_target}')")
 
 
 def resolve_platform_projection_roots(
@@ -498,9 +493,63 @@ def build_initial_manifest_payload(
         "current_phase": 1,
         "current_phase_slug": "01-discovery",
         "status": "bootstrapped",
-        "active_gate": "Gate-01a",
+        "active_gate": "Gate-01a" if workflow_profile == "full" else "Gate-01b",
         "completed_phases": [],
     }
+
+
+SELF_IGNORING_GITIGNORE = b"# Local files: ignored on every branch, even where .aief/.gitignore does not exist\n*\n"
+
+
+def missing_self_ignores(target_dir: Path, state_rel: str) -> List[str]:
+    """Return the .gitignore files to add inside untracked .aief folders so they stay ignored on any branch."""
+    wanted = [state_rel] if state_rel == ISOLATED_STATE_REL else []
+    if (target_dir / ".aief" / "scripts" / "__pycache__").is_dir():
+        wanted.append(".aief/scripts/__pycache__")
+    return [f"{rel}/.gitignore" for rel in wanted if not (target_dir / Path(rel) / ".gitignore").exists()]
+
+
+# Files each platform reads once per session; changing them needs a new session.
+SESSION_FILES: Dict[str, Tuple[Tuple[str, ...], str]] = {
+    "claude-code": (("AGENTS.md", "CLAUDE.md", ".claude/", ".mcp.json"), "Claude Code: start a new session"),
+    "copilot": (
+        ("AGENTS.md", ".github/", ".vscode/mcp.json", ".agents/skills/"),
+        "Copilot: run 'Developer: Reload Window' in VS Code, then open a new chat",
+    ),
+    "codex": (
+        ("AGENTS.md", ".codex/", ".agents/skills/"),
+        "Codex: start a new session, then type /hooks and approve the framework hook if it is new or changed",
+    ),
+    "gemini-cli": (("AGENTS.md", "GEMINI.md", ".gemini/", ".agents/skills/"), "Gemini CLI: close it and start it again"),
+    "antigravity": (("AGENTS.md", "GEMINI.md", ".agents/"), "Antigravity: restart the IDE, then open a new conversation"),
+}
+
+
+def restart_notes(changed_paths: Iterable[str], platforms: Iterable[str]) -> List[str]:
+    """Return one restart hint per enabled platform whose session files changed."""
+    changed = list(changed_paths)
+    return [
+        SESSION_FILES[plat][1]
+        for plat in platforms
+        if plat in SESSION_FILES and any(rel.startswith(SESSION_FILES[plat][0]) for rel in changed)
+    ]
+
+
+def print_change_notes(summary: Dict[str, object], platforms: Iterable[str], dry_run: bool) -> None:
+    """Name the files left untouched and say which tools must be restarted."""
+    skipped = [str(rel) for rel in summary.get("skipped_modified", [])]  # type: ignore[union-attr]
+    if skipped:
+        print("\n  Left as they are because you changed them (framework updates not applied):")
+        for rel in skipped[:15]:
+            print(f"    - {rel}")
+        if len(skipped) > 15:
+            print(f"    - ... and {len(skipped) - 15} more")
+    changed = [str(rel) for key in ("created", "updated", "pruned") for rel in summary.get(key, [])]  # type: ignore[union-attr]
+    notes = [] if dry_run else restart_notes(changed, platforms)
+    if notes:
+        print("\n  RESTART NEEDED: open sessions still use the old instructions.")
+        for note in notes:
+            print(f"    - {note}")
 
 
 def ensure_consumer_state(
@@ -530,9 +579,14 @@ def ensure_consumer_state(
     if manifest_missing:
         initialized.append(manifest_rel)
 
+    self_ignores = missing_self_ignores(target_dir, state_rel)
+    initialized.extend(self_ignores)
+
     if not dry_run:
         for dir_path in missing_dirs:
             dir_path.mkdir(parents=True, exist_ok=True)
+        for rel in self_ignores:
+            atomic_write_bytes(assert_safe_target_path(target_dir, rel, label="state gitignore"), SELF_IGNORING_GITIGNORE)
         if manifest_missing:
             project_name = str(cfg.get("projectName") or target_dir.name).strip() or target_dir.name
             fw_version = (
@@ -569,6 +623,21 @@ def rewrite_consumer_state_and_asset_refs(
     return rewritten
 
 
+# Skills renamed to match their official name; keeps older disabled.skills entries working.
+RENAMED_SKILLS: Dict[str, str] = {
+    "taste-skill": "design-taste-frontend",
+    "brand-strategy": "brand",
+    "grill-me": "requirements-interview",
+    "agent-browser": "browser-verification",
+    "web-design-guidelines": "web-ui-standards",
+    "canvas-design": "design-tokens",
+}
+
+
+# Skills useful to one stack only: a project that declares its stacks gets them only when that stack is there.
+STACK_SKILLS: Dict[str, str] = {"angular-developer": "node-angular", "angular-new-app": "node-angular"}
+
+
 def normalize_project_controls(
     config_data: Dict[str, object] | None,
     default_overlay_dir: str = DEFAULT_OVERLAY_DIR,
@@ -579,6 +648,12 @@ def normalize_project_controls(
     disabled_obj = raw_disabled if isinstance(raw_disabled, dict) else {}
 
     disabled_skills = {str(x).strip() for x in disabled_obj.get("skills", []) if str(x).strip()}
+    disabled_skills |= {RENAMED_SKILLS[name] for name in disabled_skills if name in RENAMED_SKILLS}
+    if not is_multilingual(cfg):
+        disabled_skills.add(MULTILINGUAL_SKILL)  # loaded only by projects with more than one interface language
+    stacks = cfg.get("stacks")
+    if isinstance(stacks, list) and stacks:
+        disabled_skills |= {skill for skill, stack in STACK_SKILLS.items() if stack not in stacks}
     disabled_agents = {str(x).strip() for x in disabled_obj.get("agents", []) if str(x).strip()}
     disabled_phases = {int(x) for x in disabled_obj.get("phases", []) if isinstance(x, int)}
     disabled_gates = {str(x).strip() for x in disabled_obj.get("gates", []) if str(x).strip()}
@@ -628,6 +703,46 @@ def normalize_project_controls(
     }
 
 
+def normalize_language(raw: object) -> Dict[str, object] | None:
+    """Return {interface: [codes], code, docs}, or None when the project has not chosen its languages yet."""
+    if raw is None:
+        return None
+    if not isinstance(raw, dict):
+        raise ValueError("config 'language' must be an object with interface, code and docs")
+    interface = raw.get("interface")
+    codes = [interface] if isinstance(interface, str) else interface
+    if not isinstance(codes, list) or not codes:
+        raise ValueError("language.interface needs at least one language code, for example [\"it\"]")
+    result: Dict[str, object] = {"interface": codes, "code": raw.get("code"), "docs": raw.get("docs")}
+    for value in [*codes, result["code"], result["docs"]]:
+        if not isinstance(value, str) or not LANGUAGE_CODE_RE.match(value):
+            raise ValueError(f"Invalid language code {value!r}: use codes such as it, en, pt-BR")
+    return result
+
+
+def is_multilingual(cfg: Dict[str, object]) -> bool:
+    language = normalize_language(cfg.get("language"))
+    return language is not None and len(set(language["interface"])) > 1  # type: ignore[arg-type]
+
+
+def _language_bullet(cfg: Dict[str, object], config_rel: str, compose_cmd: str) -> str:
+    language = normalize_language(cfg.get("language"))
+    if language is None:
+        return (
+            "- **Project Language: NOT SET.** Before the first change, ask the user which languages to use for the interface "
+            "(more than one makes the project multilingual), for code and comments, and for documents. Save the answer in "
+            f"`{config_rel}` as `\"language\": {{\"interface\": [\"it\"], \"code\": \"en\", \"docs\": \"it\"}}`, then run `{compose_cmd}`."
+        )
+    codes: List[str] = language["interface"]  # type: ignore[assignment]
+    interface = f"`{codes[0]}`"
+    if is_multilingual(cfg):
+        interface += f" (main), translated into {', '.join(f'`{c}`' for c in codes[1:])}; read the `{MULTILINGUAL_SKILL}` skill before writing interface text"
+    return (
+        f"- **Project Language:** Interface {interface}. Identifiers and comments `{language['code']}`. "
+        f"Documents `{language['docs']}`. Every agent and subagent keeps to these."
+    )
+
+
 def _strip_html_comments(markdown_text: str) -> str:
     return re.sub(r"<!--.*?-->", "", markdown_text, flags=re.DOTALL).strip()
 
@@ -640,8 +755,8 @@ def _is_placeholder_instructions(markdown_text: str) -> bool:
 
 def _scan_for_secrets(text: str, source_label: str) -> None:
     """Reject literal secrets matching framework patterns inside custom MCP/overlay files."""
-    for rule_id, regex in MCP_SECRET_PATTERNS:
-        if regex.search(text):
+    for rule_id, pattern in guard.SECRET_PATTERNS:
+        if re.search(pattern, text):
             raise BootstrapSecurityError(
                 f"Literal secret rejected in {source_label} matching rule '{rule_id}'; use ${{ENV_VAR}} placeholders instead"
             )
@@ -669,6 +784,39 @@ def _toml_value(val: object) -> str:
     return _toml_str(str(val))
 
 
+ENV_REF_RE = re.compile(r"\$\{(\w+)\}")
+
+
+def _codex_mcp_lines(name: str, cfg: Dict[str, object]) -> List[str]:
+    """Codex does not expand ${VAR}: it wants the names of the variables in dedicated keys."""
+    env_vars: List[str] = []
+    tables: Dict[str, Dict[str, object]] = {"env": {}, "http_headers": {}, "env_http_headers": {}}
+    scalars = {k: cfg[k] for k in ("command", "args", "url", "cwd") if cfg.get(k) is not None}
+    for key, value in sorted((cfg.get("env") or {}).items()):  # type: ignore[union-attr]
+        ref = ENV_REF_RE.fullmatch(str(value))
+        if ref and ref.group(1) == key:
+            env_vars.append(key)
+        else:
+            tables["env"][key] = value
+    for key, value in sorted((cfg.get("headers") or {}).items()):  # type: ignore[union-attr]
+        ref = ENV_REF_RE.fullmatch(str(value))
+        bearer = re.fullmatch(r"Bearer \$\{(\w+)\}", str(value))
+        if bearer and key.lower() == "authorization":
+            scalars["bearer_token_env_var"] = bearer.group(1)
+        elif ref:
+            tables["env_http_headers"][key] = ref.group(1)
+        else:
+            tables["http_headers"][key] = value
+    if env_vars:
+        scalars["env_vars"] = env_vars
+    section = f"mcp_servers.{_toml_key(name)}"
+    lines = ["", f"[{section}]", *(f"{k} = {_toml_value(v)}" for k, v in scalars.items())]
+    for table, values in tables.items():
+        if values:
+            lines += ["", f"[{section}.{table}]", *(f"{_toml_key(str(k))} = {_toml_value(v)}" for k, v in values.items())]
+    return lines
+
+
 def _build_codex_config_toml(digest: str, mcp_servers: Dict[str, Dict[str, object]]) -> str:
     lines = [
         f"# AUTO-GENERATED CONSUMER ADAPTER | Canonical Digest: {digest}",
@@ -678,37 +826,133 @@ def _build_codex_config_toml(digest: str, mcp_servers: Dict[str, Dict[str, objec
         'sandbox_mode = "workspace-write"',
     ]
     for srv_name in sorted(mcp_servers.keys()):
-        cfg = mcp_servers[srv_name]
-        lines.append("")
-        tkey = _toml_key(srv_name)
-        lines.append(f"[mcp_servers.{tkey}]")
-        for scalar_key in ("command", "args", "url", "cwd", "type", "enabled"):
-            if scalar_key in cfg and cfg[scalar_key] is not None:
-                lines.append(f"{scalar_key} = {_toml_value(cfg[scalar_key])}")
-        for table_key in ("env", "headers"):
-            tbl = cfg.get(table_key)
-            if isinstance(tbl, dict) and tbl:
-                lines.append("")
-                lines.append(f"[mcp_servers.{tkey}.{table_key}]")
-                for k in sorted(tbl.keys()):
-                    lines.append(f"{_toml_key(str(k))} = {_toml_value(tbl[k])}")
+        lines += _codex_mcp_lines(srv_name, mcp_servers[srv_name])
     return "\n".join(lines).rstrip() + "\n"
 
 
-def _build_copilot_mcp_json(mcp_servers: Dict[str, Dict[str, object]]) -> str:
+def _mcp_servers_for(platform: str, mcp_servers: Dict[str, Dict[str, object]]) -> Dict[str, Dict[str, object]]:
+    """Write remote servers with the key that each platform reads; local (stdio) servers are the same everywhere."""
     servers: Dict[str, Dict[str, object]] = {}
-    for srv_name in sorted(mcp_servers.keys()):
-        raw_cfg = mcp_servers[srv_name]
-        entry = dict(raw_cfg)
-        if "type" not in entry:
-            entry["type"] = "stdio" if "command" in entry else ("http" if "url" in entry else "stdio")
-        servers[srv_name] = entry
-    return json.dumps({"servers": servers}, indent=2) + "\n"
+    for name in sorted(mcp_servers):
+        entry = dict(mcp_servers[name])
+        if platform == "copilot":
+            entry.setdefault("type", "stdio" if "command" in entry else "http")
+            entry = json.loads(ENV_REF_RE.sub(r"${env:\1}", json.dumps(entry)))
+        elif "url" in entry:
+            transport = entry.pop("type", "http")
+            if platform == "claude-code":
+                entry["type"] = transport
+            elif platform == "antigravity":
+                entry["serverUrl"] = entry.pop("url")
+            elif platform == "gemini-cli" and transport != "sse":
+                entry["httpUrl"] = entry.pop("url")
+        servers[name] = entry
+    return servers
 
 
-def _build_standard_mcp_json(mcp_servers: Dict[str, Dict[str, object]]) -> str:
-    ordered = {k: dict(mcp_servers[k]) for k in sorted(mcp_servers.keys())}
-    return json.dumps({"mcpServers": ordered}, indent=2) + "\n"
+def _build_mcp_json(platform: str, mcp_servers: Dict[str, Dict[str, object]]) -> str:
+    key = "servers" if platform == "copilot" else "mcpServers"
+    return json.dumps({key: _mcp_servers_for(platform, mcp_servers)}, indent=2) + "\n"
+
+
+def guard_command(fw_prefix: str, python: str = "python", args: str = "") -> str:
+    """Command that runs scripts/guard.py from any folder of the project, in sh, PowerShell, and cmd.exe alike.
+
+    The script is looked for from the current folder upwards. If it is missing nothing happens: running a missing
+    file directly makes Python exit with code 2, which several platforms read as "block every command".
+    """
+    code = (
+        "import os,pathlib,runpy;p=pathlib.Path(os.environ.get('CLAUDE_PROJECT_DIR') or '.').resolve();"
+        f"g=[f for d in (p,*p.parents) for f in [d/'{fw_prefix}scripts/guard.py'] if f.is_file()];"
+        "g and runpy.run_path(str(g[0]),run_name='__main__')"
+    )
+    return f'{python} -I -c "{code}"' + (f" {args}" if args else "")
+
+
+def render_hook_files(fw_prefix: str) -> Dict[str, Dict[str, object]]:
+    """Return the hook configuration of each platform; Claude Code and Gemini CLI keep it inside their settings."""
+    command = guard_command(fw_prefix)
+    label = "Checking the command"
+    return {
+        "claude-code": {
+            "PreToolUse": [{"matcher": "Bash|PowerShell", "hooks": [{"type": "command", "command": command, "timeout": 30}]}]
+        },
+        "gemini-cli": {
+            "BeforeTool": [
+                {
+                    "matcher": "run_shell_command",
+                    "hooks": [{"name": "aief-guard", "type": "command", "command": command, "timeout": 30000}],
+                }
+            ]
+        },
+        "codex": {
+            "hooks": {
+                "PreToolUse": [
+                    {
+                        "matcher": "Bash",
+                        "hooks": [
+                            {
+                                "type": "command",
+                                "command": guard_command(fw_prefix, "python3", "--no-ask"),
+                                "commandWindows": guard_command(fw_prefix, args="--no-ask"),
+                                "timeout": 30,
+                                "statusMessage": label,
+                            }
+                        ],
+                    }
+                ]
+            }
+        },
+        # Copilot CLI refuses the call when a hook fails, so a missing Python must not count as a failure.
+        "copilot": {
+            "version": 1,
+            "hooks": {
+                "preToolUse": [
+                    {
+                        "type": "command",
+                        "bash": guard_command(fw_prefix, "python3") + " || true",
+                        "powershell": command + "; exit 0",
+                        "timeoutSec": 30,
+                    }
+                ]
+            },
+        },
+        "antigravity": {
+            "aief-guard": {
+                "enabled": True,
+                "PreToolUse": [{"matcher": "run_command", "hooks": [{"type": "command", "command": command, "timeout": 30}]}],
+            }
+        },
+    }
+
+
+# Loaded by Claude Code only when it works on a matching file, so it costs nothing in the other sessions.
+UI_FILE_GLOB = "**/*.{css,scss,sass,less,html,jsx,tsx,vue,svelte}"
+
+
+def render_claude_ui_rule(active_skills: Set[str]) -> str:
+    skills = [f"`{s}`" for s in ("web-ui-standards", "anti-slop") if s in active_skills]
+    lines = [
+        "- `DESIGN.md`, if present, decides colors, type, spacing, and components. Use its tokens; do not add new values in the file you are editing.",
+        *([f"- Read {' and '.join(skills)} before the first UI edit of the session."] if skills else []),
+        "- Check the result in a real browser, desktop (1440 px) and mobile (390 px), as in `browser-verification`.",
+    ]
+    return f'---\npaths:\n  - "{UI_FILE_GLOB}"\n---\n# UI files\n\n' + "\n".join(lines) + "\n"
+
+
+def split_rule_paths(rule_markdown: str) -> Tuple[List[str], str]:
+    """Return the `paths` globs of a project rule and its text without frontmatter."""
+    match = FRONTMATTER_RE.match(rule_markdown)
+    if not match:
+        return [], rule_markdown
+    block = re.search(r"^paths:[ \t]*(.*(?:\n[ \t]*-[ \t]+.*)*)", match.group(1), re.MULTILINE)
+    if not block:
+        return [], rule_markdown
+    raw = block.group(1)
+    globs = re.findall(r"^[ \t]*-[ \t]+(.+)$", raw, re.MULTILINE)  # one glob per line
+    if not globs:  # ["a", "b"] or a single value; a comma may belong to {ts,tsx}, so only quotes separate
+        globs = [a or b for a, b in re.findall(r"\"([^\"]+)\"|'([^']+)'", raw)] or [raw.strip(" []")]
+    return [g.strip(" \"'") for g in globs if g.strip(" \"'")], rule_markdown[match.end() :].strip()
 
 
 def load_project_overlay(target_dir: Path, overlay_rel: str) -> Dict[str, object]:
@@ -718,6 +962,7 @@ def load_project_overlay(target_dir: Path, overlay_rel: str) -> Dict[str, object
         raise BootstrapSecurityError(f"Symlink or reparse point rejected at {overlay_rel}")
 
     instruction_sections: List[Tuple[str, str]] = []
+    scoped_rules: List[Tuple[str, List[str], str]] = []
     if overlay_root.exists():
         main_inst = overlay_root / "instructions.md"
         if is_reparse_or_symlink(main_inst):
@@ -738,7 +983,11 @@ def load_project_overlay(target_dir: Path, overlay_rel: str) -> Dict[str, object
                     if md.is_file():
                         txt = md.read_text(encoding="utf-8").replace("\r\n", "\n").strip()
                         if txt and not _is_placeholder_instructions(txt):
-                            instruction_sections.append((md.relative_to(target_dir).as_posix(), txt))
+                            globs, rule_body = split_rule_paths(txt)
+                            if globs and rule_body:
+                                scoped_rules.append((md.relative_to(target_dir).as_posix(), globs, rule_body))
+                            else:
+                                instruction_sections.append((md.relative_to(target_dir).as_posix(), txt))
 
     custom_skills: Dict[str, Dict[str, object]] = {}
     skills_dir = overlay_root / "skills"
@@ -807,6 +1056,7 @@ def load_project_overlay(target_dir: Path, overlay_rel: str) -> Dict[str, object
                     "phases": meta.get("phases", [9]),
                     "allowed_tools": meta.get("allowed_tools", ["read_file", "write_file", "edit_file", "run_command"]),
                     "required_skills": meta.get("required_skills", []),
+                    "on_demand_skills": meta.get("on_demand_skills", []),
                     "raw_text": raw_txt,
                     "body": body.strip(),
                     "rel_path": md.relative_to(target_dir).as_posix(),
@@ -877,6 +1127,7 @@ def load_project_overlay(target_dir: Path, overlay_rel: str) -> Dict[str, object
     return {
         "overlay_rel": overlay_rel,
         "instruction_sections": instruction_sections,
+        "scoped_rules": scoped_rules,
         "custom_skills": custom_skills,
         "agent_overrides": agent_overrides,
         "agent_appends": agent_appends,
@@ -893,6 +1144,12 @@ def _format_overlay_section(
 ) -> str:
     sections: List[Tuple[str, str]] = overlay["instruction_sections"]  # type: ignore[assignment]
     overlay_rel = str(overlay["overlay_rel"])
+    scoped = "".join(
+        f"\n- Before working on files that match {', '.join(f'`{g}`' for g in globs)}, read `{rel_src}`."
+        for rel_src, globs, _ in overlay.get("scoped_rules", [])  # type: ignore[attr-defined]
+    )
+    if not sections and scoped:
+        return f"## Project Custom Instructions (`{overlay_rel}/`)" + scoped
     if not sections:
         return (
             f"## Project Custom Instructions (`{overlay_rel}/`)\n"
@@ -904,7 +1161,7 @@ def _format_overlay_section(
         lines = [f"## Project Custom Instructions (`{overlay_rel}/`)"]
         for rel_src, _ in sections:
             lines.append(f"- Read `{rel_src}` before executing project changes.")
-        return "\n".join(lines)
+        return "\n".join(lines) + scoped
 
     chunks: List[str] = []
     used = 0
@@ -926,11 +1183,11 @@ def _format_overlay_section(
     body = "\n\n".join(chunks)
     if truncated:
         body += f"\n\n*(Inline budget `{inline_max_bytes}` bytes reached; read remaining files directly under `{overlay_rel}/`.)*"
-    return f"{header}\n\n{body}"
+    return f"{header}{scoped}\n\n{body}"
 
 
-def filter_agent_required_skills(agent_markdown: str, active_skills: Set[str]) -> str:
-    """Filter YAML frontmatter required_skills so agents only reference active installed skills."""
+def filter_agent_skills(agent_markdown: str, active_skills: Set[str]) -> str:
+    """Keep only the active skills in the required_skills and on_demand_skills of a role file."""
 
     def _replace(match: re.Match[str]) -> str:
         prefix, inner, suffix = match.group(1), match.group(2), match.group(3)
@@ -938,7 +1195,7 @@ def filter_agent_required_skills(agent_markdown: str, active_skills: Set[str]) -
         kept = [item for item in items if item in active_skills]
         return f"{prefix}{', '.join(kept)}{suffix}"
 
-    return REQUIRED_SKILLS_LINE_RE.sub(_replace, agent_markdown, count=1)
+    return ROLE_SKILLS_LINE_RE.sub(_replace, agent_markdown)
 
 
 def _compute_local_digest(root: Path) -> str:
@@ -989,10 +1246,11 @@ def _translate_tools_for_copilot(raw_tools: object) -> List[str]:
         "read_file": ["read", "search"],
         "write_file": ["edit"],
         "edit_file": ["edit"],
-        "run_command": ["terminal"],
-        "search_web": ["fetch"],
+        "run_command": ["execute"],
+        "search_web": ["web"],
+        "invoke_subagent": ["agent"],
     }
-    ignored_meta = {"ask_question", "manage_task", "invoke_subagent", "run_workflow", "swarm"}
+    ignored_meta = {"ask_question", "manage_task", "run_workflow", "swarm"}
     tools = raw_tools if isinstance(raw_tools, list) else []
     ordered: List[str] = []
     for t in tools:
@@ -1005,6 +1263,69 @@ def _translate_tools_for_copilot(raw_tools: object) -> List[str]:
     return ordered or ["read", "search"]
 
 
+GEMINI_TOOLS: Dict[str, List[str]] = {
+    "read_file": ["read_file", "read_many_files", "list_directory", "glob", "grep_search"],
+    "write_file": ["write_file"],
+    "edit_file": ["replace"],
+    "run_command": ["run_shell_command"],
+    "search_web": ["google_web_search", "web_fetch"],
+}
+
+
+def _translate_tools_for_gemini(raw_tools: object) -> List[str]:
+    """Translate canonical tool IDs into Gemini CLI tools. Gemini subagents cannot start other subagents."""
+    ordered: List[str] = []
+    for tool in raw_tools if isinstance(raw_tools, list) else []:
+        ordered += [name for name in GEMINI_TOOLS.get(str(tool).strip(), []) if name not in ordered]
+    return ordered or list(GEMINI_TOOLS["read_file"])
+
+
+PLATFORM_TITLES: Dict[str, str] = {
+    "antigravity": "Antigravity",
+    "copilot": "Copilot",
+    "claude-code": "Claude Code",
+    "codex": "Codex",
+    "gemini-cli": "Gemini CLI",
+}
+
+# Where each platform reads its agent files.
+AGENT_FILE_PATHS: Dict[str, str] = {
+    "claude-code": ".claude/agents/{name}.md",
+    "copilot": ".github/agents/{name}.agent.md",
+    "codex": ".codex/agents/{name}.toml",
+    "gemini-cli": ".gemini/agents/{name}.md",
+}
+
+
+def _toml_text(value: str) -> str:
+    """Multi-line TOML literal when possible, so that the generated file stays readable."""
+    return _toml_str(value) if "'''" in value else f"'''\n{value}'''"
+
+
+def format_agent_file(
+    platform: str, name: str, description: str, body: str, tools: object, skills: Iterable[str] = (), read_only: bool = False
+) -> str:
+    """Write one agent in the format of the platform."""
+    desc = " ".join(description.split()).replace('"', "'")
+    body = body.strip() + "\n"
+    if platform == "codex":
+        # Codex agents inherit tools and sandbox from the session; an agent file cannot restrict them.
+        return f"name = {_toml_str(name)}\ndescription = {_toml_str(desc)}\ndeveloper_instructions = {_toml_text(body)}\n"
+    head = [f'description: "{desc}"']
+    canonical: object = ["read_file"] if read_only else tools
+    if platform == "copilot":
+        head.append(f"tools: {json.dumps(_translate_tools_for_copilot(canonical))}")
+    elif platform == "gemini-cli":
+        head = [f"name: {name}", *head, f"tools: {json.dumps(_translate_tools_for_gemini(canonical))}"]
+    else:
+        head = [f"name: {name}", *head, f"tools: {_translate_tools_for_claude(canonical)}"]
+        if read_only:
+            head.append("disallowedTools: Write, Edit, Bash")
+        if skills:
+            head.append(f"skills: [{', '.join(skills)}]")
+    return "---\n" + "\n".join(head) + f"\n---\n{body}"
+
+
 def render_platform_agent_files(
     role_name: str,
     title: str,
@@ -1014,96 +1335,64 @@ def render_platform_agent_files(
     fw_prefix: str = "",
     append_rules: str = "",
     required_skills: object = None,
-) -> Tuple[str, str, str, str]:
-    """Render (claude_subpath, claude_md, copilot_subpath, copilot_md) for a canonical agent role."""
-    safe_desc = str(description or title or role_name).replace('"', "'").strip()
-    append_block = f"\n\nProject-Specific Role Rules ({role_name}):\n{append_rules.strip()}" if append_rules.strip() else ""
-    req_skills_list = (
-        [str(s).strip() for s in required_skills if str(s).strip()]
-        if isinstance(required_skills, list)
-        else []
-    )
-    if role_name == "code-reviewer":
-        review_slop_active = "anti-slop" in req_skills_list or required_skills is None
-        review_anti_slop_line = (
-            "Read `anti-slop` (prose + UI slop rules) and check every diff against spec criteria.\n"
-            if review_slop_active
-            else ""
-        )
-        claude_desc = (
-            "Independent Phase 10 Code Reviewer enforcing spec traceability, ADRs, and anti-slop rules"
-            if review_slop_active
-            else "Independent Phase 10 Code Reviewer enforcing spec traceability and ADRs"
-        )
-        claude_md = (
-            "---\n"
-            "name: framework-code-reviewer\n"
-            f'description: "{claude_desc}"\n'
-            "tools: Read, Glob, Grep\n"
-            "disallowedTools: Write, Edit, Bash\n"
-            "---\n"
-            f"Follow `{fw_prefix}agents/code-reviewer.md` and `{fw_prefix}quality/code-review-rubric.md`.\n"
-            f"{review_anti_slop_line}"
-            "Inspect changes read-only without modifying production source files."
-            f"{append_block}\n"
-        )
-        copilot_anti_slop_clause = (
-            ", and `anti-slop` (prose + UI slop rules)"
-            if ("anti-slop" in req_skills_list or required_skills is None)
-            else ""
-        )
-        copilot_md = (
-            "---\n"
-            'description: "Independent Phase 10 Code & Architecture Reviewer"\n'
-            'tools: ["read", "search"]\n'
-            "---\n"
-            f"Act as `code-reviewer` defined in `{fw_prefix}agents/code-reviewer.md`.\n"
-            f"Review changes read-only against `docs/specs/03-specification.md`, `docs/adr/`, `{fw_prefix}quality/code-review-rubric.md`{copilot_anti_slop_clause}.\n"
-            "Return findings without modifying production source files."
-            f"{append_block}\n"
-        )
-        return "code-reviewer.md", claude_md, "code-reviewer.agent.md", copilot_md
+    on_demand_skills: object = None,
+    state_rel: str = LEGACY_STATE_REL,
+) -> Dict[str, Tuple[str, str]]:
+    """Render a canonical role as {platform: (agent name, file content)}.
 
+    Claude Code loads `required_skills` at every start of the subagent, so each role keeps one or two of them.
+    """
+    append_block = f"\n\nProject-Specific Role Rules ({role_name}):\n{append_rules.strip()}" if append_rules.strip() else ""
+    skills, on_demand = (
+        [str(s).strip() for s in raw if str(s).strip()] if isinstance(raw, list) else [] for raw in (required_skills, on_demand_skills)
+    )
+    is_reviewer = role_name == "code-reviewer"
     phases_list = [str(p) for p in phases] if isinstance(phases, list) else []
     phase_note = f" (Phases {', '.join(phases_list)})" if phases_list else ""
-    claude_tools = _translate_tools_for_claude(allowed_tools)
-    copilot_tools = json.dumps(_translate_tools_for_copilot(allowed_tools))
-    if req_skills_list:
-        skills_str = ", ".join(f"`{s}`" for s in req_skills_list)
-        skills_instruction = (
-            f"Before editing, read active `required_skills` `SKILL.md` files ({skills_str}) plus any task-assigned domain skills.\n"
-        )
-    else:
-        skills_instruction = "Follow any active domain `SKILL.md` files passed in the task assignment.\n"
-    claude_md = (
-        "---\n"
-        f"name: {role_name}\n"
-        f'description: "{safe_desc}"\n'
-        f"tools: {claude_tools}\n"
-        "---\n"
-        f"Act as `{role_name}`{phase_note} per `{fw_prefix}agents/{role_name}.md` and `{fw_prefix}core/rules/engineering-principles.md`.\n"
-        f"{skills_instruction}"
-        "Execute strictly within assigned task scope, spec acceptance criteria, and disjoint file ownership."
-        f"{append_block}\n"
-    )
-    copilot_md = (
-        "---\n"
-        f'description: "{safe_desc}"\n'
-        f"tools: {copilot_tools}\n"
-        "---\n"
-        f"Act as `{role_name}`{phase_note} defined in `{fw_prefix}agents/{role_name}.md`.\n"
-        f"{skills_instruction}"
-        f"Follow `{fw_prefix}core/rules/engineering-principles.md` within assigned task scope and disjoint file ownership."
-        f"{append_block}\n"
-    )
-    return f"{role_name}.md", claude_md, f"{role_name}.agent.md", copilot_md
+
+    def skill_lines(platform: str) -> str:
+        lines = ""
+        if skills:
+            listed = ", ".join(f"`{s}`" for s in skills)
+            lines = (
+                "Your `skills` are already loaded: follow them.\n"
+                if platform == "claude-code"
+                else f"Before editing, read the `SKILL.md` of {listed}.\n"
+            )
+        if on_demand:
+            lines += f"Only if the task needs them, open {', '.join(f'`{s}`' for s in on_demand)}.\n"
+        return lines + "Read any other skill named in the task assignment.\n"
+
+    result: Dict[str, Tuple[str, str]] = {}
+    for platform in AGENT_FILE_PATHS:
+        name = "framework-code-reviewer" if is_reviewer and platform == "claude-code" else role_name
+        if is_reviewer:
+            desc = "Independent Phase 10 Code Reviewer enforcing spec traceability, ADRs, and the review rubric"
+            slop = ""
+            if "anti-slop" in skills:
+                slop = "Apply `anti-slop` (prose + UI slop rules), already loaded.\n" if platform == "claude-code" else "Read `anti-slop` (prose + UI slop rules).\n"
+            body = (
+                f"Follow `{fw_prefix}agents/code-reviewer.md` and `{fw_prefix}quality/code-review-rubric.md`.\n"
+                f"{slop}"
+                f"Read the changes from `{state_rel}/review/changes.diff`, prepared by the calling agent; open source files only where the diff is not enough.\n"
+                "Do not modify any file. Return the verdict and the findings as your final message."
+            )
+        else:
+            desc = str(description or title or role_name)
+            body = (
+                f"Act as `{role_name}`{phase_note} per `{fw_prefix}agents/{role_name}.md` and `{fw_prefix}core/rules/engineering-principles.md`.\n"
+                f"{skill_lines(platform)}"
+                "Execute strictly within assigned task scope, spec acceptance criteria, and disjoint file ownership."
+            )
+        result[platform] = (name, format_agent_file(platform, name, desc, body + append_block, allowed_tools, skills, is_reviewer))
+    return result
 
 
-def _active_gates(disabled_gates: Set[str]) -> List[str]:
-    return [g for g in VALID_GATES if g not in disabled_gates]
+def _active_gates(disabled_gates: Set[str], profile: str = "full") -> List[str]:
+    return [g for g in VALID_GATES if g in PROFILE_GATES[profile] and g not in disabled_gates]
 
 
-def _active_stage_lines(disabled_phases: Set[int], fw_prefix: str = "") -> List[Tuple[str, str]]:
+def _active_stage_lines(disabled_phases: Set[int], fw_prefix: str = "", profile: str = "full") -> List[Tuple[str, str]]:
     stages = [
         ((1, 2, 3), "Stage 1 (Phases 1-3)", f"{fw_prefix}workflows/01-discovery-and-grill-me.md"),
         ((4, 5), "Stage 2 (Phases 4-5)", f"{fw_prefix}workflows/02-specification-and-adr.md"),
@@ -1114,10 +1403,93 @@ def _active_stage_lines(disabled_phases: Set[int], fw_prefix: str = "") -> List[
     ]
     out: List[Tuple[str, str]] = []
     for phase_nums, label, rel_path in stages:
-        remaining = [p for p in phase_nums if p not in disabled_phases]
+        remaining = [p for p in phase_nums if p in PROFILE_PHASES[profile] and p not in disabled_phases]
         if remaining:
             out.append((f"{label} [active: {','.join(str(p) for p in remaining)}]", rel_path))
     return out
+
+
+TESTS_RULE = (
+    "- **Tests:** Read `tdd-cycle` before changing logic. Write the failing test first for logic, contracts between modules, and bugs. "
+    "Interface logic counts too: URL and state handling, saved data, validation. No tests for layout, style, or markup: check those in the browser. Extend an existing test file before creating a new one."
+)
+
+
+def profile_rule(profile: str, link: str, spec: bool = True) -> str:
+    """One-line process for the configured profile."""
+    steps = {
+        "hotfix": "reproduce the bug, write one regression test, fix it, run the automatic checks. No spec documents, implementation subagents, or handoffs",
+        "standard": (
+            ("one short spec with its plan, approved together; " if spec else "")
+            + "implementation; automatic checks; one final review. A small isolated fix outside the risk areas follows `hotfix` instead"
+        ),
+        "full": "every active phase, with its gates and handoffs",
+    }[profile]
+    return f"- **Workflow Profile `{profile}` ({link}):** {steps[0].upper()}{steps[1:]}. Risk areas: {RISK_AREAS}."
+
+
+def visual_spike_rule(link: str) -> str:
+    return (
+        f"- **Visual Spike ({link}):** For a new or redesigned UI, first ask the visual brief and propose three different directions; "
+        "then build one representative screen of the chosen one with fake data, alone and without tests, "
+        "and show desktop and mobile screenshots. Nothing else starts until the user approves it at `Gate-Design`. Small UI changes skip this."
+    )
+
+
+DESIGN_RULE = (
+    "- **UI Changes:** If `DESIGN.md` exists in the project root, read it before any UI change and follow it. Ask the user before departing from it."
+)
+
+
+def review_rule(profile: str, diff_cmd: str, rubric: str) -> str:
+    when = {
+        "hotfix": "Only if the change touches a risk area",
+        "standard": "Once, when the work is finished",
+        "full": "Once per milestone, when its work is finished",
+    }[profile]
+    return (
+        f"- **Independent Code Review:** {when}, run `{diff_cmd}` and pass the file it writes to a read-only `code-reviewer` subagent "
+        f"with {rubric}. Ask for a deep review if a risk area changed, a quick one otherwise. "
+        "For UI, check the screens in the browser first. Fix `BLOCKER` and `MAJOR` findings; "
+        "review again only if a risk area had one. Report its verdict."
+    )
+
+
+def delegation_rule(role_path: str, skills: List[str]) -> str:
+    skills_clause = f" ({', '.join(skills)})" if skills else ""
+    return (
+        "- **Delegation:** Work in one session by default. Delegate implementation only when the parts are independent "
+        "(separate files, shared contracts already fixed) and each is large enough to repay a subagent that starts from zero; "
+        "the number of files alone is not a reason. "
+        f"Give each subagent its files and `{role_path}`: it reads the role's `required_skills`{skills_clause} BEFORE editing. "
+        "Name another stack or UI skill only if its task needs it. Report each verdict."
+    )
+
+
+def subagent_line(platform: str, fw_prefix: str = "", review: bool = True, delegation: bool = True) -> str:
+    """How one platform starts the subagents of the rules above. Each platform reads only its own line."""
+    if not (review or delegation):
+        return ""
+    reviewer = "framework-code-reviewer" if platform == "claude-code" else "code-reviewer"
+    name = "<role>" if delegation else reviewer
+    path = AGENT_FILE_PATHS.get(platform, f"{fw_prefix}agents/{{name}}.md").format(name=name)
+    text = {
+        "antigravity": f"`invoke_subagent` with `TypeName=\"self\"` (`\"research\"` for read-only work), told to read `{path}` (`code-reviewer` for the review). Report its `conversationId` and verdict",
+        "claude-code": f"the `Agent` tool; roles are in `{path}`",
+        "copilot": f"`runSubagent`; roles are in `{path}`",
+        "codex": f"`spawn_agent`; roles are in `{path}`",
+        "gemini-cli": f"`@{name}`; roles are in `{path}`",
+    }[platform]
+    if review and delegation and platform in {"claude-code", "copilot"}:
+        text += f" (review: `{path.replace(name, reviewer)}`)"
+    return f"- **Subagents on {PLATFORM_TITLES[platform]}:** {text}."
+
+
+GRAPHIFY_RULE = (
+    "- **Graphify First:** If `graphify-out/graph.json` exists, run `graphify query \"<question>\"` before broad searches; the command is enough, "
+    "no need to open the `graphify` skill. If it is missing or blocked, use normal search. "
+    "Never read `graph.json` or the whole `GRAPH_REPORT.md`: they cost up to a million tokens."
+)
 
 
 def _render_inline_rules_bullets(
@@ -1129,7 +1501,9 @@ def _render_inline_rules_bullets(
     state_rel: str = ISOLATED_STATE_REL,
     validate_cmd: str = "python .aief/scripts/validate.py --mode consumer",
     active_skill_names: Set[str] | None = None,
-    enabled_platforms: List[str] | None = None,
+    subagent_platforms: Iterable[str] = (),
+    cfg: Dict[str, object] | None = None,
+    compose_cmd: str = "python .aief/scripts/compose.py",
 ) -> List[str]:
     disabled_mechs: Set[str] = disabled["mechanisms"]  # type: ignore[assignment]
     disabled_phases: Set[int] = disabled["phases"]  # type: ignore[assignment]
@@ -1137,144 +1511,92 @@ def _render_inline_rules_bullets(
     disabled_agents: Set[str] = disabled.get("agents", set())  # type: ignore[assignment]
     fw_link_base = f"{prefix_rel}/{fw_prefix.rstrip('/')}" if fw_prefix else prefix_rel
     skills_set = active_skill_names or set()
-    plat_set = {p.lower() for p in (enabled_platforms or ALL_PLATFORMS)}
-    has_agy = "antigravity" in plat_set
-    has_copilot = "copilot" in plat_set
-    has_claude = "claude-code" in plat_set
-    has_codex = "codex" in plat_set
-    has_gemini = "gemini-cli" in plat_set
-
-    bullets = [f"- **Workflow Profile:** `{profile}`"]
-    if 2 not in disabled_phases and 3 not in disabled_phases:
+    spec_enabled = 2 not in disabled_phases and 3 not in disabled_phases
+    tdd_enabled = "tdd" not in disabled_mechs and 9 not in disabled_phases
+    bullets = [
+        profile_rule(
+            profile,
+            link=f"[`{fw_prefix}core/rules/workflow-profiles.md`]({fw_link_base}/core/rules/workflow-profiles.md)",
+            spec=spec_enabled,
+        ),
+        _language_bullet(cfg or {}, config_rel, compose_cmd),
+    ]
+    if spec_enabled and profile == "full":
         bullets.append(
             f"- **Spec First ([`{fw_prefix}core/rules/engineering-principles.md`]({fw_link_base}/core/rules/engineering-principles.md)):** "
-            "Clarify edge cases (`Gate-01a`) and lock testable acceptance criteria before production code."
+            "Clarify edge cases and lock testable acceptance criteria before production code."
         )
-    if "tdd" not in disabled_mechs and 9 not in disabled_phases:
-        bullets.append(
-            "- **TDD & Skill Read-Through:** Read `SKILL.md` for `tdd-cycle` and active domain skills before editing; "
-            "write failing tests first (use built-in `node --test` or Python `unittest` if a package lacks a test runner)."
-        )
+    if "Gate-Design" in _active_gates(disabled_gates, profile):
+        bullets.append(visual_spike_rule(f"[`{fw_prefix}workflows/visual-spike.md`]({fw_link_base}/workflows/visual-spike.md)"))
+    bullets.append(DESIGN_RULE)
+    if tdd_enabled:
+        bullets.append(TESTS_RULE)
     else:
         bullets.append(f"- **TDD Requirement:** Disabled by `{config_rel}` (`disabled.mechanisms: tdd`).")
 
     if "graphify" not in disabled_mechs:
-        bullets.append(
-            "- **Graphify First:** Query `graphify-out/graph.json` (`graphify query`) before broad directory greps; "
-            "if `graphify` CLI fails in sandbox or is missing, read `graphify-out/GRAPH_REPORT.md` / JSON directly without blocking."
-        )
+        bullets.append(GRAPHIFY_RULE)
 
     if "rtk-cli" in skills_set:
         bullets.append(
             "- **CLI Token Optimization (`rtk-cli`):** When `rtk` is available, prefix repetitive `git`, `npm`, `test`, and directory commands with `rtk`."
         )
 
-    if "handoffs" not in disabled_mechs:
+    if "handoffs" in disabled_mechs:
+        bullets.append(f"- **Filesystem Handoffs:** Disabled by `{config_rel}` (`disabled.mechanisms: handoffs`).")
+    elif profile != "hotfix":
+        when = "At the end of each phase" if profile == "full" else "Only when another agent or session continues the work"
         bullets.append(
             f"- **Filesystem Handoffs ([`{fw_prefix}core/rules/context-handoff-protocol.md`]({fw_link_base}/core/rules/context-handoff-protocol.md)):** "
-            f"Read `{fw_prefix}core/schemas/handoff-packet.schema.json` and `{fw_prefix}templates/HANDOFF_PACKET.template.json` "
-            f"BEFORE writing `{state_rel}/handoffs/phase-<NN>-handoff.json` or updating `{state_rel}/manifest.json`, "
-            f"persist phase artifacts under `docs/`, and validate with `{validate_cmd}`."
+            f"{when}, run `python {fw_prefix}scripts/handoff.py` (`--help` lists the options): it writes "
+            f"`{state_rel}/handoffs/phase-<NN>-handoff.json` with real file hashes and updates `{state_rel}/manifest.json`. "
+            "Never write these files by hand. Whoever receives the work runs it with `--check` first."
         )
-    else:
-        bullets.append(f"- **Filesystem Handoffs:** Disabled by `{config_rel}` (`disabled.mechanisms: handoffs`).")
 
     review_enabled = (
         ("code-review" not in disabled_mechs)
         and (10 not in disabled_phases)
         and ("code-reviewer" not in disabled_agents)
     )
-    qa_enabled = (11 not in disabled_phases) and ("qa-engineer" not in disabled_agents)
+    delegation_enabled = "delegation" not in disabled_mechs and profile != "hotfix"
 
-    review_mechs: List[str] = []
-    layer_mechs: List[str] = []
-    if has_agy:
-        review_mechs.append(
-            f"`invoke_subagent` (`TypeName=\"self\"` or `\"research\"`, reading `{fw_prefix}agents/code-reviewer.md`)"
-        )
-        layer_mechs.append(
-            f"`invoke_subagent`/`define_subagent` (`TypeName=\"self\"`, reading `{fw_prefix}agents/<role>.md`)"
-        )
-    if has_claude:
-        review_mechs.append("`Agent` tool / `.claude/agents/framework-code-reviewer.md`")
-        layer_mechs.append("`Agent` tool / `.claude/agents/<role>.md`")
-    if has_copilot:
-        review_mechs.append("Copilot `runSubagent` / `.github/agents/code-reviewer.agent.md`")
-        layer_mechs.append("Copilot `runSubagent` / `.github/agents/<role>.agent.md`")
-    if has_codex:
-        review_mechs.append("`spawn_agent` / `.codex/` role prompts")
-        layer_mechs.append("`spawn_agent` / `.codex/` role prompts")
-    if not review_mechs and has_gemini:
-        review_mechs.append("a fresh subagent / review session if supported")
-        layer_mechs.append("a fresh subagent / isolated session if supported")
-    if not review_mechs:
-        review_mechs.append(f"`{fw_prefix}agents/code-reviewer.md`")
-        layer_mechs.append(f"`{fw_prefix}agents/<role>.md`")
-
-    review_mech_clause = " or ".join(review_mechs)
-    layer_mech_clause = " or ".join(layer_mechs)
-    review_report_clause = (
-        "its `conversationId` and verdict" if has_agy else "the subagent verdict"
-    )
-    layer_report_clause = (
-        "each delegated subagent's `conversationId` and status"
-        if has_agy
-        else "each delegated subagent's verdict/status"
-    )
-    tdd_skill_active = (
-        ("tdd" not in disabled_mechs)
-        and (9 not in disabled_phases)
-        and ("tdd-cycle" in skills_set)
-    )
     anti_slop_active = "anti-slop" in skills_set
-    review_rubric_clause = (
-        f"passing `anti-slop` + `{fw_prefix}quality/code-review-rubric.md`"
-        if anti_slop_active
-        else f"passing `{fw_prefix}quality/code-review-rubric.md`"
-    )
-    active_prop_skills = [
-        f"`{s}`"
-        for s, active in (("tdd-cycle", tdd_skill_active), ("anti-slop", anti_slop_active))
-        if active
-    ]
-    prop_skills_detail = (
-        f"(explicitly {', '.join(active_prop_skills)}, plus active domain/UI skills)"
-        if active_prop_skills
-        else "(matching active domain/stack skills)"
-    )
-
     if review_enabled:
-        qa_clause = " (plus `qa-engineer` for UI/behavior changes)" if qa_enabled else ""
-        slop_eval_clause = ", and prose/UI slop rules" if anti_slop_active else ""
         bullets.append(
-            "- **Independent Code Review (HARD GATE):** "
-            "On EVERY code, UI, or configuration change (even 1-file changes, regardless of file count), "
-            f"BEFORE the final answer, MUST run an independent read-only `code-reviewer` subagent{qa_clause} "
-            f"via {review_mech_clause} ({review_rubric_clause}) to evaluate the git diff against specs, quality rubrics{slop_eval_clause}, "
-            f"and report {review_report_clause}."
+            review_rule(
+                profile,
+                diff_cmd=f"python {fw_prefix}scripts/review_diff.py",
+                rubric=f"`{fw_prefix}quality/code-review-rubric.md`" + (" and `anti-slop`" if anti_slop_active else ""),
+            )
         )
     else:
         bullets.append(f"- **Independent Code Review:** Disabled by `{config_rel}` (`code-review` / Phase 10 / `code-reviewer`).")
 
-    specialist_roles = [
-        r for r in (
-            "ui-ux-designer", "data-engineer", "backend-engineer",
-            "frontend-engineer", "ai-engineer", "devops-release-engineer",
-            "implementation-engineer",
+    if delegation_enabled:
+        active_prop_skills = [
+            f"`{s}`"
+            for s, active in (("tdd-cycle", tdd_enabled and "tdd-cycle" in skills_set), ("anti-slop", anti_slop_active))
+            if active
+        ]
+        bullets.append(
+            delegation_rule(
+                role_path=f"{fw_prefix}agents/<role>.md",
+                skills=active_prop_skills,
+            )
         )
-        if r not in disabled_agents
-    ]
-    roles_clause = ", ".join(f"`{r}`" for r in specialist_roles) or "`implementation-engineer`"
+    elif profile == "hotfix":
+        bullets.append("- **Delegation:** None in this profile. Work in one session, without implementation subagents.")
+    else:
+        bullets.append(
+            f"- **Delegation:** Disabled by `{config_rel}` (`disabled.mechanisms: delegation`). Work in one session, without implementation subagents."
+        )
 
-    bullets.append(
-        "- **Subagent-First Delegation (HARD GATE on `>=3` modified/created files or `>=2` layers):** "
-        "NEVER implement all disjoint layers in one session. Delegate each disjoint implementation layer "
-        f"({roles_clause}) via {layer_mech_clause}; pass `{fw_prefix}agents/<role>.md` AND every active `required_skills` / domain `SKILL.md` path "
-        f"{prop_skills_detail} inside each subagent's prompt so it reads them BEFORE editing, "
-        f"and report {layer_report_clause}."
-    )
+    for plat in subagent_platforms:
+        line = subagent_line(plat, fw_prefix, review_enabled, delegation_enabled)
+        if line:
+            bullets.append(line)
 
-    active_gates = _active_gates(disabled_gates)
+    active_gates = _active_gates(disabled_gates, profile)
     gates_str = ", ".join(f"`{g}`" for g in active_gates) if active_gates else f"None (explicitly disabled in `{config_rel}`)"
     bullets.append(
         f"- **Active Approval Gates ([`{fw_prefix}core/rules/human-approval-gates.md`]({fw_link_base}/core/rules/human-approval-gates.md)):** {gates_str}."
@@ -1282,6 +1604,7 @@ def _render_inline_rules_bullets(
     bullets.append(
         f"- **Security Guardrails ([`{fw_prefix}core/rules/security-guardrails.md`]({fw_link_base}/core/rules/security-guardrails.md)):** "
         f"Never commit or echo secrets/tokens/keys; run `{validate_cmd}` before finishing."
+        + ("" if "hooks" in disabled_mechs else " When the `AIEF guard` hook stops a command, do not work around it: explain it to the user.")
     )
     return bullets
 
@@ -1340,60 +1663,69 @@ def _resolve_skill_source_dir(
     )
 
 
-def compose_consumer_artifacts(
-    source_root: Path,
-    target_dir: Path,
-    platforms: List[str],
-    profile: str,
-    optional_packs: List[str],
-    config_data: Dict[str, object],
-    overlay: Dict[str, object],
-    digest: str | None = None,
-    layout: Dict[str, str] | None = None,
-) -> Dict[str, object]:
-    """Compose all filtered/customized consumer files without upstream-only references."""
-    active_layout = layout or resolve_consumer_layout(target_dir)
-    fw_prefix = active_layout["fw_prefix"]
-    is_isolated = active_layout["mode"] == "isolated"
-    config_rel = active_layout["config_rel"]
-    state_rel = resolve_configured_state_dir(config_data, default_state_dir=active_layout["state_rel"])
-    hooks_rel = active_layout["hooks_rel"]
-    agy_skills_rel = active_layout["agy_skills_rel"]
-    agy_mcp_rel = active_layout["agy_mcp_rel"]
-    compose_cmd = active_layout["compose_cmd"]
-    validate_cmd = active_layout["validate_cmd"]
+@dataclass(frozen=True)
+class ComposeContext:
+    """Settings shared by the functions that render a consumer project."""
 
-    assets_root = (
-        source_root / AIEF_DIR
-        if (is_isolated and (source_root / AIEF_DIR / "skills" / "registry.json").exists())
-        else source_root
-    )
-    external_source_root = source_root if (source_root / "skills" / "core").is_dir() else None
+    layout: Dict[str, str]
+    platforms: List[str]
+    profile: str
+    cfg: Dict[str, object]
+    overlay: Dict[str, object]
+    disabled: Dict[str, object]
+    customizations: Dict[str, object]
+    digest: str
+    state_rel: str
+    active_skills: Set[str]
+    root_to_platforms: Dict[str, List[str]]
+    primary_proj_root: str
 
-    controls = normalize_project_controls(config_data, default_overlay_dir=active_layout["overlay_default"])
-    disabled = controls["disabled"]
-    customizations = controls["customizations"]
-    disabled_skills: Set[str] = disabled["skills"]  # type: ignore[assignment]
-    disabled_agents: Set[str] = disabled["agents"]  # type: ignore[assignment]
-    disabled_phases: Set[int] = disabled["phases"]  # type: ignore[assignment]
-    disabled_mechs: Set[str] = disabled["mechanisms"]  # type: ignore[assignment]
+    @property
+    def fw_prefix(self) -> str:
+        return self.layout["fw_prefix"]
 
-    resolved_digest = digest or _compute_local_digest(assets_root)
-    root_to_platforms, platform_to_root = resolve_platform_projection_roots(assets_root, platforms)
-    sorted_proj_roots = sorted(root_to_platforms.keys())
-    primary_proj_root = (
-        ".agents/skills"
-        if ".agents/skills" in root_to_platforms
-        else (sorted_proj_roots[0] if sorted_proj_roots else ".agents/skills")
-    )
+    @property
+    def is_isolated(self) -> bool:
+        return self.layout["mode"] == "isolated"
 
-    # 1. Load source registry (preserve pack set in consumer registry.json without duplicating skill dirs under .aief/skills/)
-    full_reg = json.loads((assets_root / "skills" / "registry.json").read_text(encoding="utf-8"))
-    allowed_prefixes = ["skills/core/"] + [f"{OPTIONAL_PACK_DIRS[p]}/" for p in optional_packs if p in OPTIONAL_PACK_DIRS]
+    @property
+    def overlay_rel(self) -> str:
+        return str(self.customizations["overlayDir"])
 
+    @property
+    def custom_skills(self) -> Dict[str, Dict[str, object]]:
+        return self.overlay["custom_skills"]  # type: ignore[return-value]
+
+    @property
+    def custom_prompts(self) -> Dict[str, Dict[str, object]]:
+        return dict(self.overlay.get("custom_prompts") or {})  # type: ignore[call-overload]
+
+    @property
+    def custom_mcp(self) -> Dict[str, Dict[str, object]]:
+        return dict(self.overlay.get("custom_mcp") or {})  # type: ignore[call-overload]
+
+    def is_disabled(self, kind: str, value: object) -> bool:
+        return value in self.disabled[kind]  # type: ignore[operator]
+
+    @property
+    def review_enabled(self) -> bool:
+        return not (
+            self.is_disabled("mechanisms", "code-review") or self.is_disabled("phases", 10) or self.is_disabled("agents", "code-reviewer")
+        )
+
+
+def _select_framework_skills(
+    full_reg: Dict[str, object],
+    allowed_prefixes: List[str],
+    fw_prefix: str,
+    is_isolated: bool,
+    primary_proj_root: str,
+    disabled_skills: Set[str],
+    custom_skills_map: Dict[str, Dict[str, object]],
+) -> Tuple[List[Dict[str, object]], List[Dict[str, object]]]:
+    """Return the skills of the selected packs, and those among them that are enabled."""
     registry_skills: List[Dict[str, object]] = []
     active_framework_skills: List[Dict[str, object]] = []
-    custom_skills_map: Dict[str, Dict[str, object]] = overlay["custom_skills"]  # type: ignore[assignment]
 
     for skill in full_reg.get("skills", []):
         raw_src_path = str(skill.get("source_path") or skill.get("path") or "").replace("\\", "/")
@@ -1419,18 +1751,13 @@ def compose_consumer_artifacts(
             skill_copy.pop("enabled", None)
             active_framework_skills.append(skill_copy)
         registry_skills.append(skill_copy)
+    return registry_skills, active_framework_skills
 
-    consumer_registry = {
-        "schema_version": full_reg.get("schema_version", "2.0.0"),
-        "framework_version": full_reg.get("framework_version", FRAMEWORK_VERSION),
-        "description": "Filtered consumer skill registry generated by AI Engineering Framework",
-        "total_skills": len(registry_skills),
-        "skills": registry_skills,
-    }
 
-    active_skill_names: Set[str] = {str(s["name"]) for s in active_framework_skills} | set(custom_skills_map.keys())
-
-    # 2. Compose active & custom agents
+def _compose_agent_roles(
+    assets_root: Path, overlay: Dict[str, object], disabled_agents: Set[str], active_skill_names: Set[str], fw_prefix: str, state_rel: str
+) -> Tuple[List[Dict[str, object]], Dict[str, bytes], List[Dict[str, object]]]:
+    """Return the active roles, the role files to write, and the roles that exist only in the project overlay."""
     agent_overrides: Dict[str, Dict[str, object]] = overlay["agent_overrides"]  # type: ignore[assignment]
     agent_appends: Dict[str, str] = overlay["agent_appends"]  # type: ignore[assignment]
 
@@ -1462,7 +1789,7 @@ def compose_consumer_artifacts(
 
         append_pattern = re.compile(rf"\n+## Project-Specific Rules \({re.escape(name)}\)\n.*\Z", re.DOTALL)
         base_text = append_pattern.sub("", raw_text).rstrip()
-        filtered_text = filter_agent_required_skills(base_text, active_skill_names) + "\n"
+        filtered_text = filter_agent_skills(base_text, active_skill_names) + "\n"
         if name in agent_appends:
             filtered_text = filtered_text.rstrip() + f"\n\n## Project-Specific Rules ({name})\n{agent_appends[name]}\n"
         if not is_disabled:
@@ -1500,40 +1827,63 @@ def compose_consumer_artifacts(
                     "meta": ov,
                 }
             )
+    return composed_agents_meta, composed_agent_files, pure_custom_agents
 
-    # 3. Compose tables & inline custom block
-    agents_table_lines = [
-        "| Role ID | Title | Workflow Phases | Specification |",
-        "| :--- | :--- | :--- | :--- |",
-    ]
+
+def _render_rules(ctx: ComposeContext, subagent_platforms: Iterable[str]) -> str:
+    """Rule bullets of one instruction file, with the subagent commands of the platforms that read it."""
+    return "\n".join(
+        _render_inline_rules_bullets(
+            ctx.profile,
+            ctx.disabled,
+            fw_prefix=ctx.fw_prefix,
+            config_rel=ctx.layout["config_rel"],
+            state_rel=ctx.state_rel,
+            validate_cmd=ctx.layout["validate_cmd"],
+            active_skill_names=ctx.active_skills,
+            subagent_platforms=subagent_platforms,
+            cfg=ctx.cfg,
+            compose_cmd=ctx.layout["compose_cmd"],
+        )
+    )
+
+
+def _render_agents_md(
+    ctx: ComposeContext, composed_agents_meta: List[Dict[str, object]], active_framework_skills: List[Dict[str, object]]
+) -> Tuple[str, str]:
+    """Return AGENTS.md and the section with the project's own instructions.
+
+    Every platform except Claude Code reads AGENTS.md, so it holds the common rules. Codex has no other file:
+    its subagent command is here, while the other platforms have theirs in their own file.
+    """
+    fw_prefix, config_rel, overlay, disabled = ctx.fw_prefix, ctx.layout["config_rel"], ctx.overlay, ctx.disabled
+    compose_cmd, platforms, profile, resolved_digest = ctx.layout["compose_cmd"], ctx.platforms, ctx.profile, ctx.digest
+    custom_skills_map, customizations, root_to_platforms = ctx.custom_skills, ctx.customizations, ctx.root_to_platforms
+    disabled_skills: Set[str] = disabled["skills"]  # type: ignore[assignment]
+    disabled_phases: Set[int] = disabled["phases"]  # type: ignore[assignment]
+    agents_table_lines = ["| Role | Title | Phases |", "| :--- | :--- | :--- |"]
     for a in composed_agents_meta:
         p_val = a["phases"]
         p_str = ", ".join(str(x) for x in p_val) if isinstance(p_val, list) else str(p_val)
-        agents_table_lines.append(f"| `{a['name']}` | {a['title']} | {p_str} | [`{a['path']}`](./{a['path']}) |")
+        own_file = "" if a["source_type"] == "framework" else f" ([`{a['path']}`](./{a['path']}))"
+        agents_table_lines.append(f"| `{a['name']}` | {a['title']}{own_file} | {p_str} |")
     agents_table = "\n".join(agents_table_lines)
 
-    skills_table_lines = [
-        "| Skill Name | Tier | Origin | Path |",
-        "| :--- | :--- | :--- | :--- |",
-    ]
+    names_by_pack: Dict[str, List[str]] = {}
     for sk in active_framework_skills:
-        sk_rel = str(sk["path"]).replace("\\", "/")
-        skills_table_lines.append(
-            f"| `{sk['name']}` | `{sk['tier']}` | `framework` | [`{sk_rel}`](./{sk_rel}) |"
-        )
-    for cname in sorted(custom_skills_map.keys()):
-        if cname in disabled_skills:
-            continue
-        csk = custom_skills_map[cname]
-        rel_sk = f"{csk['rel_dir']}/SKILL.md"
-        skills_table_lines.append(f"| `{cname}` | `custom` | `project` | [`{rel_sk}`](./{rel_sk}) |")
-    skills_table = "\n".join(skills_table_lines)
+        names_by_pack.setdefault(str(sk["source_path"]).split("/")[-3], []).append(f"`{sk['name']}`")
+    skills_list = [f"- **{pack}:** {', '.join(names)}" for pack, names in names_by_pack.items()]
+    for cname in sorted(set(custom_skills_map) - disabled_skills):
+        rel_sk = f"{custom_skills_map[cname]['rel_dir']}/SKILL.md"
+        skills_list.append(f"- **project:** `{cname}` ([`{rel_sk}`](./{rel_sk}))")
+    skills_md = "\n".join(skills_list)
+    skills_where = f"`{ctx.primary_proj_root}/<name>/SKILL.md`" if ctx.is_isolated else f"the paths in `{fw_prefix}skills/registry.json`"
 
     inj_mode = str(customizations["promptInjectionMode"])
     max_bytes = int(customizations["inlineMaxBytes"])
     overlay_rel_eff = str(customizations["overlayDir"])
     overlay_section = _format_overlay_section(overlay, inj_mode, max_bytes, compose_cmd=compose_cmd)
-    stage_lines = _active_stage_lines(disabled_phases, fw_prefix=fw_prefix)
+    stage_lines = _active_stage_lines(disabled_phases, fw_prefix=fw_prefix, profile=profile)
     stages_md = "\n".join(f"- **{lbl}:** [`{p}`](./{p})" for lbl, p in stage_lines) or f"- *All workflow stages disabled in `{config_rel}`.*"
 
     custom_prompts_map: Dict[str, Dict[str, object]] = dict(overlay.get("custom_prompts") or {})  # type: ignore[arg-type]
@@ -1553,32 +1903,14 @@ def compose_consumer_artifacts(
         mcp_list = ", ".join(f"`{k}`" for k in sorted(custom_mcp_map.keys()))
         custom_extras_parts.append(
             f"## Custom MCP Servers (`{overlay_rel_eff}/mcp.json`)\n"
-            f"- Active MCP servers: {mcp_list} (projected to `.mcp.json`, `.vscode/mcp.json`, `.codex/config.toml`, `.gemini/settings.json`, and `{agy_mcp_rel}`)."
+            f"- Active MCP servers: {mcp_list} (already in the settings of each platform)."
         )
     custom_extras_md = ("\n\n" + "\n\n".join(custom_extras_parts)) if custom_extras_parts else ""
 
-    root_rules = "\n".join(
-        _render_inline_rules_bullets(
-            profile,
-            disabled,
-            prefix_rel=".",
-            fw_prefix=fw_prefix,
-            config_rel=config_rel,
-            state_rel=state_rel,
-            validate_cmd=validate_cmd,
-            active_skill_names=active_skill_names,
-            enabled_platforms=platforms,
-        )
-    )
-    plat_set = {p.lower() for p in platforms}
-    never_edit_dirs: List[str] = []
-    if ".agents/skills" in root_to_platforms or (plat_set & {"antigravity", "copilot", "codex", "gemini-cli"}):
-        never_edit_dirs.append("`.agents/skills/`")
-    if "claude-code" in plat_set:
-        never_edit_dirs.extend(["`.claude/skills/`", "`.claude/agents/`"])
-    if "copilot" in plat_set:
-        never_edit_dirs.append("`.github/agents/`")
-    never_edit_str = ", ".join(never_edit_dirs) if never_edit_dirs else "`.agents/skills/`"
+    root_rules = _render_rules(ctx, ["codex"] if "codex" in platforms else [])
+    readers = [p for p in platforms if p != "claude-code"] or ["claude-code"]
+    generated_dirs = [f"`{'.claude/skills' if readers == ['claude-code'] else '.agents/skills'}/`"]
+    generated_dirs += [f"`{posixpath.dirname(AGENT_FILE_PATHS[p])}/`" for p in readers if p in AGENT_FILE_PATHS]
     agents_md_text = (
         f"<!-- AUTO-GENERATED CONSUMER ADAPTER | Canonical Digest: {resolved_digest} -->\n"
         "# AI Engineering Framework — Universal Agent Instructions (`AGENTS.md`)\n\n"
@@ -1586,22 +1918,38 @@ def compose_consumer_artifacts(
         "Follow these active instructions automatically without requiring per-turn file reminders.\n\n"
         "## 1. Active Engineering Rules & Gates\n"
         f"{root_rules}\n"
-        f"- **Self-Maintained Customizations:** Add project rules in `{overlay_rel_eff}/rules/*.md`, custom skills in `{overlay_rel_eff}/skills/<name>/SKILL.md`, custom/appended agents in `{overlay_rel_eff}/agents/`, slash prompts in `{overlay_rel_eff}/prompts/*.md`, and MCP servers in `{overlay_rel_eff}/mcp.json` (NEVER edit generated {never_edit_str} directly); whenever `{overlay_rel_eff}/` or `{config_rel}` changes, "
-        f"automatically run `{compose_cmd}` (which re-composes and validates consumer integrity in one step).\n\n"
+        f"- **Project Customizations:** Put them in `{overlay_rel_eff}/`: `rules/*.md`, `skills/<name>/SKILL.md`, `agents/`, `prompts/*.md`, `mcp.json`. "
+        f"Never edit the generated files in {', '.join(generated_dirs)}. After a change there or in `{config_rel}`, "
+        f"run `{compose_cmd}`: it regenerates and validates.\n\n"
         f"{overlay_section}{custom_extras_md}\n\n"
         f"## 2. Active Stage Runbooks (`{fw_prefix}workflows/`)\n"
         f"{stages_md}\n\n"
         "## 3. Active Agent Roles\n"
+        f"Full text of a role: `{fw_prefix}agents/<role>.md`.\n\n"
         f"{agents_table}\n\n"
         "## 4. Active Skills\n"
-        f"{skills_table}\n\n"
+        f"Full text: {skills_where}. Open one only when the task needs it. "
+        f"Never edit or recreate official skills; their links are under `upstream` in `{fw_prefix}skills/registry.json`.\n\n"
+        f"{skills_md}\n\n"
         "## 5. Consumer Command\n"
         "```bash\n"
         f"{compose_cmd}   # Re-compose inline instructions + validate consumer workspace in one command\n"
         "```\n"
     )
 
-    # Active skill pack entries for Antigravity .agents/skills.json
+    excess = len(agents_md_text.encode("utf-8")) - CODEX_DOC_MAX_BYTES
+    if "codex" in platforms and excess > 0 and overlay_section in agents_md_text:
+        room = len(overlay_section.encode("utf-8")) - excess - 512  # 512: section title and the note on what is left out
+        fitted = _format_overlay_section(overlay, inj_mode if room > 1024 else "reference", max(room, 0), compose_cmd=compose_cmd)
+        agents_md_text = agents_md_text.replace(overlay_section, fitted, 1)
+    return agents_md_text, overlay_section
+
+
+def _antigravity_skill_entries(ctx: ComposeContext, active_framework_skills: List[Dict[str, object]]) -> List[Dict[str, str]]:
+    """Folders listed in .agents/skills.json."""
+    fw_prefix, is_isolated, custom_skills_map = ctx.fw_prefix, ctx.is_isolated, ctx.custom_skills
+    disabled_skills: Set[str] = ctx.disabled["skills"]  # type: ignore[assignment]
+    sorted_proj_roots = sorted(ctx.root_to_platforms)
     agy_entries: List[Dict[str, str]] = []
     seen_agy_dirs: Set[str] = set()
     if is_isolated:
@@ -1622,48 +1970,36 @@ def compose_consumer_artifacts(
                 seen_agy_dirs.add(".agents/skills")
                 agy_entries.append({"path": ".agents/skills"})
                 break
+    return agy_entries
 
-    fw_rel_from_dot = fw_prefix.rstrip("/") if fw_prefix else "."
-    fw_rel_from_one = f"../{fw_prefix.rstrip('/')}" if fw_prefix else ".."
+
+def _render_platform_files(
+    ctx: ComposeContext, agents_md_text: str, overlay_section: str, agy_entries: List[Dict[str, str]], hook_files: Dict[str, Dict[str, object]]
+) -> Dict[str, str]:
+    """Render the instruction, settings, and command files of every platform."""
+    fw_prefix, config_rel, state_rel, disabled = ctx.fw_prefix, ctx.layout["config_rel"], ctx.state_rel, ctx.disabled
+    compose_cmd, validate_cmd, agy_skills_rel = ctx.layout["compose_cmd"], ctx.layout["validate_cmd"], ctx.layout["agy_skills_rel"]
+    resolved_digest, overlay_rel_eff, custom_mcp_map, profile = ctx.digest, ctx.overlay_rel, ctx.custom_mcp, ctx.profile
+    disabled_mechs: Set[str] = disabled["mechanisms"]  # type: ignore[assignment]
     fw_rel_from_two = f"../../{fw_prefix.rstrip('/')}" if fw_prefix else "../.."
     compose_cmd_script = f"{fw_prefix}scripts/compose.py"
     validate_cmd_script = f"{fw_prefix}scripts/validate.py"
 
-    fw_rule_review_enabled = (
-        ("code-review" not in disabled_mechs)
-        and (10 not in disabled_phases)
-        and ("code-reviewer" not in disabled_agents)
-    )
-    fw_tdd_active = (
-        ("tdd" not in disabled_mechs)
-        and (9 not in disabled_phases)
-        and ("tdd-cycle" in active_skill_names)
-    )
-    fw_anti_slop_active = "anti-slop" in active_skill_names
-    fw_prop_list = [
-        f"`{s}`"
-        for s, flag in (("tdd-cycle", fw_tdd_active), ("anti-slop", fw_anti_slop_active))
-        if flag
-    ]
-    fw_prop_clause = (
-        f", incl. {', '.join(fw_prop_list)}"
-        if fw_prop_list
-        else ""
-    )
-    fw_review_check = "checking `anti-slop` + rubric, " if fw_anti_slop_active else "checking rubric, "
-    fw_rule_subagent_line = (
-        f"- **Independent Code Review (HARD GATE):** On ANY code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent ({fw_review_check}returning `conversationId` + verdict) before finishing.\n"
-        f"- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent`, include `<role>.md` + active `required_skills` (`SKILL.md`{fw_prop_clause}, domain/UI skills) in every subagent Prompt to read BEFORE editing, and report each subagent `conversationId`.\n"
-        if fw_rule_review_enabled
-        else f"- **Independent Code Review:** `code-reviewer` disabled by `{config_rel}`.\n"
-        f"- **Subagent Gate (`>=3` files / multi-layer):** MUST delegate disjoint layer work via `invoke_subagent`, include `<role>.md` + active `required_skills` (`SKILL.md`{fw_prop_clause}, domain/UI skills) in every subagent Prompt to read BEFORE editing, and report each subagent `conversationId`.\n"
-    )
-    copilot_review_check = " (checking `anti-slop` + rubric)" if fw_anti_slop_active else ""
-    copilot_review_line = (
-        f"- **Independent Code Review (HARD GATE):** Before the final answer on any code, UI, or configuration change (regardless of file count), run an independent read-only `code-reviewer` subagent via `.github/agents/code-reviewer.agent.md` (`runSubagent`{copilot_review_check}) and report its verdict.\n"
-        if fw_rule_review_enabled
-        else f"- **Independent Code Review:** Disabled by `{config_rel}` (`code-review` / Phase 10 / `code-reviewer`).\n"
-    )
+    delegation = not ctx.is_disabled("mechanisms", "delegation") and profile != "hotfix"
+    reviewer_off = "" if ctx.review_enabled else f"- **Independent Code Review:** Disabled (`code-reviewer` disabled by `{config_rel}`).\n"
+
+    def subagents(plat: str) -> str:
+        line = subagent_line(plat, fw_prefix, ctx.review_enabled, delegation)
+        return reviewer_off + (f"{line}\n" if line else "")
+
+    gemini_notes = ""
+    if "antigravity" in ctx.platforms:
+        gemini_notes += (
+            "- **Google Antigravity:** Rules in `.agents/rules/`, skills in `.agents/skills/`; "
+            "delegate isolated research to `research` and UI checks to `browser` (`Model=\"flash\"`).\n"
+        )
+    if "gemini-cli" in ctx.platforms:
+        gemini_notes += "- **Gemini CLI:** Stage commands in `.gemini/commands/workflow.toml`, skills in `.agents/skills/`.\n" + subagents("gemini-cli")
 
     # Build platform-specific entry files without duplicating AGENTS.md inline body on Antigravity/Gemini/Copilot
     platform_files: Dict[str, str] = {
@@ -1675,30 +2011,26 @@ def compose_consumer_artifacts(
             "# Claude Code Instructions (`CLAUDE.md`)\n\n"
             "Apply all active framework and project rules automatically at session start.\n\n"
             "## Active Rules & Gates\n"
-            f"{root_rules}\n\n"
+            f"{_render_rules(ctx, ['claude-code'])}\n\n"
             f"{overlay_section}\n\n"
             "## Claude Code Workspace Layout\n"
-            "- **Active Skills:** Projected automatically into `.claude/skills/`\n"
-            "- **Subagents:** `.claude/agents/`\n"
-            "- **Slash Commands:** `.claude/commands/`\n"
-            "- **Full Index:** [`AGENTS.md`](./AGENTS.md)\n"
-            f"- **Auto-Sync Rule:** Add project rules/skills/agents/prompts/MCP inside `{overlay_rel_eff}/` (never edit `.claude/skills/` or `.agents/skills/` directly); run `{compose_cmd}` automatically after editing `{overlay_rel_eff}/` or `{config_rel}` (composes + validates in one command).\n"
+            "- **Skills, subagents, commands, rules for some files:** `.claude/skills/`, `.claude/agents/`, `.claude/commands/`, `.claude/rules/`. They load by themselves: never edit them.\n"
+            "- **Index of stages, roles, and skills:** [`AGENTS.md`](./AGENTS.md), only when you need it\n"
+            f"- **Project Customizations:** Rules, skills, agents, prompts, and MCP servers go in `{overlay_rel_eff}/`. After a change there or in `{config_rel}`, run `{compose_cmd}`: it regenerates and validates.\n"
         ),
         "GEMINI.md": (
             f"<!-- AUTO-GENERATED CONSUMER ADAPTER (AI Engineering Framework) | Canonical Digest: {resolved_digest} -->\n"
             "# Google Antigravity & Gemini CLI Instructions (`GEMINI.md`)\n\n"
             "Follow [`AGENTS.md`](./AGENTS.md) for all active framework rules, gates, stage runbooks, and project customizations.\n\n"
             "## Platform Integration Notes\n"
-            "- **Google Antigravity:** Skills indexed in `.agents/skills.json` and projected into `.agents/skills/`; "
-            "delegate isolated research to `research` and UI checks to `browser` (`Model=\"flash\"`).\n"
-            "- **Gemini CLI:** Stage commands in `.gemini/commands/workflow.toml` and skills in `.agents/skills/`.\n"
+            f"{gemini_notes}"
             f"- **Auto-Sync Rule:** Add project customizations under `{overlay_rel_eff}/` (never edit `.agents/skills/` directly); run `{compose_cmd}` automatically after editing `{overlay_rel_eff}/` or `{config_rel}`.\n"
         ),
         ".github/copilot-instructions.md": (
             f"<!-- AUTO-GENERATED CONSUMER ADAPTER (AI Engineering Framework) | Canonical Digest: {resolved_digest} -->\n"
             "# GitHub Copilot Workspace Instructions\n\n"
             "Follow [`AGENTS.md`](../AGENTS.md) for all active framework rules, gates, stage runbooks, and project customizations.\n\n"
-            f"{copilot_review_line}"
+            f"{subagents('copilot')}"
             f"- **Customizations & Compose:** Add project rules/skills/agents/prompts/MCP under `{overlay_rel_eff}/` (never edit `.agents/skills/` or `.github/agents/` directly); run `{compose_cmd}` after editing `{overlay_rel_eff}/` or `{config_rel}` (or `{validate_cmd}`).\n"
         ),
         ".github/instructions/framework.instructions.md": (
@@ -1718,7 +2050,7 @@ def compose_consumer_artifacts(
             "# Antigravity Workspace Rule — AI Engineering Framework\n\n"
             f"Follow [`AGENTS.md`](../../AGENTS.md) and [`{fw_prefix}core/rules/engineering-principles.md`]({fw_rel_from_two}/core/rules/engineering-principles.md).\n"
             f"- Run `{compose_cmd}` after editing `{overlay_rel_eff}/` or `{config_rel}`.\n"
-            f"{fw_rule_subagent_line}"
+            f"{subagents('antigravity')}"
             f"- Run `{validate_cmd}` before finishing implementation or release steps.\n"
         ),
         ".claude/settings.json": json.dumps(
@@ -1727,6 +2059,8 @@ def compose_consumer_artifacts(
                     "allow": [
                         f"Bash(python {validate_cmd_script}*)",
                         f"Bash(python {compose_cmd_script}*)",
+                        f"Bash(python {fw_prefix}scripts/review_diff.py*)",
+                        f"Bash(python {fw_prefix}scripts/handoff.py*)",
                         "Bash(graphify *)",
                     ],
                     "deny": [
@@ -1734,22 +2068,7 @@ def compose_consumer_artifacts(
                         "Bash(rm -rf /*)",
                     ],
                 },
-            },
-            indent=2,
-        )
-        + "\n",
-        hooks_rel: json.dumps(
-            {
-                "framework-validation-reminder": {
-                    "enabled": False,
-                    "Stop": [
-                        {
-                            "type": "command",
-                            "command": f"{validate_cmd} --json",
-                            "timeout": 30,
-                        }
-                    ],
-                }
+                **({"hooks": hook_files["claude-code"]} if hook_files else {}),
             },
             indent=2,
         )
@@ -1765,23 +2084,46 @@ def compose_consumer_artifacts(
             'description = "Execute active AI Engineering Framework workflow stage"\n'
             'prompt = """\n'
             f"Read AGENTS.md, follow active {fw_prefix}workflows/ stage runbooks, and check {state_rel}/manifest.json (handoffs disabled: {'handoffs' in disabled_mechs}).\n"
-            f"Respect active gates: {', '.join(_active_gates(disabled['gates'])) or 'None'}.\n"  # type: ignore[arg-type]
+            f"Respect active gates: {', '.join(_active_gates(disabled['gates'], profile)) or 'None'}.\n"  # type: ignore[arg-type]
             '"""\n'
         ),
         ".codex/config.toml": _build_codex_config_toml(resolved_digest, custom_mcp_map),
         ".gemini/settings.json": (
             json.dumps(
                 {
-                    "contextFileName": ["GEMINI.md", "AGENTS.md"],
-                    **({"mcpServers": {k: dict(custom_mcp_map[k]) for k in sorted(custom_mcp_map.keys())}} if custom_mcp_map else {}),
+                    "context": {"fileName": ["GEMINI.md", "AGENTS.md"]},
+                    **({"hooks": hook_files["gemini-cli"]} if hook_files else {}),
+                    **({"mcpServers": _mcp_servers_for("gemini-cli", custom_mcp_map)} if custom_mcp_map else {}),
                 },
                 indent=2,
             )
             + "\n"
         ),
     }
+    return platform_files
 
-    # Custom prompts (<overlayDir>/prompts/*.md) -> Copilot, Claude Code, Gemini CLI
+
+def _render_platform_extras(ctx: ComposeContext, hook_files: Dict[str, Dict[str, object]]) -> Dict[str, Tuple[str, str]]:
+    """Files that only one platform reads: {path: (content, platform)}."""
+    active_skill_names, overlay, hooks_rel = ctx.active_skills, ctx.overlay, ctx.layout["hooks_rel"]
+    platform_extras: Dict[str, Tuple[str, str]] = {
+        ".claude/rules/aief-ui.md": (render_claude_ui_rule(active_skill_names), "claude-code"),
+    }
+    for rel_src, globs, rule_body in overlay.get("scoped_rules", []):  # type: ignore[attr-defined]
+        scope = "\n".join(f"  - {json.dumps(g, ensure_ascii=False)}" for g in globs)
+        platform_extras[f".claude/rules/project-{Path(rel_src).name}"] = (
+            f"---\npaths:\n{scope}\n---\n<!-- AUTO-GENERATED from `{rel_src}` -->\n{rule_body}\n",
+            "claude-code",
+        )
+    if hook_files:
+        for hook_path, plat in ((".codex/hooks.json", "codex"), (".github/hooks/aief-guard.json", "copilot"), (hooks_rel, "antigravity")):
+            platform_extras[hook_path] = (json.dumps(hook_files[plat], indent=2) + "\n", plat)
+    return platform_extras
+
+
+def _render_custom_prompts(ctx: ComposeContext) -> Dict[str, Dict[str, Tuple[bytes, str]]]:
+    """Project <overlayDir>/prompts/*.md as commands: {platform: {path: (content, ownership)}}."""
+    custom_prompts_map, resolved_digest = ctx.custom_prompts, ctx.digest
     copilot_prompt_entries: Dict[str, Tuple[bytes, str]] = {}
     claude_prompt_entries: Dict[str, Tuple[bytes, str]] = {}
     gemini_prompt_entries: Dict[str, Tuple[bytes, str]] = {}
@@ -1805,29 +2147,41 @@ def compose_consumer_artifacts(
             ).encode("utf-8"),
             "consumer_custom_prompt",
         )
+    return {"copilot": copilot_prompt_entries, "claude-code": claude_prompt_entries, "gemini-cli": gemini_prompt_entries}
 
-    # Custom MCP servers (<overlayDir>/mcp.json) -> Claude Code, Copilot, Antigravity (+ .codex/config.toml & .gemini/settings.json above)
+
+def _render_mcp_entries(ctx: ComposeContext) -> Dict[str, Tuple[bytes, str, List[str]]]:
+    """Project <overlayDir>/mcp.json; Codex and Gemini CLI receive it inside their settings files instead."""
+    custom_mcp_map, agy_mcp_rel = ctx.custom_mcp, ctx.layout["agy_mcp_rel"]
     mcp_entries: Dict[str, Tuple[bytes, str, List[str]]] = {}
     if custom_mcp_map:
         mcp_entries[".mcp.json"] = (
-            _build_standard_mcp_json(custom_mcp_map).encode("utf-8"),
+            _build_mcp_json("claude-code", custom_mcp_map).encode("utf-8"),
             "consumer_custom_mcp",
             ["claude-code"],
         )
         mcp_entries[".vscode/mcp.json"] = (
-            _build_copilot_mcp_json(custom_mcp_map).encode("utf-8"),
+            _build_mcp_json("copilot", custom_mcp_map).encode("utf-8"),
             "consumer_custom_mcp",
             ["copilot"],
         )
         mcp_entries[agy_mcp_rel] = (
-            _build_standard_mcp_json(custom_mcp_map).encode("utf-8"),
+            _build_mcp_json("antigravity", custom_mcp_map).encode("utf-8"),
             "consumer_custom_mcp",
             ["antigravity"],
         )
+    return mcp_entries
 
-    # Project every active canonical/overridden role into .claude/agents/ & .github/agents/
-    claude_agent_entries: Dict[str, Tuple[bytes, str]] = {}
-    copilot_agent_entries: Dict[str, Tuple[bytes, str]] = {}
+
+def _render_agent_entries(
+    ctx: ComposeContext, composed_agents_meta: List[Dict[str, object]], pure_custom_agents: List[Dict[str, object]]
+) -> Dict[str, Dict[str, Tuple[bytes, str]]]:
+    """Write every active role in the agent folder of each platform: {platform: {path: (content, ownership)}}."""
+    fw_prefix, state_rel, active_skill_names = ctx.fw_prefix, ctx.state_rel, ctx.active_skills
+    agent_appends: Dict[str, str] = ctx.overlay["agent_appends"]  # type: ignore[assignment]
+    disabled_mechs: Set[str] = ctx.disabled["mechanisms"]  # type: ignore[assignment]
+    disabled_phases: Set[int] = ctx.disabled["phases"]  # type: ignore[assignment]
+    agent_entries: Dict[str, Dict[str, Tuple[bytes, str]]] = {plat: {} for plat in AGENT_FILE_PATHS}
     for agent_meta_row in composed_agents_meta:
         src_type = str(agent_meta_row.get("source_type", ""))
         if src_type not in {"framework", "custom_override"}:
@@ -1836,15 +2190,16 @@ def compose_consumer_artifacts(
         if rname == "code-reviewer" and (("code-review" in disabled_mechs) or (10 in disabled_phases)):
             continue
         rmeta: Dict[str, object] = dict(agent_meta_row.get("meta") or {})  # type: ignore[arg-type]
-        raw_req = rmeta.get("required_skills", [])
-        filtered_req = [
-            str(s).strip()
-            for s in (raw_req if isinstance(raw_req, list) else [])
-            if str(s).strip()
-            and str(s).strip() in active_skill_names
-            and (str(s).strip() != "tdd-cycle" or ("tdd" not in disabled_mechs and 9 not in disabled_phases))
-        ]
-        claude_sub, claude_md, copilot_sub, copilot_md = render_platform_agent_files(
+        role_skills = {
+            key: [
+                str(s).strip()
+                for s in (rmeta[key] if isinstance(rmeta.get(key), list) else [])  # type: ignore[union-attr]
+                if str(s).strip() in active_skill_names
+                and (str(s).strip() != "tdd-cycle" or ("tdd" not in disabled_mechs and 9 not in disabled_phases))
+            ]
+            for key in ("required_skills", "on_demand_skills")
+        }
+        rendered = render_platform_agent_files(
             role_name=rname,
             title=str(agent_meta_row.get("title", rname)),
             description=str(rmeta.get("description", agent_meta_row.get("title", rname))),
@@ -1852,46 +2207,36 @@ def compose_consumer_artifacts(
             phases=agent_meta_row.get("phases", []),
             fw_prefix=fw_prefix,
             append_rules=agent_appends.get(rname, ""),
-            required_skills=filtered_req,
+            state_rel=state_rel,
+            **role_skills,
         )
-        claude_dst = ".claude/agents/framework-code-reviewer.md" if rname == "code-reviewer" else f".claude/agents/{claude_sub}"
         ownership = "consumer_custom_agent" if src_type == "custom_override" else "framework_managed"
-        claude_agent_entries[claude_dst] = (claude_md.encode("utf-8"), ownership)
-        copilot_agent_entries[f".github/agents/{copilot_sub}"] = (copilot_md.encode("utf-8"), ownership)
+        for plat, (file_name, content) in rendered.items():
+            agent_entries[plat][AGENT_FILE_PATHS[plat].format(name=file_name)] = (content.encode("utf-8"), ownership)
 
     for ca in pure_custom_agents:
         cname = str(ca["name"])
-        c_desc = str(ca["description"]).replace('"', "'")
         c_body = str(ca["body"]) or f"Follow {ca['rel_path']}."
-        claude_tools = _translate_tools_for_claude(ca.get("allowed_tools"))
-        copilot_tools = json.dumps(_translate_tools_for_copilot(ca.get("allowed_tools")))
-        if "reviewer" in cname:
-            claude_tools = "Read, Glob, Grep"
-            copilot_tools = '["read", "search"]'
-            disallowed = "disallowedTools: Write, Edit, Bash\n"
-        else:
-            disallowed = ""
-        claude_agent_entries[f".claude/agents/{cname}.md"] = (
-            f"---\nname: {cname}\ndescription: \"{c_desc}\"\ntools: {claude_tools}\n{disallowed}---\n{c_body}\n".encode("utf-8"),
-            "consumer_custom_agent",
-        )
-        copilot_agent_entries[f".github/agents/{cname}.agent.md"] = (
-            f"---\ndescription: \"{c_desc}\"\ntools: {copilot_tools}\n---\n{c_body}\n".encode("utf-8"),
-            "consumer_custom_agent",
-        )
+        for plat, pattern in AGENT_FILE_PATHS.items():
+            content = format_agent_file(
+                plat, cname, str(ca["description"]), c_body, ca.get("allowed_tools"), read_only="reviewer" in cname
+            )
+            agent_entries[plat][pattern.format(name=cname)] = (content.encode("utf-8"), "consumer_custom_agent")
+    return agent_entries
 
-    # 4. Native projections (active framework skills + consumer custom skills)
-    projected_skills_summary: Dict[str, Dict[str, object]] = {}
-    all_projected_names = sorted(
-        {str(s["name"]) for s in active_framework_skills}
-        | {k for k in custom_skills_map if k not in disabled_skills}
-    )
-    for pid in sorted(platform_to_root.keys()):
-        projected_skills_summary[pid] = {
-            "projection_root": platform_to_root[pid],
-            "skills": list(all_projected_names),
-        }
 
+def _project_skills(
+    ctx: ComposeContext,
+    active_framework_skills: List[Dict[str, object]],
+    assets_root: Path,
+    target_dir: Path,
+    external_source_root: Path | None,
+) -> Tuple[Dict[str, Dict[str, object]], List[Tuple[str, str]], Dict[str, str]]:
+    """Copy the active skills into each platform's folder. Return the files, the Markdown to check, and {source: folder}."""
+    fw_prefix, is_isolated, primary_proj_root = ctx.fw_prefix, ctx.is_isolated, ctx.primary_proj_root
+    root_to_platforms, custom_skills_map = ctx.root_to_platforms, ctx.custom_skills
+    disabled_skills: Set[str] = ctx.disabled["skills"]  # type: ignore[assignment]
+    sorted_proj_roots = sorted(root_to_platforms)
     projected_files: Dict[str, Dict[str, object]] = {}
     projected_md_checks: List[Tuple[str, str]] = []
     skill_dir_map: Dict[str, str] = {}
@@ -1936,7 +2281,7 @@ def compose_consumer_artifacts(
                 src_rel_canon = f"{canon_skill_dir}/{rel_inside}"
                 consumer_src_rel = str(sk["path"]) if rel_inside == "SKILL.md" else f"{posixpath.dirname(str(sk['path']))}/{rel_inside}"
                 dst_rel = validate_safe_rel_path(f"{proj_root}/{skill_name}/{rel_inside}", label="projection")
-                if src.suffix.lower() == ".md":
+                if src.suffix.lower() == ".md" and sk.get("origin_type") != "official":
                     raw_src_md = src.read_text(encoding="utf-8")
                     if using_existing_projection:
                         src_cur_rel = src.relative_to(target_dir).as_posix()
@@ -1991,28 +2336,179 @@ def compose_consumer_artifacts(
                     "skill": cname,
                     "platforms": sorted(owner_pids),
                 }
+    return projected_files, projected_md_checks, skill_dir_map
+
+
+def compose_consumer_artifacts(
+    source_root: Path,
+    target_dir: Path,
+    platforms: List[str],
+    profile: str,
+    optional_packs: List[str],
+    config_data: Dict[str, object],
+    overlay: Dict[str, object],
+    digest: str | None = None,
+    layout: Dict[str, str] | None = None,
+) -> Dict[str, object]:
+    """Compose all filtered/customized consumer files without upstream-only references."""
+    active_layout = layout or resolve_consumer_layout(target_dir)
+    fw_prefix = active_layout["fw_prefix"]
+    is_isolated = active_layout["mode"] == "isolated"
+    config_rel = active_layout["config_rel"]
+    state_rel = resolve_configured_state_dir(config_data, default_state_dir=active_layout["state_rel"])
+
+    assets_root = (
+        source_root / AIEF_DIR
+        if (is_isolated and (source_root / AIEF_DIR / "skills" / "registry.json").exists())
+        else source_root
+    )
+    external_source_root = source_root if (source_root / "skills" / "core").is_dir() else None
+
+    controls = normalize_project_controls(config_data, default_overlay_dir=active_layout["overlay_default"])
+    disabled = controls["disabled"]
+    disabled_skills: Set[str] = disabled["skills"]  # type: ignore[assignment]
+    custom_skills_map: Dict[str, Dict[str, object]] = overlay["custom_skills"]  # type: ignore[assignment]
+    root_to_platforms, platform_to_root = resolve_platform_projection_roots(assets_root, platforms)
+    primary_proj_root = ".agents/skills" if ".agents/skills" in root_to_platforms or not root_to_platforms else min(root_to_platforms)
+
+    full_reg = json.loads((assets_root / "skills" / "registry.json").read_text(encoding="utf-8"))
+    allowed_prefixes = ["skills/core/"] + [f"{OPTIONAL_PACK_DIRS[p]}/" for p in optional_packs if p in OPTIONAL_PACK_DIRS]
+    registry_skills, active_framework_skills = _select_framework_skills(
+        full_reg, allowed_prefixes, fw_prefix, is_isolated, primary_proj_root, disabled_skills, custom_skills_map
+    )
+    consumer_registry = {
+        "schema_version": full_reg.get("schema_version", "2.0.0"),
+        "framework_version": full_reg.get("framework_version", FRAMEWORK_VERSION),
+        "description": "Filtered consumer skill registry generated by AI Engineering Framework",
+        "total_skills": len(registry_skills),
+        "skills": registry_skills,
+    }
+    ctx = ComposeContext(
+        layout=active_layout,
+        platforms=platforms,
+        profile=profile if profile in PROFILE_PHASES else "standard",
+        cfg=config_data,
+        overlay=overlay,
+        disabled=disabled,  # type: ignore[arg-type]
+        customizations=controls["customizations"],  # type: ignore[arg-type]
+        digest=digest or _compute_local_digest(assets_root),
+        state_rel=state_rel,
+        active_skills={str(s["name"]) for s in active_framework_skills} | set(custom_skills_map),
+        root_to_platforms=root_to_platforms,
+        primary_proj_root=primary_proj_root,
+    )
+
+    composed_agents_meta, composed_agent_files, pure_custom_agents = _compose_agent_roles(
+        assets_root, overlay, disabled["agents"], ctx.active_skills, fw_prefix, state_rel  # type: ignore[index]
+    )
+    agents_md_text, overlay_section = _render_agents_md(ctx, composed_agents_meta, active_framework_skills)
+    hook_files = {} if ctx.is_disabled("mechanisms", "hooks") else render_hook_files(fw_prefix)
+    projected_files, projected_md_checks, skill_dir_map = _project_skills(
+        ctx, active_framework_skills, assets_root, target_dir, external_source_root
+    )
+    projected_skills_summary: Dict[str, Dict[str, object]] = {}
+    all_projected_names = sorted(
+        {str(s["name"]) for s in active_framework_skills}
+        | {k for k in custom_skills_map if k not in disabled_skills}
+    )
+    for pid in sorted(platform_to_root.keys()):
+        projected_skills_summary[pid] = {
+            "projection_root": platform_to_root[pid],
+            "skills": list(all_projected_names),
+        }
 
     return {
-        "digest": resolved_digest,
+        "digest": ctx.digest,
         "consumer_registry": consumer_registry,
         "composed_agent_files": composed_agent_files,
-        "platform_files": platform_files,
-        "claude_agent_entries": claude_agent_entries,
-        "copilot_agent_entries": copilot_agent_entries,
-        "copilot_prompt_entries": copilot_prompt_entries,
-        "claude_prompt_entries": claude_prompt_entries,
-        "gemini_prompt_entries": gemini_prompt_entries,
-        "mcp_entries": mcp_entries,
+        "platform_files": _render_platform_files(
+            ctx, agents_md_text, overlay_section, _antigravity_skill_entries(ctx, active_framework_skills), hook_files
+        ),
+        "agent_entries": _render_agent_entries(ctx, composed_agents_meta, pure_custom_agents),
+        "platform_extras": _render_platform_extras(ctx, hook_files),
+        "prompt_entries": _render_custom_prompts(ctx),
+        "mcp_entries": _render_mcp_entries(ctx),
         "projected_files": projected_files,
         "projected_skills_summary": projected_skills_summary,
         "projected_md_checks": projected_md_checks,
         "skill_dir_map": skill_dir_map,
         "active_custom_skills": sorted(k for k in custom_skills_map if k not in disabled_skills),
-        "active_custom_prompts": sorted(custom_prompts_map.keys()),
-        "active_custom_mcp": sorted(custom_mcp_map.keys()),
-        "disabled": disabled,
-        "customizations": customizations,
+        "active_custom_prompts": sorted(ctx.custom_prompts),
+        "active_custom_mcp": sorted(ctx.custom_mcp),
     }
+
+
+# Entry files per platform: (source path in the framework repository, path in the project).
+PLATFORM_ADAPTER_MAPPINGS: Dict[str, List[Tuple[str, str]]] = {
+    "antigravity": [
+        ("GEMINI.md", "GEMINI.md"),
+        ("AGENTS.md", "AGENTS.md"),
+        ("adapters/antigravity/rules/framework-core.md", ".agents/rules/framework-core.md"),
+        ("adapters/antigravity/skills.json", ".agents/skills.json"),
+    ],
+    "copilot": [
+        ("AGENTS.md", "AGENTS.md"),
+        (".github/copilot-instructions.md", ".github/copilot-instructions.md"),
+        ("adapters/copilot/framework.instructions.md", ".github/instructions/framework.instructions.md"),
+        ("adapters/copilot/grill-me.prompt.md", ".github/prompts/grill-me.prompt.md"),
+    ],
+    "claude-code": [
+        ("CLAUDE.md", "CLAUDE.md"),
+        ("AGENTS.md", "AGENTS.md"),
+        ("adapters/claude-code/settings.json", ".claude/settings.json"),
+        ("adapters/claude-code/commands/grill-me.md", ".claude/commands/grill-me.md"),
+        ("adapters/claude-code/commands/validate-framework.md", ".claude/commands/validate-framework.md"),
+    ],
+    "codex": [
+        ("AGENTS.md", "AGENTS.md"),
+        ("adapters/codex/config.toml", ".codex/config.toml"),
+    ],
+    "gemini-cli": [
+        ("GEMINI.md", "GEMINI.md"),
+        ("AGENTS.md", "AGENTS.md"),
+        ("adapters/gemini-cli/settings.json", ".gemini/settings.json"),
+        ("adapters/gemini-cli/commands/workflow.toml", ".gemini/commands/workflow.toml"),
+    ],
+}
+
+
+def composed_entries(comp: Dict[str, object], platforms: List[str], fw_prefix: str) -> Dict[str, Dict[str, object]]:
+    """Return {path: entry} for everything composed for these platforms, before it is written and recorded in the lock."""
+    entries: Dict[str, Dict[str, object]] = {}
+
+    def put(rel: str, data: bytes, ownership: str, source: str, owners: List[str]) -> None:
+        safe_rel = validate_safe_rel_path(rel, label="managed destination")
+        known = entries.get(safe_rel, {"platforms": []})
+        entries[safe_rel] = {
+            "bytes": data,
+            "ownership": ownership,
+            "source": source,
+            "skill": None,
+            "platforms": sorted(set(known["platforms"]) | set(owners)),  # type: ignore[call-overload]
+        }
+
+    registry_bytes = (json.dumps(comp["consumer_registry"], indent=2) + "\n").encode("utf-8")
+    put(f"{fw_prefix}skills/registry.json", registry_bytes, "framework_managed", "skills/registry.json", ["core"])
+    for rel, data in comp["composed_agent_files"].items():  # type: ignore[attr-defined]
+        put(rel, data, "framework_managed", rel, ["core"])
+
+    platform_files: Dict[str, str] = comp["platform_files"]  # type: ignore[assignment]
+    for plat in platforms:
+        for src_rel, dst_rel in PLATFORM_ADAPTER_MAPPINGS.get(plat, []):
+            if dst_rel in platform_files:
+                put(dst_rel, platform_files[dst_rel].encode("utf-8"), "framework_managed", src_rel, [plat])
+        for kind in ("prompt_entries", "agent_entries"):
+            for rel, (data, ownership) in comp[kind].get(plat, {}).items():  # type: ignore[attr-defined]
+                put(rel, data, ownership, rel, [plat])
+    for rel, (text, plat) in comp["platform_extras"].items():  # type: ignore[attr-defined]
+        if plat in platforms:
+            put(rel, text.encode("utf-8"), "framework_managed", rel, [plat])
+    for rel, (data, ownership, owners) in comp["mcp_entries"].items():  # type: ignore[attr-defined]
+        active_owners = [p for p in owners if p in platforms]
+        if active_owners:
+            put(rel, data, ownership, rel, active_owners)
+    entries.update(comp["projected_files"])  # type: ignore[arg-type]
+    return entries
 
 
 def _collect_composed_plan_entries(
@@ -2025,11 +2521,9 @@ def _collect_composed_plan_entries(
 ) -> Tuple[Dict[str, Dict[str, object]], Dict[str, Dict[str, object]], List[str], List[str], List[str], str]:
     active_layout = layout or resolve_consumer_layout(target_dir)
     fw_prefix = active_layout["fw_prefix"]
-    hooks_rel = active_layout["hooks_rel"]
-    reg_rel = f"{fw_prefix}skills/registry.json"
 
     controls = normalize_project_controls(cfg, default_overlay_dir=active_layout["overlay_default"])
-    overlay_rel = str(customizations_dir := controls["customizations"]["overlayDir"])  # noqa: F841
+    overlay_rel = str(controls["customizations"]["overlayDir"])
     overlay = load_project_overlay(target_dir, overlay_rel)
     comp = compose_consumer_artifacts(
         source_root=target_dir,
@@ -2043,66 +2537,7 @@ def _collect_composed_plan_entries(
         layout=active_layout,
     )
 
-    entries: Dict[str, Dict[str, object]] = {}
-
-    def _put(rel: str, data: bytes, ownership: str, source: str | None, owners: List[str], skill: str | None = None) -> None:
-        safe_rel = validate_safe_rel_path(rel, label="composed destination")
-        if safe_rel in entries:
-            entries[safe_rel]["platforms"] = sorted(set(entries[safe_rel]["platforms"]) | set(owners))  # type: ignore[arg-type]
-            entries[safe_rel]["bytes"] = data
-            return
-        entries[safe_rel] = {
-            "bytes": data,
-            "ownership": ownership,
-            "source": source,
-            "skill": skill,
-            "platforms": sorted(set(owners)),
-        }
-
-    _put(
-        reg_rel,
-        (json.dumps(comp["consumer_registry"], indent=2) + "\n").encode("utf-8"),
-        "framework_managed",
-        reg_rel,
-        ["core"],
-    )
-    for rel, data in comp["composed_agent_files"].items():  # type: ignore[attr-defined]
-        _put(rel, data, "framework_managed", rel, ["core"])
-
-    pfiles: Dict[str, str] = comp["platform_files"]  # type: ignore[assignment]
-    if "antigravity" in platforms:
-        for rel in ("GEMINI.md", "AGENTS.md", ".agents/rules/framework-core.md", ".agents/skills.json", hooks_rel):
-            _put(rel, pfiles[rel].encode("utf-8"), "framework_managed", rel, ["antigravity"])
-    if "copilot" in platforms:
-        for rel in ("AGENTS.md", ".github/copilot-instructions.md", ".github/instructions/framework.instructions.md"):
-            _put(rel, pfiles[rel].encode("utf-8"), "framework_managed", rel, ["copilot"])
-        for rel, (data, own) in comp["copilot_agent_entries"].items():  # type: ignore[attr-defined]
-            _put(rel, data, own, rel, ["copilot"])
-        for rel, (data, own) in comp["copilot_prompt_entries"].items():  # type: ignore[attr-defined]
-            _put(rel, data, own, rel, ["copilot"])
-    if "claude-code" in platforms:
-        for rel in ("CLAUDE.md", "AGENTS.md", ".claude/settings.json", ".claude/commands/validate-framework.md"):
-            _put(rel, pfiles[rel].encode("utf-8"), "framework_managed", rel, ["claude-code"])
-        for rel, (data, own) in comp["claude_agent_entries"].items():  # type: ignore[attr-defined]
-            _put(rel, data, own, rel, ["claude-code"])
-        for rel, (data, own) in comp["claude_prompt_entries"].items():  # type: ignore[attr-defined]
-            _put(rel, data, own, rel, ["claude-code"])
-    if "codex" in platforms:
-        for rel in ("AGENTS.md", ".codex/config.toml"):
-            _put(rel, pfiles[rel].encode("utf-8"), "framework_managed", rel, ["codex"])
-    if "gemini-cli" in platforms:
-        for rel in ("GEMINI.md", "AGENTS.md", ".gemini/settings.json", ".gemini/commands/workflow.toml"):
-            _put(rel, pfiles[rel].encode("utf-8"), "framework_managed", rel, ["gemini-cli"])
-        for rel, (data, own) in comp["gemini_prompt_entries"].items():  # type: ignore[attr-defined]
-            _put(rel, data, own, rel, ["gemini-cli"])
-    for rel, (data, own, owners) in comp["mcp_entries"].items():  # type: ignore[attr-defined]
-        active_owners = [p for p in owners if p in platforms]
-        if active_owners:
-            _put(rel, data, own, rel, active_owners)
-
-    for dst_rel, meta in comp["projected_files"].items():  # type: ignore[attr-defined]
-        entries[dst_rel] = meta
-
+    entries = composed_entries(comp, platforms, fw_prefix)
     check_case_collisions(entries.keys())
     return (
         entries,
@@ -2144,7 +2579,10 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
 
     # Preserve non-composed framework_managed entries (core/, workflows/, templates/, scripts/, skills/*)
     new_managed_files: Dict[str, Dict[str, object]] = {}
-    prunable_prefixes = (".agents/skills/", ".claude/skills/", ".claude/agents/", ".github/agents/")
+    prunable_prefixes = (
+        ".agents/skills/", ".claude/skills/", ".claude/agents/", ".claude/rules/", ".github/agents/", ".github/hooks/",
+        ".codex/agents/", ".codex/hooks.json", ".gemini/agents/", ".agents/hooks.json",
+    )  # fmt: skip
     agy_mcp_rel = layout["agy_mcp_rel"]
     created: List[str] = []
     updated: List[str] = []
@@ -2172,7 +2610,7 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
             old_rel.startswith((".github/prompts/", ".claude/commands/", ".gemini/commands/"))
             and own == "consumer_custom_prompt"
         ) or (
-            old_rel in {".mcp.json", ".vscode/mcp.json", "adapters/antigravity/mcp_config.json", agy_mcp_rel}
+            old_rel in {".mcp.json", ".vscode/mcp.json", agy_mcp_rel}
             and own == "consumer_custom_mcp"
         )
         if is_dynamic_agent_or_proj and old_path.exists():
@@ -2200,12 +2638,16 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
         if meta.get("skill") is not None:
             entry["skill"] = str(meta["skill"])
 
+        prev_meta = prev_managed.get(rel)
+        if prev_meta and prev_meta.get("ownership") == entry["ownership"] == "framework_managed":
+            # The installer records the framework source path; keep it so composing alone never rewrites the lock.
+            entry["source"] = prev_meta.get("source")
+
         if not dst.exists():
             created.append(rel)
             writes.append((rel, src_bytes))
             new_managed_files[rel] = entry
         else:
-            prev_meta = prev_managed.get(rel)
             if file_matches_locked_hash(dst, src_hash):
                 unchanged.append(rel)
                 new_managed_files[rel] = entry
@@ -2257,7 +2699,8 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
             },
             "pending_entries": {},
         }
-        atomic_write_bytes(lock_path, (json.dumps(new_lock, indent=2) + "\n").encode("utf-8"))
+        if new_lock != json.loads(lock_path.read_text(encoding="utf-8")):
+            atomic_write_bytes(lock_path, (json.dumps(new_lock, indent=2) + "\n").encode("utf-8"))
 
     state_initialized = ensure_consumer_state(
         target_dir,
@@ -2278,6 +2721,7 @@ def compose_consumer(target_dir: Path, dry_run: bool = False) -> Dict[str, objec
         "custom_skills": custom_skills,
         "custom_prompts": custom_prompts,
         "custom_mcp": custom_mcp,
+        "platforms": platforms,
     }
 
 
@@ -2325,6 +2769,7 @@ def main(argv: List[str] | None = None) -> int:
                 for err in errs:
                     print(f"      - [{check_name}] {err}", file=sys.stderr)
             return 1
+    print_change_notes(summary, summary["platforms"], args.dry_run)  # type: ignore[arg-type]
     return 0
 
 

@@ -1,6 +1,6 @@
 # Getting Started & Consumer Usage (`GETTING_STARTED.md`)
 
-**Version:** `0.7.1`
+**Version:** `0.8.0`
 
 End-to-end guide for installing **AI Engineering Framework** into a project and operating it day-to-day.
 
@@ -24,7 +24,7 @@ End-to-end guide for installing **AI Engineering Framework** into a project and 
 - **Windows PowerShell `5.1+`:** Scripts avoid Bash `&&` chaining; propagate exit codes with `; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }` and quote paths containing spaces.
 - **Supported Platforms:** Google Antigravity, GitHub Copilot, Claude Code, OpenAI Codex, Gemini CLI ([`adapters/compatibility-matrix.md`](../adapters/compatibility-matrix.md)).
 
-Run against a new or existing project (`--dry-run` previews without writing). On an interactive TTY fresh install, `aief init` (and `bootstrap.py`) launches the **discovery & legacy migration TUI wizard** (`↑`/`↓`/`Space`/`a`/`Enter`/`Esc`, with ASCII fallback on non-TTY) to select platforms and optional packs, resolve duplicate legacy entry files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` via `copy`, `move` to `.aief/custom/rules/`, `skip`, or `delete`), and unify external skills/rules. Pass `--yes` (`-y`) to accept defaults non-interactively, `--no-import` to skip legacy auto-import, or `--interactive` (`-i`) to force wizard prompts. New installs isolate framework runtime assets under `.aief/` (all 5 platforms, all `39` skills, stack auto-detection for `dotnet`, `node-angular`, `node-react`, `node-vue`, `node-web`, `python`, `rust`, `go`, `java-kotlin`).
+Run against a new or existing project (`--dry-run` previews without writing). On an interactive TTY fresh install, `aief init` (and `bootstrap.py`) launches the **discovery & legacy migration TUI wizard** (`↑`/`↓`/`Space`/`a`/`Enter`/`Esc`, with ASCII fallback on non-TTY) to select platforms and optional packs, resolve duplicate legacy entry files (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.github/copilot-instructions.md` via `copy`, `move` to `.aief/custom/rules/`, `skip`, or `delete`), and unify external skills/rules. Pass `--yes` (`-y`) to accept defaults non-interactively, `--no-import` to skip legacy auto-import, or `--interactive` (`-i`) to force wizard prompts. New installs isolate framework runtime assets under `.aief/` (all 5 platforms, the skill packs for the detected stack, with auto-detection of `dotnet`, `node-angular`, `node-react`, `node-vue`, `node-web`, `python`, `rust`, `go`, `java-kotlin`).
 
 ```powershell
 # With packaged CLI (`pipx` / `uvx` — migrate from git+https:// via `pipx install --force ai-engineering-framework`):
@@ -49,16 +49,19 @@ python /path/to/my-app/.aief/scripts/preflight.py --stacks dotnet,node-angular
 
 ## 3. Running Features Through the Workflow (Stages 1–6)
 
+This is the `full` profile. The default `standard` merges the first approvals into one, and `hotfix` goes straight from the bug to its regression test ([`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md)).
+
 1. **Discovery & Grill Me (Phases 1–2):**
    ```text
    Follow AGENTS.md and workflows/01-discovery-and-grill-me.md.
    Feature request: Add role-based API key authentication with rate limiting.
    Produce docs/specs/01-discovery-brief.md and ask me Phase 2 clarifying questions before writing code.
    ```
-   If `graphify-out/graph.json` is missing on repos with $\ge 15$ files, Phase 1 builds it with `graphify .` (or notifies you if the CLI is missing; if `graphify` CLI is blocked in a host sandbox, agents read `graphify-out/GRAPH_REPORT.md` / `graphify-out/graph.json` directly). Confirm the batched `(Recommended)` answers at **`Gate-01a`**.
+   If `graphify-out/graph.json` is missing on repos with $\ge 15$ files, Phase 1 builds it with `graphify .` (or notifies you if the CLI is missing; if it is blocked in a host sandbox, agents use normal search). Confirm the batched `(Recommended)` answers at **`Gate-01a`**.
 2. **Specification & ADR (Phases 3–5):** Lock `docs/specs/03-specification.md` (`Given / When / Then` criteria `AC-01..N`) at **`Gate-01b`**, and record architecture decisions (`docs/adr/ADR-xxxx-*.md`) at **`Gate-02`**.
-3. **Plan & TDD Implementation (Phases 6–9):** Approve `docs/plans/06-implementation-plan.md` (**`Gate-03`**). Implementation runs **RED → GREEN → REFACTOR** ([`skills/core/tdd-cycle/SKILL.md`](../skills/core/tdd-cycle/SKILL.md)). Under the **Subagent-First `HARD GATE`**, tasks touching `>= 3` modified/created files or `>= 2` layers must delegate disjoint layers to specialist subagents rather than implementing all files in a single session.
-4. **Review, QA & Security (Phases 10–12):** In a fresh session (or via an independent subagent before your final answer on any code, UI, or config change regardless of file count), follow [`workflows/05-review-qa-and-security.md`](../workflows/05-review-qa-and-security.md): read-only `code-reviewer` (reporting its verdict, plus subagent ID/`conversationId` where supported), project tests + `.aief/scripts/readiness.py` for E2E checks, and `.aief/scripts/validate.py --mode consumer` (**`Gate-Sec`** if active security scans are requested).
+   For a new or redesigned UI, the agent first asks four questions about the look you want, proposes three directions, builds one screen of the one you choose with fake data, and waits for your approval of its screenshots at **`Gate-Design`** ([`workflows/visual-spike.md`](../workflows/visual-spike.md)).
+3. **Plan & TDD Implementation (Phases 6–9):** Approve `docs/plans/06-implementation-plan.md` (**`Gate-03`**). Implementation runs **RED → GREEN → REFACTOR** ([`skills/core/tdd-cycle/SKILL.md`](../skills/core/tdd-cycle/SKILL.md)). One session does the work by default; subagents are used only for parts that are independent and large enough.
+4. **Review, QA & Security (Phases 10–12):** When the work is finished, one independent review runs (deep for risk areas). Follow [`workflows/05-review-qa-and-security.md`](../workflows/05-review-qa-and-security.md): read-only `code-reviewer` (reporting its verdict, plus subagent ID/`conversationId` where supported), project tests + `.aief/scripts/readiness.py` for E2E checks, and `.aief/scripts/validate.py --mode consumer` (**`Gate-Sec`** if active security scans are requested).
 5. **Release & Upgrade (Phases 13–15):** Refresh `graphify update .`, run `python .aief/scripts/validate.py --mode consumer`, and pause at **`Gate-04`** before tagging or pushing.
 
 ---

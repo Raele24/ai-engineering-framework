@@ -12,16 +12,16 @@
       "disabled": true
     },
     "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
       },
       "variables": [
         {
           "name": "GITHUB_PERSONAL_ACCESS_TOKEN",
           "title": "GitHub Personal Access Token",
-          "description": "Fine-grained GitHub PAT with repo read/write scope"
+          "description": "Fine-grained GitHub PAT limited to the repositories you need. Official server, read-only: remove /readonly from the URL to allow writes"
         }
       ],
       "disabled": true

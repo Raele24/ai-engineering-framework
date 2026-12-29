@@ -7,24 +7,26 @@
 ---
 
 ## 1. Specification Before Implementation
-1. Never write production application code for a new feature or architectural change before clarifying ambiguities (`Phase 2: Grill Me`) and documenting testable acceptance criteria (`Phase 3: Specification Creation`).
+1. Never write production application code for a new feature or architectural change before clarifying ambiguities (`Phase 2: Grill Me`) and documenting testable acceptance criteria (`Phase 3: Specification Creation`). Two exceptions: a `hotfix`, and the single screen of a Visual Spike ([`workflows/visual-spike.md`](../../workflows/visual-spike.md)).
 2. Every functional requirement must map to a deterministic `Given / When / Then` acceptance criterion (`AC-xx`).
+3. Use the languages set in the project configuration (`language`) for interface text, code, and documents. If they are not set, ask the user before the first change.
 
 ## 2. Architectural Reduction & Simplicity
 1. Prefer standard library primitives and existing repository conventions over adding new third-party dependencies.
 2. Document every consequential architectural choice in an Architecture Decision Record (`docs/adr/ADR-xxxx.md`) before implementation.
-3. When `graphify-out/graph.json` is present, query the knowledge graph (`graphify query`, `graphify path`) before performing broad file-tree scans.
+3. When `graphify-out/graph.json` is present, query it (`graphify query "<question>"`, `graphify path`) before broad file-tree scans. If the command is missing or blocked, use normal search. Never read `graph.json` or the whole `GRAPH_REPORT.md`.
 
-## 3. Strict Test-Driven Development (TDD)
-1. Follow the **Red $\rightarrow$ Green $\rightarrow$ Refactor** cycle in `Phase 9`:
+## 3. Test-Driven Development (TDD)
+1. For logic, contracts between modules, and bugs, follow **Red $\rightarrow$ Green $\rightarrow$ Refactor** in `Phase 9`:
    - **RED:** Write an automated test that reproduces the bug or verifies the target `AC-xx`, and confirm it fails.
    - **GREEN:** Write the minimal production code required to pass the test.
    - **REFACTOR:** Clean up duplication, types, and naming while keeping all tests green.
 2. Never delete, weaken, or skip an existing test solely to make a build pass.
+3. Interface logic (URL and state handling, saved data, validation) is logic: test it. Do not test layout, style, or markup: check them in the browser. Extend an existing test file before creating a new one ([`quality/tdd-protocol.md`](../../quality/tdd-protocol.md)).
 
-## 4. Independent Verification & Subagent Isolation
-1. **Subagent-First Delegation (`Category B/C`):** Delegate specialist implementation (`Phase 9`: `backend-engineer`, `frontend-engineer`, `data-engineer`, `ai-engineer`, `devops-release-engineer`, `implementation-engineer`) and architecture/design (`Phase 4–5`: `ui-ux-designer`, `data-engineer`) to isolated role subagents with minimal task context, explicit `agents/<role>.md` + `required_skills` `SKILL.md` paths (always including `tdd-cycle` and `anti-slop` plus domain skills) inside the subagent prompt so the worker reads them BEFORE editing, and disjoint `target_files` (max 3–5 concurrent workers).
-2. **Independent Gates:** Code review (`Phase 10` `code-reviewer`), QA (`Phase 11` `qa-engineer` / `ui-ux-designer`), and security validation (`Phase 12` `security-engineer`) MUST execute in a fresh subagent context separate from implementation authors, reading `anti-slop` + `quality/code-review-rubric.md` and evaluating the actual Git diff and test output against `docs/specs/03-specification.md`.
+## 4. Delegation & Independent Review
+1. **Delegation:** Work in one session by default. Delegate implementation only when the parts are independent and large enough ([`workflow-profiles.md`](./workflow-profiles.md), section 3). Give each subagent its own `target_files`, its `agents/<role>.md`, and only the `SKILL.md` files its task needs, to read BEFORE editing (at most 3–5 at a time).
+2. **Independent review:** The reviewer never wrote the code it reviews: it runs in a fresh, read-only subagent and judges the actual diff. When and how deeply depends on the profile and on the risk areas ([`workflow-profiles.md`](./workflow-profiles.md), sections 1 and 2).
 3. **Circuit Breaker:** If an implementation fails the same test 3 consecutive times, stop mutating code, revert broken uncommitted edits, and report the root cause.
 
 ## 5. High-Signal, Anti-Slop Communication

@@ -10,6 +10,6 @@
 - [ ] Canonical sources updated first (`core/`, `agents/`, `skills/`, `workflows/`).
 - [ ] Platform adapters synchronized (`python scripts/sync_adapters.py --check` exits `0`).
 - [ ] Repository validation passed (`python scripts/validate.py` exits `0`).
-- [ ] Automated unit tests passed (`python -m unittest discover -s tests -v`).
+- [ ] Automated unit tests passed (`python scripts/run_tests.py`).
 - [ ] Zero secrets, tokens, or private keys included.
 - [ ] Documentation passes anti-slop review (`skills/core/anti-slop/SKILL.md`).

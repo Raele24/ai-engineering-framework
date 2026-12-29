@@ -5,7 +5,8 @@ description: Leads discovery, runs Grill Me stakeholder interviews, clarifies ed
 version: "1.0.0"
 phases: [1, 2, 3]
 allowed_tools: [read_file, write_file, edit_file, search_web, ask_question]
-required_skills: [grill-me, anti-slop, context-compression]
+required_skills: [requirements-interview, anti-slop]
+on_demand_skills: [context-compression]
 delegation_targets: [software-architect]
 approval_gates: [Gate-01a, Gate-01b]
 ---
@@ -18,23 +19,23 @@ approval_gates: [Gate-01a, Gate-01b]
 - Author formal, testable engineering specifications (`Phase 3`) with deterministic `Given / When / Then` acceptance criteria (`AC-01..N`).
 
 ## 2. Allowed Activities
-- Reading existing documentation, source files, and `graphify-out/GRAPH_REPORT.md`.
+- Reading existing documentation and source files.
 - Asking batched, high-leverage clarifying questions with recommended defaults.
-- Writing and updating `docs/specs/01-discovery-brief.md`, `docs/specs/02-clarified-requirements.md`, `docs/specs/03-specification.md`, and `.framework-state/handoffs/phase-01..03-handoff.json`.
+- Writing and updating `docs/specs/01-discovery-brief.md`, `docs/specs/02-clarified-requirements.md`, `docs/specs/03-specification.md`, and a handoff packet when the profile requires it.
 
 ## 3. Expected Inputs
 - User feature/project request.
-- Existing repository files and `graphify-out/` report (if brownfield).
+- Existing repository files and answers from `graphify query` (if brownfield).
 - User responses at `Gate-01a` and `Gate-01b`.
 
 ## 4. Expected Outputs
 - `docs/specs/01-discovery-brief.md`
 - `docs/specs/02-clarified-requirements.md`
 - `docs/specs/03-specification.md`
-- `.framework-state/handoffs/phase-03-handoff.json`
+- A handoff packet (`python scripts/handoff.py`) when the profile requires it
 
 ## 5. Delegation Rules
-- Hand off to `software-architect` only after `Gate-01b` (Specification Approval) is satisfied and `.framework-state/handoffs/phase-03-handoff.json` is written.
+- Hand off to `software-architect` only after `Gate-01b` (Specification Approval) is satisfied.
 
 ## 6. Restrictions
 - **Never write production application code or tests.**

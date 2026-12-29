@@ -9,14 +9,17 @@ and preserving runtime-verification boundaries without external dependencies.
 from __future__ import annotations
 
 import argparse
+from concurrent.futures import ProcessPoolExecutor
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import dataclass
 import io
 import json
+import os
 from pathlib import Path
 import sys
 import time
 import unittest
-from typing import Dict, List, Sequence
+from typing import Dict, Iterator, List, Sequence
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 REPO_ROOT = SCRIPT_DIR.parent
@@ -47,6 +50,18 @@ SUITE_CATALOG: Sequence[SuiteSpec] = (
         tier="BASELINE",
         target="tests.test_m7_hardening",
         description="M7 consumer validation modes, pack filtering, link rewrite, stack templates, SDK preflight",
+    ),
+    SuiteSpec(
+        suite_id="baseline_skill_sources",
+        tier="BASELINE",
+        target="tests.test_skill_sources",
+        description="Official skills identical to their pinned originals, in the framework and in consumer projects",
+    ),
+    SuiteSpec(
+        suite_id="baseline_consumer_hygiene",
+        tier="BASELINE",
+        target="tests.test_consumer_hygiene",
+        description="Git state, .gitignore, exit codes, notices and review diff in consumer projects",
     ),
     SuiteSpec(
         suite_id="tier_a_capabilities",
@@ -122,41 +137,81 @@ def _collect_runtime_boundary_summary() -> List[Dict[str, str]]:
     return rows
 
 
-def run_suite_spec(spec: SuiteSpec, verbose: bool = False) -> Dict[str, object]:
+def complete_catalog(tests_dir: Path = REPO_ROOT / "tests") -> List[SuiteSpec]:
+    """Return the catalog plus one baseline suite for every test file it does not name, so that none is left out."""
+    named = {".".join(spec.target.split(".")[:2]) for spec in SUITE_CATALOG}
+    missing = [p.stem for p in sorted(tests_dir.glob("test_*.py")) if f"tests.{p.stem}" not in named]
+    return [*SUITE_CATALOG, *(SuiteSpec(f"baseline_{m[5:]}", "BASELINE", f"tests.{m}", "") for m in missing)]
+
+
+def _test_ids(target: str) -> List[str]:
+    def walk(suite: unittest.TestSuite) -> Iterator[str]:
+        for item in suite:
+            if isinstance(item, unittest.TestSuite):
+                yield from walk(item)
+            else:
+                yield item.id()
+
     loader = unittest.TestLoader()
-    suite = loader.loadTestsFromName(spec.target)
-    stream = io.StringIO()
-    verbosity = 2 if verbose else 1
-    runner = unittest.TextTestRunner(stream=stream, verbosity=verbosity)
+    ids = list(walk(loader.loadTestsFromName(target)))
+    return [target] if loader.errors else ids  # a file that cannot be imported runs whole, and reports its error
+
+
+def _run_target(target: str, verbose: bool = False) -> Dict[str, object]:
+    """Run one test, or a whole module, and return plain data that can cross a process boundary."""
+    stream, printed = io.StringIO(), io.StringIO()
     start = time.monotonic()
-    result = runner.run(suite)
-    elapsed = round(time.monotonic() - start, 3)
+    with redirect_stdout(printed), redirect_stderr(printed):
+        suite = unittest.TestLoader().loadTestsFromName(target)
+        result = unittest.TextTestRunner(stream=stream, verbosity=2 if verbose else 1).run(suite)
+    problems = list(result.failures) + list(result.errors)
+    if result.unexpectedSuccesses:
+        problems += [(t, "unexpected success") for t in result.unexpectedSuccesses]
+    return {
+        "total": result.testsRun,
+        "failed": len(result.failures) + len(result.unexpectedSuccesses),
+        "errored": len(result.errors),
+        "skipped": len(result.skipped),
+        "elapsed_seconds": time.monotonic() - start,
+        "ok": result.wasSuccessful(),
+        "skipped_details": [{"test": str(t), "reason": reason} for t, reason in result.skipped],
+        "failure_details": [{"test": str(t), "traceback": tb} for t, tb in problems],
+        "raw_output": stream.getvalue(),
+    }
 
-    total = result.testsRun
-    failed = len(result.failures)
-    errored = len(result.errors)
-    skipped = len(result.skipped)
-    passed = max(0, total - failed - errored - skipped)
 
+def _silence_worker() -> None:
+    """Drop what the commands started by the tests print, so that it never mixes with the report."""
+    null = os.open(os.devnull, os.O_WRONLY)
+    os.dup2(null, 1)
+    os.dup2(null, 2)
+
+
+def _summarize(spec: SuiteSpec, parts: List[Dict[str, object]]) -> Dict[str, object]:
+    counts = {key: sum(int(p[key]) for p in parts) for key in ("total", "failed", "errored", "skipped")}  # type: ignore[call-overload]
     return {
         "suite_id": spec.suite_id,
         "tier": spec.tier,
         "target": spec.target,
         "description": spec.description,
-        "total": total,
-        "passed": passed,
-        "failed": failed,
-        "errored": errored,
-        "skipped": skipped,
+        **counts,
+        "passed": max(0, counts["total"] - counts["failed"] - counts["errored"] - counts["skipped"]),
         "blocked": 0,
-        "elapsed_seconds": elapsed,
-        "status": "PASS" if result.wasSuccessful() else "FAIL",
-        "skipped_details": [{"test": str(t), "reason": reason} for t, reason in result.skipped],
-        "failure_details": [
-            {"test": str(t), "traceback": tb} for t, tb in (list(result.failures) + list(result.errors))
-        ],
-        "raw_output": stream.getvalue(),
+        "elapsed_seconds": round(sum(float(p["elapsed_seconds"]) for p in parts), 3),  # type: ignore[arg-type]
+        "status": "PASS" if all(p["ok"] for p in parts) else "FAIL",
+        "skipped_details": [d for p in parts for d in p["skipped_details"]],  # type: ignore[attr-defined]
+        "failure_details": [d for p in parts for d in p["failure_details"]],  # type: ignore[attr-defined]
+        "raw_output": "".join(str(p["raw_output"]) for p in parts),
     }
+
+
+def run_suites(specs: Sequence[SuiteSpec], jobs: int, verbose: bool = False) -> List[Dict[str, object]]:
+    """Run the suites one test at a time on several processes; the tests share no files, only the read-only repository."""
+    if jobs <= 1:
+        return [_summarize(spec, [_run_target(spec.target, verbose)]) for spec in specs]
+    with ProcessPoolExecutor(max_workers=jobs, initializer=_silence_worker) as pool:
+        pending = [(spec, [pool.submit(_run_target, tid, verbose) for tid in _test_ids(spec.target)]) for spec in specs]
+        return [_summarize(spec, [f.result() for f in futures]) for spec, futures in pending]
 
 
 def main(argv: List[str] | None = None) -> int:
@@ -175,18 +230,21 @@ def main(argv: List[str] | None = None) -> int:
         action="store_true",
         help="Treat any skipped test as non-zero failure",
     )
+    parser.add_argument(
+        "--jobs", type=int, default=min(12, os.cpu_count() or 1), help="Parallel processes (default: one per CPU, at most 12; 1 = serial)"
+    )
     args = parser.parse_args(argv)
 
     allowed_tiers = TIER_FILTER_MAP[args.tier.upper()]
-    selected = [s for s in SUITE_CATALOG if s.tier in allowed_tiers]
+    selected = [s for s in complete_catalog() if s.tier in allowed_tiers]
 
-    suite_results: List[Dict[str, object]] = []
+    start = time.monotonic()
+    suite_results = run_suites(selected, args.jobs, verbose=args.verbose)
+    wall_seconds = round(time.monotonic() - start, 1)
     tier_totals: Dict[str, Dict[str, int]] = {}
-    for spec in selected:
-        res = run_suite_spec(spec, verbose=args.verbose)
-        suite_results.append(res)
+    for res in suite_results:
         bucket = tier_totals.setdefault(
-            spec.tier,
+            str(res["tier"]),
             {"total": 0, "passed": 0, "failed": 0, "errored": 0, "skipped": 0, "blocked": 0},
         )
         for key in bucket:
@@ -199,7 +257,7 @@ def main(argv: List[str] | None = None) -> int:
         "errored": sum(int(r["errored"]) for r in suite_results),
         "skipped": sum(int(r["skipped"]) for r in suite_results),
         "blocked": sum(int(r["blocked"]) for r in suite_results),
-        "elapsed_seconds": round(sum(float(r["elapsed_seconds"]) for r in suite_results), 3),
+        "elapsed_seconds": wall_seconds,
     }
     runtime_boundaries = _collect_runtime_boundary_summary()
     overall_ok = totals["failed"] == 0 and totals["errored"] == 0 and (
@@ -246,7 +304,7 @@ def main(argv: List[str] | None = None) -> int:
     print(
         f"\nOVERALL: {payload['status']} | total={totals['total']}, passed={totals['passed']}, "
         f"failed={totals['failed']}, errored={totals['errored']}, skipped={totals['skipped']} "
-        f"({totals['elapsed_seconds']}s)"
+        f"({totals['elapsed_seconds']}s, {max(1, args.jobs)} job(s))"
     )
     return 0 if overall_ok else 1
 

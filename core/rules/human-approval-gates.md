@@ -14,12 +14,13 @@ Every action performed by an agent falls into one of three categories:
 - **Category C (Manual User Action Required):** Interactive browser OAuth flows, entering private API keys/passwords, or hardware/OS prompts that only the human user can complete.
 
 ## 2. Mandatory Approval Gates
-Agents must pause and obtain explicit user approval at the following gates:
+Agents must pause and obtain explicit user approval at the following gates. The workflow profile decides which ones apply ([`workflow-profiles.md`](./workflow-profiles.md)); `standard` merges `Gate-01a`, `Gate-01b`, and `Gate-03` into one approval of spec and plan at `Gate-01b`:
 
 | Gate ID | Workflow Phase | Trigger Condition |
 | :--- | :--- | :--- |
 | **`Gate-01a`** | Phase 2 (`Grill Me`) | Confirming answers or proposed defaults to requirement clarification questions |
 | **`Gate-01b`** | Phase 3 (`Specification`) | Approving `docs/specs/03-specification.md` before coding |
+| **`Gate-Design`** | Before Phase 6 (`Visual Spike`) | Approving the real desktop and mobile screenshots of one screen, for new or redesigned UI. Blocks plan, delegation, and every other screen |
 | **`Gate-02`** | Phase 5 (`Architecture & ADR`) | Approving new dependencies, schema migrations, auth changes, or ADRs |
 | **`Gate-03`** | Phase 6 (`Project Planning`) | Approving multi-phase implementation plan (`docs/plans/06-implementation-plan.md`) |
 | **`Gate-Sec`** | Phase 12 (`Security Validation`) | Running any active/dynamic security scanner (e.g., Strix) or waiving a security finding |
@@ -28,3 +29,5 @@ Agents must pause and obtain explicit user approval at the following gates:
 
 ## 3. Destructive Operation Prohibition
 Never run destructive operations (`rm -rf` outside workspace build caches, `git reset --hard` on uncommitted user work, `git push --force`, `DROP TABLE`, `TRUNCATE`, or cloud resource deletion) without explicit user confirmation in full sentences stating the exact target and impact.
+
+The `AIEF guard` hook (`scripts/guard.py`) stops the most common ones before they run. It is a safety net, not permission: a command it does not recognize still needs confirmation, and a command it stops must not be rewritten to get past it.

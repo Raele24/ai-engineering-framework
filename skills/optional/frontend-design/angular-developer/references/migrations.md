@@ -9,7 +9,7 @@ To view all available schematics for the installed version of the core framework
 
 ## Common Migration Schematics
 
-Use the following commands to apply specific syntax updates. You can scope these commands to a specific project or directory using the `--project <name>` or `--path <dir>` flags.
+Use the following commands to apply specific syntax updates. You can scope these commands to a specific directory using the `--path <dir>` flag.
 
 | Feature to Modernize      | Command to Execute                                          |
 | :------------------------ | :---------------------------------------------------------- |
@@ -20,11 +20,12 @@ Use the following commands to apply specific syntax updates. You can scope these
 | **`inject()` Function**   | `ng generate @angular/core:inject`                          |
 | **Self-Closing Tags**     | `ng generate @angular/core:self-closing-tag`                |
 | **Standalone**            | `ng generate @angular/core:standalone` (See workflow below) |
+| **Injectable to Service** | `ng generate @angular/core:service`                         |
 
 ## Specialized Workflow: Migrating to Standalone
 
 The Standalone migration is an interactive, multi-step refactoring. You **MUST** perform this in three discrete stages, verifying that the application builds and runs correctly after each stage completes:
 
-1. **Phase 1**: Run `ng generate @angular/core:standalone` and select the option to **Convert all components, directives, and pipes to standalone**.
+1. **Phase 1**: Run `ng generate @angular/core:standalone` and select the option to **Convert all components, directives and pipes to standalone**.
 2. **Phase 2**: Verify the build with `ng build`. Run the command again and select **Remove unnecessary NgModule classes**.
-3. **Phase 3**: Verify the build with `ng build`. Run the final pass and select **Bootstrap the project using standalone APIs**.
+3. **Phase 3**: Verify the build with `ng build`. Run the final pass and select **Bootstrap the application using standalone APIs**.

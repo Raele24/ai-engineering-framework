@@ -14,14 +14,11 @@ Key Guarantees:
 from __future__ import annotations
 
 import argparse
-import hashlib
+from dataclasses import dataclass, field
 import json
 import os
 from pathlib import Path
-import posixpath
-import re
 import shutil
-import stat
 import sys
 from typing import Dict, Iterable, List, Set, Tuple
 
@@ -33,12 +30,24 @@ import compose  # noqa: E402
 import platform_capabilities  # noqa: E402
 import preflight  # noqa: E402
 import sync_adapters  # noqa: E402
+from compose import (  # noqa: E402
+    FRAMEWORK_VERSION,
+    LOCKFILE_SCHEMA_VERSION,
+    OPTIONAL_PACK_DIRS,
+    SHA256_HEX_RE,
+    VALID_OWNERSHIP_CLASSES,
+    BootstrapSecurityError,
+    LockfileError,
+    assert_safe_target_path,
+    atomic_write_bytes,
+    check_case_collisions,
+    read_normalized_text_bytes,
+    sha256_bytes,
+    validate_safe_rel_path,
+    verify_projected_markdown_links,
+)
 
 FRAMEWORK_ROOT = SCRIPT_DIR.parent
-FRAMEWORK_VERSION = compose.FRAMEWORK_VERSION
-LOCKFILE_NAME = ".aief/lock.json"
-LOCKFILE_SCHEMA_VERSION = "2.0.0"
-LOCKFILE_BACKUP_REL = ".aief/state/lock-backups/framework-lock-v0.3.0.json"
 
 LEGACY_INSTRUCTION_SOURCES: Tuple[Tuple[str, str], ...] = (
     ("AGENTS.md", "AGENTS.md"),
@@ -68,51 +77,10 @@ CORE_MANAGED_GLOBS = [
     "scripts/preflight.py",
     "scripts/platform_capabilities.py",
     "scripts/readiness.py",
+    "scripts/review_diff.py",
+    "scripts/handoff.py",
+    "scripts/guard.py",
 ]
-
-PLATFORM_ADAPTER_MAPPINGS: Dict[str, List[Tuple[str, str]]] = {
-    "antigravity": [
-        ("GEMINI.md", "GEMINI.md"),
-        ("AGENTS.md", "AGENTS.md"),
-        ("adapters/antigravity/rules/framework-core.md", ".agents/rules/framework-core.md"),
-        ("adapters/antigravity/skills.json", ".agents/skills.json"),
-        ("adapters/antigravity/hooks.json", "adapters/antigravity/hooks.json"),
-    ],
-    "copilot": [
-        ("AGENTS.md", "AGENTS.md"),
-        (".github/copilot-instructions.md", ".github/copilot-instructions.md"),
-        ("adapters/copilot/framework.instructions.md", ".github/instructions/framework.instructions.md"),
-        ("adapters/copilot/grill-me.prompt.md", ".github/prompts/grill-me.prompt.md"),
-        ("adapters/copilot/code-reviewer.agent.md", ".github/agents/code-reviewer.agent.md"),
-    ],
-    "claude-code": [
-        ("CLAUDE.md", "CLAUDE.md"),
-        ("AGENTS.md", "AGENTS.md"),
-        ("adapters/claude-code/settings.json", ".claude/settings.json"),
-        ("adapters/claude-code/commands/grill-me.md", ".claude/commands/grill-me.md"),
-        ("adapters/claude-code/commands/validate-framework.md", ".claude/commands/validate-framework.md"),
-        ("adapters/claude-code/agents/code-reviewer.md", ".claude/agents/framework-code-reviewer.md"),
-    ],
-    "codex": [
-        ("AGENTS.md", "AGENTS.md"),
-        ("adapters/codex/config.toml", ".codex/config.toml"),
-    ],
-    "gemini-cli": [
-        ("GEMINI.md", "GEMINI.md"),
-        ("AGENTS.md", "AGENTS.md"),
-        ("adapters/gemini-cli/settings.json", ".gemini/settings.json"),
-        ("adapters/gemini-cli/commands/workflow.toml", ".gemini/commands/workflow.toml"),
-    ],
-}
-
-OPTIONAL_PACK_DIRS: Dict[str, str] = {
-    "communication": "skills/optional/communication",
-    "context-engineering": "skills/optional/context-engineering",
-    "agent-architecture": "skills/optional/agent-architecture",
-    "frontend-design": "skills/optional/frontend-design",
-    "growth-media": "skills/optional/growth-media",
-    "backend-dotnet": "skills/optional/backend-dotnet",
-}
 
 OPTIONAL_PACK_ALIASES: Dict[str, str] = {
     "communication": "communication",
@@ -125,8 +93,6 @@ OPTIONAL_PACK_ALIASES: Dict[str, str] = {
     "dotnet": "backend-dotnet",
 }
 
-SUPPORTED_PROJECTION_ROOTS: Set[str] = {".agents/skills", ".claude/skills"}
-TEXT_SUFFIXES: Set[str] = {".md", ".json", ".py", ".csv", ".cjs", ".js", ".ts", ".txt", ".yaml", ".yml", ".toml", ".gitignore"}
 
 CONSUMER_OWNED_EXACT: Set[str] = {
     ".aief/config.json",
@@ -161,6 +127,8 @@ ALLOWED_MANAGED_ADAPTER_PRUNE_EXACT: Set[str] = {
     "adapters/antigravity/hooks.json",
     "adapters/antigravity/mcp_config.json",
     ".agents/skills.json",
+    ".agents/hooks.json",
+    ".agents/mcp_config.json",
     ".mcp.json",
     ".vscode/mcp.json",
 }
@@ -168,108 +136,16 @@ ALLOWED_MANAGED_ADAPTER_PRUNE_PREFIXES: Tuple[str, ...] = (
     ".agents/rules/",
     ".claude/agents/",
     ".claude/commands/",
+    ".claude/rules/",
     ".claude/settings.json",
     ".github/agents/",
+    ".github/hooks/",
     ".github/copilot-instructions.md",
     ".github/instructions/",
     ".github/prompts/",
     ".codex/",
     ".gemini/",
 )
-VALID_OWNERSHIP_CLASSES: Set[str] = {
-    "framework_managed",
-    "platform_projected_skill",
-    "consumer_owned",
-    "consumer_customized_generated",
-    "consumer_custom_skill",
-    "consumer_custom_agent",
-    "consumer_custom_prompt",
-    "consumer_custom_mcp",
-    "obsolete_framework_managed",
-    "unknown_untracked",
-}
-
-FENCED_CODE_RE = re.compile(r"```.*?```", re.DOTALL)
-INLINE_CODE_RE = re.compile(r"`[^`\n]+`")
-MD_LINK_RE = re.compile(r"\[([^\]]+)\]\(([^)]+)\)")
-REQUIRED_SKILLS_LINE_RE = re.compile(r"^(required_skills:\s*\[)([^\]]*)(\]\s*)$", re.MULTILINE)
-SHA256_HEX_RE = re.compile(r"^[0-9a-fA-F]{64}$")
-WINDOWS_DRIVE_RE = re.compile(r"^[A-Za-z]:")
-
-
-class BootstrapSecurityError(ValueError):
-    """Raised when path safety, symlink/junction checks, or case collision guards fail."""
-
-
-class LockfileError(ValueError):
-    """Raised when .framework-lock.json is corrupted or ambiguous (fail-closed)."""
-
-
-def sha256_bytes(data: bytes) -> str:
-    return hashlib.sha256(data).hexdigest()
-
-
-def sha256_file(path: Path) -> str:
-    return sha256_bytes(path.read_bytes())
-
-
-def validate_safe_rel_path(rel_path: str, label: str = "path") -> str:
-    """Reject traversal, absolute paths, drive prefixes, and NUL bytes; return POSIX rel path."""
-    if not isinstance(rel_path, str) or not rel_path.strip():
-        raise BootstrapSecurityError(f"Unsafe empty {label}")
-    if "\x00" in rel_path:
-        raise BootstrapSecurityError(f"NUL byte rejected in {label}: {rel_path!r}")
-    normalized_raw = rel_path.replace("\\", "/")
-    if normalized_raw.startswith("/") or WINDOWS_DRIVE_RE.match(normalized_raw):
-        raise BootstrapSecurityError(f"Absolute or drive-qualified {label} rejected: {rel_path}")
-    parts = [p for p in normalized_raw.split("/") if p != ""]
-    if not parts or any(part in {".", ".."} for part in parts):
-        raise BootstrapSecurityError(f"Path traversal or dot segment rejected in {label}: {rel_path}")
-    return "/".join(parts)
-
-
-def _is_reparse_or_symlink(path: Path) -> bool:
-    """Return True if path is a symlink or Windows junction/reparse point without following it."""
-    if path.is_symlink():
-        return True
-    try:
-        st = os.lstat(path)
-    except OSError:
-        return False
-    attrs = getattr(st, "st_file_attributes", 0)
-    reparse_flag = getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x0400)
-    return bool(attrs & reparse_flag)
-
-
-def assert_safe_target_path(base_root: Path, rel_path: str, label: str = "destination") -> Path:
-    """Validate rel_path is inside base_root and traverses no symlinks or Windows junctions."""
-    safe_rel = validate_safe_rel_path(rel_path, label=label)
-    base_resolved = base_root.resolve()
-    current = base_root
-    for segment in safe_rel.split("/"):
-        current = current / segment
-        if current.exists() or _is_reparse_or_symlink(current):
-            if _is_reparse_or_symlink(current):
-                raise BootstrapSecurityError(
-                    f"Symlink or reparse point rejected at {current.relative_to(base_root).as_posix()}"
-                )
-    dst = (base_root / Path(safe_rel))
-    resolved = dst.resolve(strict=False)
-    if not resolved.is_relative_to(base_resolved):
-        raise BootstrapSecurityError(f"Resolved {label} escapes target root: {rel_path}")
-    return dst
-
-
-def check_case_collisions(rel_paths: Iterable[str]) -> None:
-    """Reject distinct relative paths that collide case-insensitively on Windows."""
-    seen: Dict[str, str] = {}
-    for rel in rel_paths:
-        key = rel.casefold()
-        if key in seen and seen[key] != rel:
-            raise BootstrapSecurityError(
-                f"Case-insensitive path collision detected: '{seen[key]}' vs '{rel}'"
-            )
-        seen[key] = rel
 
 
 def _is_consumer_owned_path(rel_path: str) -> bool:
@@ -289,27 +165,18 @@ def _is_prunable_path(rel_path: str, ownership: str) -> bool:
     return False
 
 
-def _atomic_write_bytes(target_path: Path, data: bytes) -> None:
-    """Atomically write data to target_path using a same-directory temp file and os.replace."""
-    target_path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = target_path.with_name(f".{target_path.name}.{os.getpid()}.tmp")
-    try:
-        with tmp_path.open("wb") as handle:
-            handle.write(data)
-            handle.flush()
-            os.fsync(handle.fileno())
-        os.replace(tmp_path, target_path)
-    except Exception:
-        if tmp_path.exists():
-            try:
-                tmp_path.unlink()
-            except OSError:
-                pass
-        raise
+def recommended_packs(stacks: List[str]) -> List[str]:
+    """Packs for the detected stacks. An empty project has no stack yet, so it also gets the UI pack."""
+    packs = ["communication", "context-engineering", "agent-architecture"]
+    if not stacks or any(s.startswith("node-") for s in stacks):
+        packs.append("frontend-design")
+    if "dotnet" in stacks:
+        packs.append("backend-dotnet")
+    return packs
 
 
-def normalize_optional_packs(raw_packs: List[str]) -> List[str]:
-    """Normalize optional pack names (supporting 'design-ui' alias, 'none', and 'all')."""
+def normalize_optional_packs(raw_packs: List[str], stacks: List[str] | None = None) -> List[str]:
+    """Normalize optional pack names. 'auto' adds the packs recommended for the stacks; 'all' and 'none' are also accepted."""
     cleaned = [p.strip().lower() for p in raw_packs if p.strip()]
     if not cleaned or cleaned == ["none"]:
         return []
@@ -321,277 +188,29 @@ def normalize_optional_packs(raw_packs: List[str]) -> List[str]:
     for item in cleaned:
         if item == "none":
             continue
+        if item == "auto":
+            normalized += [pack for pack in recommended_packs(stacks or []) if pack not in normalized]
+            continue
         mapped = OPTIONAL_PACK_ALIASES.get(item)
         if not mapped:
             invalid.append(item)
         elif mapped not in normalized:
             normalized.append(mapped)
     if invalid:
-        allowed = sorted(set(OPTIONAL_PACK_ALIASES.keys()) | {"none", "all"})
+        allowed = sorted(set(OPTIONAL_PACK_ALIASES.keys()) | {"auto", "none", "all"})
         raise ValueError(f"Invalid value(s) for --optional-packs: {invalid}. Allowed: {allowed}")
     return normalized
-
-
-def rewrite_markdown_relative_links(
-    markdown_text: str,
-    src_rel_path: str,
-    dst_rel_path: str,
-) -> str:
-    """Rewrite Markdown relative link targets when moving a file from src_rel_path to dst_rel_path.
-
-    Guarantees:
-    - Does not modify fenced code blocks, inline code spans, or plain prose outside [label](target).
-    - Preserves external URLs (http/https/mailto), URI schemes, anchors (#), and absolute paths.
-    - Computes exact relative path from dst directory to target resolved from src directory.
-    """
-    src_dir = posixpath.dirname(src_rel_path.replace("\\", "/"))
-    dst_dir = posixpath.dirname(dst_rel_path.replace("\\", "/"))
-    if src_dir == dst_dir:
-        return markdown_text
-
-    fenced_blocks: List[str] = []
-
-    def _mask_fenced(match: re.Match[str]) -> str:
-        idx = len(fenced_blocks)
-        fenced_blocks.append(match.group(0))
-        return f"\x00FENCED_{idx}\x00"
-
-    masked = FENCED_CODE_RE.sub(_mask_fenced, markdown_text)
-
-    inline_spans: List[str] = []
-
-    def _mask_inline(match: re.Match[str]) -> str:
-        idx = len(inline_spans)
-        inline_spans.append(match.group(0))
-        return f"\x00INLINE_{idx}\x00"
-
-    masked = INLINE_CODE_RE.sub(_mask_inline, masked)
-
-    def _rewrite_link(match: re.Match[str]) -> str:
-        label = match.group(1)
-        target_raw = match.group(2).strip()
-        if (
-            not target_raw
-            or target_raw.startswith("http://")
-            or target_raw.startswith("https://")
-            or target_raw.startswith("mailto:")
-            or target_raw.startswith("#")
-            or target_raw.startswith("/")
-            or target_raw.startswith("file://")
-            or target_raw.startswith("customization://")
-            or target_raw.startswith("conversation://")
-            or re.match(r"^[A-Za-z]:[/\\]", target_raw)
-        ):
-            return match.group(0)
-
-        path_part, sep, fragment = target_raw.partition("#")
-        path_part = path_part.strip()
-        if not path_part:
-            return match.group(0)
-
-        repo_rel_target = posixpath.normpath(
-            posixpath.join(src_dir, path_part) if src_dir else path_part
-        )
-        new_rel = posixpath.relpath(repo_rel_target, dst_dir if dst_dir else ".")
-        if dst_dir == "" and path_part.startswith("./") and not new_rel.startswith("."):
-            new_rel = f"./{new_rel}"
-
-        rebuilt_target = f"{new_rel}{sep}{fragment}" if sep else new_rel
-        return f"[{label}]({rebuilt_target})"
-
-    rewritten = MD_LINK_RE.sub(_rewrite_link, masked)
-
-    for idx, span in enumerate(inline_spans):
-        rewritten = rewritten.replace(f"\x00INLINE_{idx}\x00", span)
-    for idx, block in enumerate(fenced_blocks):
-        rewritten = rewritten.replace(f"\x00FENCED_{idx}\x00", block)
-
-    return rewritten
-
-
-def _verify_projected_markdown_links(
-    dst_rel: str,
-    markdown_text: str,
-    available_targets: Set[str],
-) -> None:
-    """Verify relative links in relocated projected Markdown resolve inside root to known targets."""
-    dst_dir = posixpath.dirname(dst_rel.replace("\\", "/"))
-    masked = FENCED_CODE_RE.sub("", markdown_text)
-    masked = INLINE_CODE_RE.sub("", masked)
-    for match in MD_LINK_RE.finditer(masked):
-        target_raw = match.group(2).strip()
-        if (
-            not target_raw
-            or target_raw.startswith("http://")
-            or target_raw.startswith("https://")
-            or target_raw.startswith("mailto:")
-            or target_raw.startswith("#")
-            or target_raw.startswith("file://")
-            or target_raw.startswith("customization://")
-            or target_raw.startswith("conversation://")
-        ):
-            continue
-        if target_raw.startswith("/") or WINDOWS_DRIVE_RE.match(target_raw):
-            raise BootstrapSecurityError(f"Projected skill link cannot be absolute: {dst_rel} -> {target_raw}")
-        path_part = target_raw.split("#", 1)[0].strip()
-        if not path_part:
-            continue
-        resolved = posixpath.normpath(posixpath.join(dst_dir, path_part) if dst_dir else path_part)
-        if resolved == ".." or resolved.startswith("../") or "/../" in resolved:
-            raise BootstrapSecurityError(f"Projected skill link escapes workspace root: {dst_rel} -> {target_raw}")
-        if resolved not in available_targets:
-            raise ValueError(f"Broken relocated link in projected skill {dst_rel}: '{target_raw}' -> '{resolved}'")
-
-
-def build_filtered_registry(
-    framework_root: Path,
-    optional_packs: List[str],
-) -> Tuple[Dict[str, object], Set[str]]:
-    """Build a consumer-specific skills/registry.json containing core + selected optional packs."""
-    canonical_reg_path = framework_root / "skills" / "registry.json"
-    canonical_reg = json.loads(canonical_reg_path.read_text(encoding="utf-8"))
-
-    allowed_prefixes = ["skills/core/"]
-    for pack in optional_packs:
-        pack_dir = OPTIONAL_PACK_DIRS.get(pack)
-        if pack_dir:
-            allowed_prefixes.append(f"{pack_dir}/")
-
-    filtered_skills: List[Dict[str, object]] = []
-    installed_names: Set[str] = set()
-    for skill in canonical_reg.get("skills", []):
-        skill_path = str(skill.get("path", ""))
-        if skill.get("tier") == "core" or any(skill_path.startswith(pfx) for pfx in allowed_prefixes):
-            filtered_skills.append(dict(skill))
-            installed_names.add(str(skill.get("name", "")))
-
-    consumer_reg: Dict[str, object] = {
-        "schema_version": canonical_reg.get("schema_version", "2.0.0"),
-        "framework_version": FRAMEWORK_VERSION,
-        "description": canonical_reg.get("description", ""),
-        "installed_optional_packs": list(optional_packs),
-        "total_skills": len(filtered_skills),
-        "skills": filtered_skills,
-    }
-    return consumer_reg, installed_names
-
-
-def filter_agent_required_skills(agent_markdown: str, installed_skills: Set[str]) -> str:
-    """Filter required_skills in an agent definition's YAML frontmatter to installed skills only."""
-    def _replace_skills(match: re.Match[str]) -> str:
-        prefix, inner, suffix = match.group(1), match.group(2), match.group(3)
-        raw_items = [item.strip() for item in inner.split(",") if item.strip()]
-        kept = [item for item in raw_items if item.strip("\"'") in installed_skills]
-        return f"{prefix}{', '.join(kept)}{suffix}"
-
-    return REQUIRED_SKILLS_LINE_RE.sub(_replace_skills, agent_markdown, count=1)
-
-
-def build_consumer_agents_md(
-    framework_root: Path,
-    consumer_registry: Dict[str, object],
-) -> str:
-    """Generate a consumer AGENTS.md whose skill routing table matches the installed skills."""
-    agents, _ = sync_adapters.load_canonical_metadata(framework_root)
-    agents_table = sync_adapters.build_agents_table(agents)
-    skills_table = sync_adapters.build_core_skills_table(consumer_registry)
-    digest = sync_adapters.compute_canonical_digest(framework_root)
-
-    return f"""<!-- AUTO-GENERATED BY scripts/bootstrap.py | Canonical Digest: {digest} -->
-# AI Engineering Framework — Universal Agent Instructions (`AGENTS.md`)
-
-This repository is governed by the **AI Engineering Framework**. Do not improvise ad-hoc workflows.
-All instructions below derive from the canonical source of truth in `core/rules/` and `workflows/`.
-
-## 1. Non-Negotiable Core Rules
-1. **Engineering Principles ([`core/rules/engineering-principles.md`](./core/rules/engineering-principles.md)):**
-   - Clarify ambiguities (`Phase 2: Grill Me`) and lock testable `Given / When / Then` acceptance criteria (`Phase 3`) before writing production code.
-   - Follow strict **Red -> Green -> Refactor TDD** (`Phase 9`).
-   - Query `graphify-out/graph.json` (`graphify query`) first when present.
-2. **Filesystem Context Handoff ([`core/rules/context-handoff-protocol.md`](./core/rules/context-handoff-protocol.md)):**
-   - Persist phase deliverables to `docs/specs/`, `docs/adr/`, `docs/plans/`, and `.framework-state/handoffs/phase-<NN>-handoff.json`.
-3. **Human Approval Gates ([`core/rules/human-approval-gates.md`](./core/rules/human-approval-gates.md)):**
-   - Pause for explicit human approval at `Gate-01a` (Clarifications), `Gate-01b` (Spec), `Gate-02` (Architecture/ADR), `Gate-03` (Plan), `Gate-Sec` (Active Security/Strix), `Gate-04` (Release/Push), and `Gate-05` (Rule Evolution).
-4. **Security Guardrails ([`core/rules/security-guardrails.md`](./core/rules/security-guardrails.md)):**
-   - Never commit or echo secrets, tokens, or private keys. Never run active security scans without `Gate-Sec` approval.
-
-## 2. Canonical Stage Runbooks (`workflows/`)
-- **Stage 1 (Phases 1–3):** [`workflows/01-discovery-and-grill-me.md`](./workflows/01-discovery-and-grill-me.md)
-- **Stage 2 (Phases 4–5):** [`workflows/02-specification-and-adr.md`](./workflows/02-specification-and-adr.md)
-- **Stage 3 (Phases 6–8):** [`workflows/03-planning-and-decomposition.md`](./workflows/03-planning-and-decomposition.md)
-- **Stage 4 (Phase 9):** [`workflows/04-tdd-and-implementation.md`](./workflows/04-tdd-and-implementation.md)
-- **Stage 5 (Phases 10–12):** [`workflows/05-review-qa-and-security.md`](./workflows/05-review-qa-and-security.md)
-- **Stage 6 (Phases 13–15):** [`workflows/06-release-and-retrospective.md`](./workflows/06-release-and-retrospective.md)
-
-## 3. Canonical Agent Roles (`agents/`)
-{agents_table}
-
-## 4. Registered Skills (`skills/registry.json`)
-{skills_table}
-
-## 5. Verification Commands
-```bash
-python scripts/validate.py --mode consumer
-```
-"""
-
-
-def build_consumer_antigravity_skills_json(optional_packs: List[str]) -> str:
-    """Build .agents/skills.json listing only installed skill directories."""
-    entries = [{"path": "skills/core"}]
-    for pack in optional_packs:
-        pack_dir = OPTIONAL_PACK_DIRS.get(pack)
-        if pack_dir:
-            entries.append({"path": pack_dir})
-    return json.dumps({"entries": entries}, indent=2) + "\n"
-
-
-def _resolve_platform_projection_roots(
-    framework_root: Path,
-    platforms: List[str],
-) -> Tuple[Dict[str, List[str]], Dict[str, str]]:
-    """Derive {projection_root: [platform_ids]} and {platform_id: projection_root} from capabilities."""
-    cap_path = framework_root / "core" / "platform-capabilities.json"
-    model = platform_capabilities.load_platform_capabilities(cap_path)
-
-    root_to_platforms: Dict[str, List[str]] = {}
-    platform_to_root: Dict[str, str] = {}
-    for pid in platforms:
-        cap = platform_capabilities.get_platform(model, pid)
-        native_paths = cap.get("native_skill_dirs", {}).get("paths", [])
-        chosen_root = ""
-        for pattern in native_paths:
-            prefix = str(pattern).split("/<name>/", 1)[0].rstrip("/")
-            if prefix in SUPPORTED_PROJECTION_ROOTS:
-                chosen_root = prefix
-                break
-        if chosen_root:
-            platform_to_root[pid] = chosen_root
-            root_to_platforms.setdefault(chosen_root, [])
-            if pid not in root_to_platforms[chosen_root]:
-                root_to_platforms[chosen_root].append(pid)
-
-    return root_to_platforms, {pid: root for pid, root in platform_to_root.items()}
-
-
-def _read_normalized_skill_file(src: Path) -> bytes:
-    if src.suffix.lower() in TEXT_SUFFIXES:
-        try:
-            return src.read_text(encoding="utf-8").replace("\r\n", "\n").encode("utf-8")
-        except UnicodeDecodeError:
-            return src.read_bytes()
-    return src.read_bytes()
 
 
 def _assert_overlay_safe(target_dir: Path, overlay_rel: str) -> None:
     """Validate overlay directory and every nested path are symlink/reparse safe."""
     assert_safe_target_path(target_dir, overlay_rel, label="overlayDir")
     overlay_root = target_dir / Path(overlay_rel)
-    if _is_reparse_or_symlink(overlay_root):
+    if compose.is_reparse_or_symlink(overlay_root):
         raise BootstrapSecurityError(f"Symlink or reparse point rejected at {overlay_rel}")
     if overlay_root.exists() and overlay_root.is_dir():
         for item in sorted(overlay_root.rglob("*")):
-            if _is_reparse_or_symlink(item):
+            if compose.is_reparse_or_symlink(item):
                 raise BootstrapSecurityError(
                     f"Symlink or reparse point rejected at {item.relative_to(target_dir).as_posix()}"
                 )
@@ -616,7 +235,6 @@ def collect_managed_plan_details(
         else compose.resolve_consumer_layout(framework_root, force_layout="isolated")
     )
     fw_prefix = active_layout["fw_prefix"]
-    hooks_rel = active_layout["hooks_rel"]
     state_rel = compose.resolve_configured_state_dir(cfg, default_state_dir=active_layout["state_rel"])
     controls = compose.normalize_project_controls(cfg, default_overlay_dir=active_layout["overlay_default"])
     overlay_rel = str(controls["customizations"]["overlayDir"])
@@ -652,7 +270,6 @@ def collect_managed_plan_details(
         digest=digest,
         layout=active_layout,
     )
-    consumer_reg = comp["consumer_registry"]
 
     def _add_managed(
         rel: str,
@@ -711,11 +328,8 @@ def collect_managed_plan_details(
                         )
                     data_bytes = rendered_md.encode("utf-8")
                 else:
-                    data_bytes = _read_normalized_skill_file(src)
+                    data_bytes = read_normalized_text_bytes(src)
                 _add_managed(dst_rel, data_bytes, rel, ["core"])
-
-    for agent_rel, agent_bytes in comp["composed_agent_files"].items():  # type: ignore[attr-defined]
-        _add_managed(agent_rel, agent_bytes, agent_rel, ["core"])
 
     # 2. Canonical skills subtree: only copied on disk for legacy root installs;
     # isolated (.aief/) consumers read directly from projected .agents/skills/ & .claude/skills/ + bundle cache.
@@ -725,17 +339,9 @@ def collect_managed_plan_details(
             for src in sorted(core_skills_root.rglob("*")):
                 if src.is_file() and "__pycache__" not in src.parts and src.suffix != ".pyc":
                     rel = src.relative_to(framework_root).as_posix()
-                    _add_managed(rel, _read_normalized_skill_file(src), rel, ["core"])
+                    _add_managed(rel, read_normalized_text_bytes(src), rel, ["core"])
 
-    # 3. Filtered consumer skills/registry.json
-    _add_managed(
-        f"{fw_prefix}skills/registry.json",
-        (json.dumps(consumer_reg, indent=2) + "\n").encode("utf-8"),
-        "skills/registry.json",
-        ["core"],
-    )
-
-    # 4. Selected optional skill pack subtrees (legacy layout only)
+    # Selected optional skill pack subtrees (legacy layout only)
     if not fw_prefix:
         for pack in optional_packs:
             pack_rel_dir = OPTIONAL_PACK_DIRS.get(pack)
@@ -745,57 +351,20 @@ def collect_managed_plan_details(
                     for src in sorted(pack_dir.rglob("*")):
                         if src.is_file() and "__pycache__" not in src.parts and src.suffix != ".pyc":
                             rel = src.relative_to(framework_root).as_posix()
-                            _add_managed(rel, _read_normalized_skill_file(src), rel, ["core"])
+                            _add_managed(rel, read_normalized_text_bytes(src), rel, ["core"])
 
-    # 5. Platform adapters (inline rules + overlay + active custom agents + static fallback)
-    consumer_overrides = sync_adapters.generate_consumer_adapter_files(framework_root, digest=digest)
-    composed_platform_files: Dict[str, str] = comp["platform_files"]  # type: ignore[assignment]
-
+    # 3. Everything composed for the enabled platforms, plus the commands that are copied as they are
+    entries.update(compose.composed_entries(comp, platforms, fw_prefix))
     for plat in platforms:
-        for src_rel, dst_rel in PLATFORM_ADAPTER_MAPPINGS.get(plat, []):
-            if dst_rel in {".claude/agents/framework-code-reviewer.md", ".github/agents/code-reviewer.agent.md"}:
-                continue
-            effective_dst = hooks_rel if dst_rel == "adapters/antigravity/hooks.json" else dst_rel
-            if effective_dst in composed_platform_files:
-                _add_managed(effective_dst, composed_platform_files[effective_dst].encode("utf-8"), src_rel, [plat])
-                continue
-            if effective_dst in consumer_overrides:
-                _add_managed(effective_dst, consumer_overrides[effective_dst].encode("utf-8"), src_rel, [plat])
-                continue
-
+        for src_rel, dst_rel in compose.PLATFORM_ADAPTER_MAPPINGS.get(plat, []):
             src = framework_root / Path(src_rel)
-            if not src.exists():
+            if dst_rel in entries or not src.exists():
                 continue
-
-            raw_text = src.read_text(encoding="utf-8").replace("\r\n", "\n")
-            if effective_dst.endswith(".md") and src_rel != effective_dst:
-                rewritten_text = compose.rewrite_markdown_relative_links(raw_text, src_rel, effective_dst, fw_prefix=fw_prefix)
-                _add_managed(effective_dst, rewritten_text.encode("utf-8"), src_rel, [plat])
-            else:
-                _add_managed(effective_dst, raw_text.encode("utf-8"), src_rel, [plat])
-
-    if "claude-code" in platforms:
-        for rel, (data, own) in comp["claude_agent_entries"].items():  # type: ignore[attr-defined]
-            _add_managed(rel, data, rel, ["claude-code"], ownership=own)
-        for rel, (data, own) in comp["claude_prompt_entries"].items():  # type: ignore[attr-defined]
-            _add_managed(rel, data, rel, ["claude-code"], ownership=own)
-    if "copilot" in platforms:
-        for rel, (data, own) in comp["copilot_agent_entries"].items():  # type: ignore[attr-defined]
-            _add_managed(rel, data, rel, ["copilot"], ownership=own)
-        for rel, (data, own) in comp["copilot_prompt_entries"].items():  # type: ignore[attr-defined]
-            _add_managed(rel, data, rel, ["copilot"], ownership=own)
-    if "gemini-cli" in platforms:
-        for rel, (data, own) in comp["gemini_prompt_entries"].items():  # type: ignore[attr-defined]
-            _add_managed(rel, data, rel, ["gemini-cli"], ownership=own)
-    for rel, (data, own, owners) in comp["mcp_entries"].items():  # type: ignore[attr-defined]
-        active_owners = [p for p in owners if p in platforms]
-        if active_owners:
-            _add_managed(rel, data, rel, active_owners, ownership=own)
-
-    # 6. Native platform skill projections (active framework skills + consumer custom skills)
+            text = src.read_text(encoding="utf-8").replace("\r\n", "\n")
+            if dst_rel.endswith(".md"):
+                text = compose.rewrite_markdown_relative_links(text, src_rel, dst_rel, fw_prefix=fw_prefix)
+            _add_managed(dst_rel, text.encode("utf-8"), src_rel, [plat])
     projected_skills_summary: Dict[str, Dict[str, object]] = comp["projected_skills_summary"]  # type: ignore[assignment]
-    for dst_rel, meta in comp["projected_files"].items():  # type: ignore[attr-defined]
-        entries[dst_rel] = meta
 
     # Verify Windows case-insensitive collisions across all planned paths
     check_case_collisions(entries.keys())
@@ -803,46 +372,58 @@ def collect_managed_plan_details(
     # Verify every relocated link in projected Markdown resolves cleanly inside consumer workspace
     available_targets = set(entries.keys())
     for dst_rel, rewritten_text in comp["projected_md_checks"]:  # type: ignore[attr-defined]
-        _verify_projected_markdown_links(dst_rel, rewritten_text, available_targets)
+        verify_projected_markdown_links(dst_rel, rewritten_text, available_targets)
 
     return entries, projected_skills_summary
 
 
-def collect_managed_plan_bytes(
-    framework_root: Path,
-    platforms: List[str],
-    optional_packs: List[str],
-) -> Dict[str, bytes]:
-    """Return mapping of {target_rel_posix_path: content_bytes} for all managed and projected files."""
-    details, _ = collect_managed_plan_details(framework_root, platforms, optional_packs)
-    return {rel: bytes(meta["bytes"]) for rel, meta in details.items()}
-
-
-def collect_managed_plan(
-    framework_root: Path,
-    platforms: List[str],
-    optional_packs: List[str],
-) -> Dict[str, Path]:
-    """Legacy helper returning {target_rel_posix_path: source_abs_path} for callers."""
-    canonical_packs = normalize_optional_packs(optional_packs)
-    plan_bytes = collect_managed_plan_bytes(framework_root, platforms, canonical_packs)
-    return {rel: (framework_root / Path(rel)) for rel in plan_bytes}
+GITIGNORE_HEADER = "# Generated by AI Engineering Framework"
 
 
 def _compose_stack_gitignore(framework_root: Path, stacks: List[str], *, isolated: bool = True) -> str:
-    state_ignore = ".aief/state/" if isolated else ".framework-state/scratch/"
-    sections: List[str] = [
-        "# Generated by AI Engineering Framework",
-        state_ignore,
-        "graphify-out/",
-        "",
-    ]
-    for st in stacks:
+    lines: List[str] = [GITIGNORE_HEADER, ".aief/state/" if isolated else ".framework-state/scratch/", "graphify-out/"]
+    seen = set(lines)
+    for st in ["common", *stacks]:
         tpl_path = framework_root / "templates" / "stacks" / f"{st}.gitignore"
-        if tpl_path.exists():
-            sections.append(tpl_path.read_text(encoding="utf-8").replace("\r\n", "\n").strip())
-            sections.append("")
-    return "\n".join(sections).rstrip() + "\n"
+        if not tpl_path.exists():
+            continue
+        lines.append("")
+        for line in tpl_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line not in seen:
+                lines.append(line)
+                seen.add(line)
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _missing_gitignore_rules(current: str, recommended: str) -> List[str]:
+    """Return recommended rules absent from a .gitignore, ignoring comments and leading/trailing slashes."""
+
+    def key(line: str) -> str:
+        return line.strip().removeprefix("/").removesuffix("/")
+
+    present = {key(line) for line in current.splitlines()}
+    return [ln for ln in recommended.splitlines() if ln.strip() and not ln.startswith("#") and key(ln) not in present]
+
+
+def _merge_gitignore(current: bytes, missing: List[str]) -> bytes:
+    """Put the missing rules above the project's own ones, so in case of conflict the project's rules win."""
+    bom = b"\xef\xbb\xbf" if current.startswith(b"\xef\xbb\xbf") else b""
+    newline = b"\r\n" if b"\r\n" in current else b"\n"
+    block = ["# Added by AI Engineering Framework (the rules below this block take precedence)", *missing, "", ""]
+    return bom + newline.join(ln.encode("utf-8") for ln in block) + current[len(bom):]
+
+
+def _missing_claude_permissions(current: bytes, desired: bytes) -> List[str]:
+    """Return framework permission rules and hooks that an existing .claude/settings.json does not contain."""
+    try:
+        current_settings, desired_settings = json.loads(current.decode("utf-8-sig")), json.loads(desired)
+        have, want = current_settings.get("permissions") or {}, desired_settings.get("permissions") or {}
+        missing = [f"{kind}: {rule}" for kind in ("allow", "deny") for rule in want.get(kind, []) if rule not in have.get(kind, [])]
+        if desired_settings.get("hooks") and "scripts/guard.py" not in json.dumps(current_settings.get("hooks")):
+            missing.append("hooks: " + json.dumps(desired_settings["hooks"], ensure_ascii=False))
+        return missing
+    except (ValueError, AttributeError, TypeError):
+        return []
 
 
 def _load_existing_lockfile(lock_path: Path) -> Dict[str, object]:
@@ -855,9 +436,9 @@ def _load_existing_lockfile(lock_path: Path) -> Dict[str, object]:
         "managed_files": {},
         "projection_state": {"status": "none", "pending_entries": {}, "last_successful_projection": None},
     }
-    if not lock_path.exists() and not _is_reparse_or_symlink(lock_path):
+    if not lock_path.exists() and not compose.is_reparse_or_symlink(lock_path):
         return empty_state
-    if _is_reparse_or_symlink(lock_path):
+    if compose.is_reparse_or_symlink(lock_path):
         raise LockfileError("Lockfile .framework-lock.json must not be a symlink or reparse point")
 
     raw_bytes = lock_path.read_bytes()
@@ -1031,10 +612,10 @@ def _cleanup_empty_dirs(target_dir: Path, pruned_paths: List[str] | None = None)
     target_resolved = target_dir.resolve()
     for base_rel in (".agents/skills", ".claude/skills", ".aief/skills/core", ".aief/skills/optional", "skills/optional"):
         base = target_dir / Path(base_rel)
-        if not base.exists() or _is_reparse_or_symlink(base):
+        if not base.exists() or compose.is_reparse_or_symlink(base):
             continue
         for sub in sorted(base.rglob("*"), key=lambda p: len(p.parts), reverse=True):
-            if sub.is_dir() and not _is_reparse_or_symlink(sub):
+            if sub.is_dir() and not compose.is_reparse_or_symlink(sub):
                 try:
                     next(sub.iterdir())
                 except StopIteration:
@@ -1053,7 +634,7 @@ def _cleanup_empty_dirs(target_dir: Path, pruned_paths: List[str] | None = None)
                 candidates.add(parent)
                 parent = parent.parent
         for d in sorted(candidates, key=lambda p: len(p.parts), reverse=True):
-            if d.exists() and d.is_dir() and not _is_reparse_or_symlink(d):
+            if d.exists() and d.is_dir() and not compose.is_reparse_or_symlink(d):
                 try:
                     next(d.iterdir())
                 except StopIteration:
@@ -1072,209 +653,156 @@ def _normalize_rule_filename(raw_name: str, fallback: str) -> str:
     return validate_safe_rel_path(cleaned, label="moved rule filename")
 
 
-def bootstrap_project(
+# Keys of `optionalSkillPacks` in the project configuration.
+PACK_CONFIG_KEYS: Dict[str, str] = {
+    "communication": "communication",
+    "context-engineering": "contextEngineering",
+    "agent-architecture": "agentArchitecture",
+    "frontend-design": "frontendDesign",
+    "growth-media": "growthMedia",
+    "backend-dotnet": "backendDotnet",
+}
+
+
+def _packs_for_config(framework_root: Path, canonical_packs: List[str]) -> Dict[str, List[str]]:
+    """List the skills of each selected pack, as the registry defines them."""
+    registry = json.loads((framework_root / "skills" / "registry.json").read_text(encoding="utf-8"))
+    return {
+        key: [s["name"] for s in registry["skills"] if pack in canonical_packs and s["path"].startswith(f"{OPTIONAL_PACK_DIRS[pack]}/")]
+        for pack, key in PACK_CONFIG_KEYS.items()
+    }
+
+
+@dataclass
+class InstallPlan:
+    """What an installation or update will do. Nothing is written until `_apply_plan`."""
+
+    created: List[str] = field(default_factory=list)
+    updated: List[str] = field(default_factory=list)
+    unchanged: List[str] = field(default_factory=list)
+    skipped_modified: List[str] = field(default_factory=list)
+    pruned: List[str] = field(default_factory=list)
+    conflicts_preserved: List[str] = field(default_factory=list)
+    unknown_preserved: List[str] = field(default_factory=list)
+    recovered: List[str] = field(default_factory=list)
+    imported_files: List[str] = field(default_factory=list)
+    moved_files: List[str] = field(default_factory=list)
+    deleted_legacy: List[str] = field(default_factory=list)
+    skipped_legacy: List[str] = field(default_factory=list)
+    copied_external_skills: List[str] = field(default_factory=list)
+    gitignore_missing: List[str] = field(default_factory=list)
+    legacy_deletes: List[str] = field(default_factory=list)
+    imported_entries: Dict[str, str] = field(default_factory=dict)
+    in_memory_imported: List[Tuple[str, str]] = field(default_factory=list)
+    writes_to_apply: List[Tuple[str, bytes]] = field(default_factory=list)  # framework files, recorded in the lock
+    tier3_writes: List[Tuple[str, bytes]] = field(default_factory=list)  # files that then belong to the project
+    prunes_to_apply: List[str] = field(default_factory=list)
+    pending_entries_payload: Dict[str, Dict[str, object]] = field(default_factory=dict)
+    new_managed_files: Dict[str, Dict[str, object]] = field(default_factory=dict)
+
+
+def _plan_legacy_import(
+    plan: InstallPlan,
     target_dir: Path,
-    platforms: List[str],
-    profile: str = "standard",
-    optional_packs: List[str] | None = None,
-    stacks: List[str] | None = None,
-    update_mode: bool = False,
-    dry_run: bool = False,
-    framework_root: Path = FRAMEWORK_ROOT,
-    legacy_actions: Dict[str, str] | None = None,
-    legacy_move_names: Dict[str, str] | None = None,
-    no_import: bool = False,
-    unify_external_skills: bool = False,
-    move_external_rules: bool = False,
-) -> Dict[str, object]:
-    """Bootstrap or update the framework in target_dir non-destructively using Lockfile v2."""
-    raw_packs = optional_packs if optional_packs is not None else ["all"]
-    canonical_packs = normalize_optional_packs(raw_packs)
-    normalized_stacks = preflight.normalize_stacks(stacks or [])
-    target_dir = target_dir.resolve()
-    layout = compose.resolve_consumer_layout(target_dir)
-    is_isolated = layout["mode"] == "isolated"
-    fw_prefix = str(layout["fw_prefix"])
-    lock_rel = str(layout["lock_rel"])
-    config_rel = str(layout["config_rel"])
-
-    config_path = target_dir / Path(config_rel)
-    existing_cfg_for_plan: Dict[str, object] = {}
-    if config_path.exists() and not _is_reparse_or_symlink(config_path):
-        try:
-            loaded_cfg = json.loads(config_path.read_text(encoding="utf-8"))
-            if isinstance(loaded_cfg, dict):
-                existing_cfg_for_plan = loaded_cfg
-        except Exception:
-            existing_cfg_for_plan = {}
-
-    try:
-        state_rel = compose.resolve_configured_state_dir(
-            existing_cfg_for_plan,
-            default_state_dir=str(layout["state_rel"]),
-        )
-    except compose.BootstrapSecurityError as exc:
-        raise BootstrapSecurityError(str(exc)) from exc
-    assert_safe_target_path(target_dir, state_rel, label="paths.stateDir")
-    lock_backup_rel = f"{state_rel}/lock-backups/framework-lock-v0.3.0.json"
-
-    lock_path = target_dir / Path(lock_rel)
-    existing_lock = _load_existing_lockfile(lock_path)
-    prev_managed: Dict[str, Dict[str, object]] = dict(existing_lock["managed_files"])
-    proj_state = dict(existing_lock["projection_state"])
-    pending_recovery: Dict[str, Dict[str, object]] = (
-        dict(proj_state.get("pending_entries", {})) if proj_state.get("status") == "in_progress" else {}
-    )
-    migrated_from = "0.3.0" if (existing_lock["version"] == "0.3.0" and update_mode) else None
-
-    created: List[str] = []
-    updated: List[str] = []
-    unchanged: List[str] = []
-    skipped_modified: List[str] = []
-    pruned: List[str] = []
-    conflicts_preserved: List[str] = []
-    unknown_preserved: List[str] = []
-    recovered: List[str] = []
-    imported_files: List[str] = []
-    moved_files: List[str] = []
-    deleted_legacy: List[str] = []
-    skipped_legacy: List[str] = []
-    copied_external_skills: List[str] = []
-    preserved_external: List[str] = []
-    legacy_deletes: List[str] = []
-    tier3_writes: List[Tuple[str, bytes]] = []
-
-    controls_pre = compose.normalize_project_controls(
-        existing_cfg_for_plan,
-        default_overlay_dir=str(layout["overlay_default"]),
-    )
-    overlay_rel = str(controls_pre["customizations"]["overlayDir"])
-    _assert_overlay_safe(target_dir, overlay_rel)
-
-    # Brownfield handling on first bootstrap (no lockfile): copy, move, skip, or delete legacy instructions
-    imported_entries: Dict[str, str] = {}
-    in_memory_imported: List[Tuple[str, str]] = []
-    if not existing_lock["exists"] and not update_mode:
-        for entry_rel, imp_name in LEGACY_INSTRUCTION_SOURCES:
-            entry_path = target_dir / Path(entry_rel)
-            if entry_path.exists() and not _is_reparse_or_symlink(entry_path) and entry_path.is_file():
-                raw_entry = entry_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-                if "AUTO-GENERATED" not in raw_entry and raw_entry.strip():
-                    default_act = "skip" if no_import else "copy"
-                    action = str((legacy_actions or {}).get(entry_rel, default_act)).strip().lower()
-                    if action == "skip":
-                        skipped_legacy.append(entry_rel)
-                        continue
-                    if action == "delete":
-                        imported_entries[entry_rel] = ""
-                        deleted_legacy.append(entry_rel)
-                        legacy_deletes.append(entry_rel)
-                        continue
-                    if action == "move":
-                        default_slug = "project-instructions.md"
-                        raw_custom_name = (legacy_move_names or {}).get(entry_rel, "")
-                        base_slug = _normalize_rule_filename(raw_custom_name, default_slug)
-                        cand_rel = validate_safe_rel_path(f"{overlay_rel}/rules/{base_slug}", label="moved instruction")
-                        if cand_rel in {p for p, _ in tier3_writes}:
-                            cand_rel = validate_safe_rel_path(
-                                f"{overlay_rel}/rules/{Path(imp_name).stem}.md", label="moved instruction"
-                            )
-                        imp_rel = cand_rel
-                        assert_safe_target_path(target_dir, imp_rel, label="moved destination")
-                        imported_entries[entry_rel] = imp_rel
-                        if not (target_dir / Path(imp_rel)).exists():
-                            tier3_writes.append((imp_rel, raw_entry.encode("utf-8")))
-                            created.append(imp_rel)
-                        moved_files.append(f"{entry_rel} -> {imp_rel}")
-                        in_memory_imported.append((imp_rel, raw_entry.strip()))
-                        legacy_deletes.append(entry_rel)
-                        continue
-                    imp_rel = validate_safe_rel_path(f"{overlay_rel}/imported/{imp_name}", label="imported instruction")
-                    assert_safe_target_path(target_dir, imp_rel, label="imported destination")
-                    imported_entries[entry_rel] = imp_rel
+    overlay_rel: str,
+    is_isolated: bool,
+    dry_run: bool,
+    legacy_actions: Dict[str, str] | None,
+    legacy_move_names: Dict[str, str] | None,
+    no_import: bool,
+    unify_external_skills: bool,
+    move_external_rules: bool,
+) -> None:
+    """First installation in an existing project: copy, move, skip, or delete the instructions it already has."""
+    for entry_rel, imp_name in LEGACY_INSTRUCTION_SOURCES:
+        entry_path = target_dir / Path(entry_rel)
+        if entry_path.exists() and not compose.is_reparse_or_symlink(entry_path) and entry_path.is_file():
+            raw_entry = entry_path.read_text(encoding="utf-8").replace("\r\n", "\n")
+            if "AUTO-GENERATED" not in raw_entry and raw_entry.strip():
+                default_act = "skip" if no_import else "copy"
+                action = str((legacy_actions or {}).get(entry_rel, default_act)).strip().lower()
+                if action == "skip":
+                    plan.skipped_legacy.append(entry_rel)
+                    continue
+                if action == "delete":
+                    plan.imported_entries[entry_rel] = ""
+                    plan.deleted_legacy.append(entry_rel)
+                    plan.legacy_deletes.append(entry_rel)
+                    continue
+                if action == "move":
+                    default_slug = "project-instructions.md"
+                    raw_custom_name = (legacy_move_names or {}).get(entry_rel, "")
+                    base_slug = _normalize_rule_filename(raw_custom_name, default_slug)
+                    cand_rel = validate_safe_rel_path(f"{overlay_rel}/rules/{base_slug}", label="moved instruction")
+                    if cand_rel in {p for p, _ in plan.tier3_writes}:
+                        cand_rel = validate_safe_rel_path(
+                            f"{overlay_rel}/rules/{Path(imp_name).stem}.md", label="moved instruction"
+                        )
+                    imp_rel = cand_rel
+                    assert_safe_target_path(target_dir, imp_rel, label="moved destination")
+                    plan.imported_entries[entry_rel] = imp_rel
                     if not (target_dir / Path(imp_rel)).exists():
-                        tier3_writes.append((imp_rel, raw_entry.encode("utf-8")))
-                        created.append(imp_rel)
-                        imported_files.append(imp_rel)
-                        in_memory_imported.append((imp_rel, raw_entry.strip()))
+                        plan.tier3_writes.append((imp_rel, raw_entry.encode("utf-8")))
+                        plan.created.append(imp_rel)
+                    plan.moved_files.append(f"{entry_rel} -> {imp_rel}")
+                    plan.in_memory_imported.append((imp_rel, raw_entry.strip()))
+                    plan.legacy_deletes.append(entry_rel)
+                    continue
+                imp_rel = validate_safe_rel_path(f"{overlay_rel}/imported/{imp_name}", label="imported instruction")
+                assert_safe_target_path(target_dir, imp_rel, label="imported destination")
+                plan.imported_entries[entry_rel] = imp_rel
+                if not (target_dir / Path(imp_rel)).exists():
+                    plan.tier3_writes.append((imp_rel, raw_entry.encode("utf-8")))
+                    plan.created.append(imp_rel)
+                    plan.imported_files.append(imp_rel)
+                    plan.in_memory_imported.append((imp_rel, raw_entry.strip()))
 
-        # Optional user-requested migration of pre-existing external skills / .agents/rules/
-        if unify_external_skills and is_isolated:
-            root_skills_dir = target_dir / "skills"
-            if root_skills_dir.exists() and not _is_reparse_or_symlink(root_skills_dir):
-                for ext_skill in sorted(root_skills_dir.glob("*/SKILL.md")):
-                    if _is_reparse_or_symlink(ext_skill):
-                        continue
-                    skill_folder = ext_skill.parent
-                    dst_skill_dir = validate_safe_rel_path(f"{overlay_rel}/skills/{skill_folder.name}", label="custom skill import")
-                    copied_external_skills.append(f"{skill_folder.relative_to(target_dir).as_posix()} -> {dst_skill_dir}")
-                    for item in sorted(skill_folder.rglob("*")):
-                        if item.is_file() and not _is_reparse_or_symlink(item):
-                            dst_item_rel = f"{dst_skill_dir}/{item.relative_to(skill_folder).as_posix()}"
-                            dst_item_path = assert_safe_target_path(target_dir, dst_item_rel, label="custom skill file")
-                            if not dry_run and not dst_item_path.exists():
-                                _atomic_write_bytes(dst_item_path, _read_normalized_skill_file(item))
-                                created.append(dst_item_rel)
-
-        if move_external_rules:
-            ext_rules_dir = target_dir / ".agents" / "rules"
-            if ext_rules_dir.exists() and not _is_reparse_or_symlink(ext_rules_dir):
-                for ext_rule in sorted(ext_rules_dir.glob("*.md")):
-                    if ext_rule.name == "framework-core.md" or _is_reparse_or_symlink(ext_rule) or not ext_rule.is_file():
-                        continue
-                    ext_rel = ext_rule.relative_to(target_dir).as_posix()
-                    raw_rule = ext_rule.read_text(encoding="utf-8").replace("\r\n", "\n")
-                    if raw_rule.strip():
-                        dst_rule_rel = validate_safe_rel_path(f"{overlay_rel}/rules/{ext_rule.name}", label="moved rule")
-                        assert_safe_target_path(target_dir, dst_rule_rel, label="moved rule destination")
-                        if not (target_dir / Path(dst_rule_rel)).exists():
-                            tier3_writes.append((dst_rule_rel, raw_rule.encode("utf-8")))
-                            created.append(dst_rule_rel)
-                        moved_files.append(f"{ext_rel} -> {dst_rule_rel}")
-                        in_memory_imported.append((dst_rule_rel, raw_rule.strip()))
-                        legacy_deletes.append(ext_rel)
-
-    effective_profile = (
-        str(existing_cfg_for_plan.get("workflowProfile", profile))
-        if (update_mode and existing_cfg_for_plan)
-        else profile
-    )
-    desired_entries, projected_skills_summary = collect_managed_plan_details(
-        framework_root,
-        platforms,
-        canonical_packs,
-        target_dir=target_dir,
-        config_data=existing_cfg_for_plan,
-        profile=effective_profile,
-        extra_imported=in_memory_imported,
-        layout=layout,
-    )
-    if is_isolated:
+    # Optional user-requested migration of pre-existing external skills / .agents/rules/
+    if unify_external_skills and is_isolated:
         root_skills_dir = target_dir / "skills"
-        if root_skills_dir.exists() and not _is_reparse_or_symlink(root_skills_dir):
+        if root_skills_dir.exists() and not compose.is_reparse_or_symlink(root_skills_dir):
             for ext_skill in sorted(root_skills_dir.glob("*/SKILL.md")):
-                preserved_external.append(ext_skill.relative_to(target_dir).as_posix())
-    agents_rules_dir = target_dir / ".agents" / "rules"
-    if agents_rules_dir.exists() and not _is_reparse_or_symlink(agents_rules_dir):
-        for ext_rule in sorted(agents_rules_dir.glob("*.md")):
-            ext_rel = ext_rule.relative_to(target_dir).as_posix()
-            if ext_rel not in desired_entries and ext_rel not in legacy_deletes:
-                preserved_external.append(ext_rel)
-    canonical_digest = sync_adapters.compute_canonical_digest(framework_root)
+                if compose.is_reparse_or_symlink(ext_skill):
+                    continue
+                skill_folder = ext_skill.parent
+                dst_skill_dir = validate_safe_rel_path(f"{overlay_rel}/skills/{skill_folder.name}", label="custom skill import")
+                plan.copied_external_skills.append(f"{skill_folder.relative_to(target_dir).as_posix()} -> {dst_skill_dir}")
+                for item in sorted(skill_folder.rglob("*")):
+                    if item.is_file() and not compose.is_reparse_or_symlink(item):
+                        dst_item_rel = f"{dst_skill_dir}/{item.relative_to(skill_folder).as_posix()}"
+                        dst_item_path = assert_safe_target_path(target_dir, dst_item_rel, label="custom skill file")
+                        if not dry_run and not dst_item_path.exists():
+                            atomic_write_bytes(dst_item_path, read_normalized_text_bytes(item))
+                            plan.created.append(dst_item_rel)
 
-    # Pre-validate safety on all desired paths and any existing lockfile paths
-    for rel in desired_entries:
-        assert_safe_target_path(target_dir, rel, label="planned destination")
-    for rel in prev_managed:
-        assert_safe_target_path(target_dir, rel, label="locked file")
-    for rel in pending_recovery:
-        assert_safe_target_path(target_dir, rel, label="pending recovery path")
+    if move_external_rules:
+        ext_rules_dir = target_dir / ".agents" / "rules"
+        if ext_rules_dir.exists() and not compose.is_reparse_or_symlink(ext_rules_dir):
+            for ext_rule in sorted(ext_rules_dir.glob("*.md")):
+                if ext_rule.name == "framework-core.md" or compose.is_reparse_or_symlink(ext_rule) or not ext_rule.is_file():
+                    continue
+                ext_rel = ext_rule.relative_to(target_dir).as_posix()
+                raw_rule = ext_rule.read_text(encoding="utf-8").replace("\r\n", "\n")
+                if raw_rule.strip():
+                    dst_rule_rel = validate_safe_rel_path(f"{overlay_rel}/rules/{ext_rule.name}", label="moved rule")
+                    assert_safe_target_path(target_dir, dst_rule_rel, label="moved rule destination")
+                    if not (target_dir / Path(dst_rule_rel)).exists():
+                        plan.tier3_writes.append((dst_rule_rel, raw_rule.encode("utf-8")))
+                        plan.created.append(dst_rule_rel)
+                    plan.moved_files.append(f"{ext_rel} -> {dst_rule_rel}")
+                    plan.in_memory_imported.append((dst_rule_rel, raw_rule.strip()))
+                    plan.legacy_deletes.append(ext_rel)
 
-    writes_to_apply: List[Tuple[str, bytes]] = []
-    prunes_to_apply: List[str] = []
-    pending_entries_payload: Dict[str, Dict[str, object]] = {}
-    new_managed_files: Dict[str, Dict[str, object]] = {}
 
+def _plan_managed_files(
+    plan: InstallPlan,
+    target_dir: Path,
+    desired_entries: Dict[str, Dict[str, object]],
+    prev_managed: Dict[str, Dict[str, object]],
+    pending_recovery: Dict[str, Dict[str, object]],
+    update_mode: bool,
+) -> None:
+    """Compare the framework files with the disk and the lock: a file changed by the project is never overwritten."""
     # Classify obsolete lockfile entries not in desired plan
     for old_rel, old_entry in sorted(prev_managed.items()):
         if old_rel in desired_entries:
@@ -1284,17 +812,17 @@ def bootstrap_project(
             continue
         if _is_prunable_path(old_rel, str(old_entry["ownership"])):
             if compose.file_matches_locked_hash(old_path, old_entry.get("sha256")):
-                pruned.append(old_rel)
-                prunes_to_apply.append(old_rel)
+                plan.pruned.append(old_rel)
+                plan.prunes_to_apply.append(old_rel)
             else:
-                conflicts_preserved.append(old_rel)
-                skipped_modified.append(old_rel)
+                plan.conflicts_preserved.append(old_rel)
+                plan.skipped_modified.append(old_rel)
                 preserved_entry = dict(old_entry)
                 preserved_entry["ownership"] = "consumer_customized_generated"
                 preserved_entry["platforms"] = []
-                new_managed_files[old_rel] = preserved_entry
+                plan.new_managed_files[old_rel] = preserved_entry
         else:
-            new_managed_files[old_rel] = dict(old_entry)
+            plan.new_managed_files[old_rel] = dict(old_entry)
 
     # Classify desired entries
     for dst_rel, meta in sorted(desired_entries.items()):
@@ -1304,20 +832,20 @@ def bootstrap_project(
         desired_lock_entry = _build_lockfile_entry(meta, data_hash=src_hash)
 
         if not dst_path.exists():
-            created.append(dst_rel)
-            writes_to_apply.append((dst_rel, src_bytes))
-            pending_entries_payload[dst_rel] = desired_lock_entry
-            new_managed_files[dst_rel] = desired_lock_entry
+            plan.created.append(dst_rel)
+            plan.writes_to_apply.append((dst_rel, src_bytes))
+            plan.pending_entries_payload[dst_rel] = desired_lock_entry
+            plan.new_managed_files[dst_rel] = desired_lock_entry
             continue
 
         prev_entry = prev_managed.get(dst_rel)
         rec_entry = pending_recovery.get(dst_rel)
 
         if compose.file_matches_locked_hash(dst_path, src_hash):
-            unchanged.append(dst_rel)
+            plan.unchanged.append(dst_rel)
             if rec_entry and compose.file_matches_locked_hash(dst_path, rec_entry.get("sha256")) and not prev_entry:
-                recovered.append(dst_rel)
-            new_managed_files[dst_rel] = desired_lock_entry
+                plan.recovered.append(dst_rel)
+            plan.new_managed_files[dst_rel] = desired_lock_entry
             continue
 
         # Interrupted bootstrap recovery: file matches pending_entry or previous locked hash
@@ -1334,92 +862,49 @@ def bootstrap_project(
         )
 
         if can_update_existing:
-            updated.append(dst_rel)
+            plan.updated.append(dst_rel)
             if recovered_unmodified:
-                recovered.append(dst_rel)
-            writes_to_apply.append((dst_rel, src_bytes))
-            pending_entries_payload[dst_rel] = desired_lock_entry
-            new_managed_files[dst_rel] = desired_lock_entry
+                plan.recovered.append(dst_rel)
+            plan.writes_to_apply.append((dst_rel, src_bytes))
+            plan.pending_entries_payload[dst_rel] = desired_lock_entry
+            plan.new_managed_files[dst_rel] = desired_lock_entry
         elif prev_entry or rec_entry:
-            skipped_modified.append(dst_rel)
-            conflicts_preserved.append(dst_rel)
-            new_managed_files[dst_rel] = dict(prev_entry if prev_entry else rec_entry)
-        elif dst_rel in imported_entries:
-            updated.append(dst_rel)
-            writes_to_apply.append((dst_rel, src_bytes))
-            pending_entries_payload[dst_rel] = desired_lock_entry
-            new_managed_files[dst_rel] = desired_lock_entry
+            plan.skipped_modified.append(dst_rel)
+            plan.conflicts_preserved.append(dst_rel)
+            plan.new_managed_files[dst_rel] = dict(prev_entry if prev_entry else rec_entry)
+        elif dst_rel in plan.imported_entries:
+            plan.updated.append(dst_rel)
+            plan.writes_to_apply.append((dst_rel, src_bytes))
+            plan.pending_entries_payload[dst_rel] = desired_lock_entry
+            plan.new_managed_files[dst_rel] = desired_lock_entry
         else:
             # Exists on disk with no prior lock provenance -> unknown_untracked, never overwrite
-            skipped_modified.append(dst_rel)
-            unknown_preserved.append(dst_rel)
+            plan.skipped_modified.append(dst_rel)
+            plan.unknown_preserved.append(dst_rel)
 
-    # Check Tier 3 consumer-owned files existence (created only if absent)
-    optional_packs_payload = {
-        "communication": ["caveman", "rtk-cli", "i-have-adhd", "humanizer", "prompt-master"] if "communication" in canonical_packs else [],
-        "contextEngineering": (
-            [
-                "context-optimization",
-                "context-compression",
-                "filesystem-context",
-                "memory-systems",
-                "session-handoff",
-            ]
-            if "context-engineering" in canonical_packs
-            else []
-        ),
-        "agentArchitecture": (
-            [
-                "multi-agent-patterns",
-                "tool-design",
-                "evaluation",
-                "self-improvement-loops",
-            ]
-            if "agent-architecture" in canonical_packs
-            else []
-        ),
-        "frontendDesign": (
-            [
-                "ui-ux-pro-max",
-                "angular-developer",
-                "angular-new-app",
-                "web-design-guidelines",
-                "canvas-design",
-                "ui-styling",
-            ]
-            if "frontend-design" in canonical_packs
-            else []
-        ),
-        "growthMedia": (
-            [
-                "seo-audit",
-                "ai-seo",
-                "content-strategy",
-                "pricing",
-                "brand-strategy",
-                "video-lens",
-                "video-use",
-            ]
-            if "growth-media" in canonical_packs
-            else []
-        ),
-        "backendDotnet": (
-            [
-                "dotnet-backend-patterns",
-                "dotnet-best-practices",
-            ]
-            if "backend-dotnet" in canonical_packs
-            else []
-        ),
-    }
 
+def _plan_config(
+    plan: InstallPlan,
+    config_path: Path,
+    layout: Dict[str, str],
+    state_rel: str,
+    platforms: List[str],
+    effective_profile: str,
+    language: Dict[str, object] | None,
+    normalized_stacks: List[str],
+    optional_packs_payload: Dict[str, List[str]],
+    update_mode: bool,
+) -> None:
+    """Create the project configuration, or on update refresh only the values that this run sets."""
+    config_rel, fw_prefix, target_dir = layout["config_rel"], layout["fw_prefix"], config_path.parents[layout["config_rel"].count("/")]
     if not config_path.exists():
-        created.append(config_rel)
+        plan.created.append(config_rel)
         config_payload = {
             "$schema": "./core/schemas/framework-config.schema.json",
             "frameworkVersion": FRAMEWORK_VERSION,
             "projectName": target_dir.name,
-            "workflowProfile": profile,
+            "workflowProfile": effective_profile,
+            **({"language": language} if language else {}),
             "enabledPlatforms": platforms,
             "stacks": normalized_stacks,
             "optionalSkillPacks": optional_packs_payload,
@@ -1439,11 +924,8 @@ def bootstrap_project(
                 "requireTddRedGreen": True,
                 "requireIndependentCodeReview": True,
                 "requireGraphifyCheck": True,
-                "minimumTestCoveragePercent": 80,
             },
             "security": {
-                "enforcePreCommitSecretScan": True,
-                "allowActiveSecurityTesting": False,
                 "strixProfilePath": f"{fw_prefix}security/strix-profile.yaml",
             },
             "paths": {
@@ -1454,7 +936,7 @@ def bootstrap_project(
                 "stateDir": state_rel,
             },
         }
-        tier3_writes.append((config_rel, (json.dumps(config_payload, indent=2) + "\n").encode("utf-8")))
+        plan.tier3_writes.append((config_rel, (json.dumps(config_payload, indent=2) + "\n").encode("utf-8")))
     elif update_mode:
         try:
             existing_cfg = json.loads(config_path.read_text(encoding="utf-8"))
@@ -1468,31 +950,92 @@ def bootstrap_project(
             if existing_cfg.get("optionalSkillPacks") != optional_packs_payload:
                 existing_cfg["optionalSkillPacks"] = optional_packs_payload
                 changed = True
+            if existing_cfg.get("workflowProfile") != effective_profile:
+                existing_cfg["workflowProfile"] = effective_profile
+                changed = True
+            if language is not None and existing_cfg.get("language") != language:
+                existing_cfg["language"] = language
+                changed = True
             if normalized_stacks and existing_cfg.get("stacks") != normalized_stacks:
                 existing_cfg["stacks"] = normalized_stacks
                 changed = True
             if changed:
-                updated.append(config_rel)
-                tier3_writes.append((config_rel, (json.dumps(existing_cfg, indent=2) + "\n").encode("utf-8")))
+                plan.updated.append(config_rel)
+                plan.tier3_writes.append((config_rel, (json.dumps(existing_cfg, indent=2) + "\n").encode("utf-8")))
             else:
-                unchanged.append(config_rel)
+                plan.unchanged.append(config_rel)
         except Exception:
-            unchanged.append(config_rel)
+            plan.unchanged.append(config_rel)
     else:
-        unchanged.append(config_rel)
+        plan.unchanged.append(config_rel)
 
+
+def _plan_gitignore(
+    plan: InstallPlan,
+    target_dir: Path,
+    framework_root: Path,
+    normalized_stacks: List[str],
+    is_isolated: bool,
+    update_mode: bool,
+    merge_gitignore: bool,
+) -> None:
+    """Create .gitignore when absent; otherwise report the missing rules, and add them only with consent."""
+    gitignore_path = target_dir / ".gitignore"
+    if normalized_stacks or gitignore_path.exists() or not update_mode:
+        gitignore_content = _compose_stack_gitignore(framework_root, normalized_stacks, isolated=is_isolated)
+        rec_gitignore_rel = ".aief/gitignore.recommended" if is_isolated else ".gitignore.framework-recommended"
+        rec_gitignore_path = target_dir / Path(rec_gitignore_rel)
+
+        if not gitignore_path.exists():
+            plan.created.append(".gitignore")
+            plan.tier3_writes.append((".gitignore", gitignore_content.encode("utf-8")))
+        else:
+            current_gi = gitignore_path.read_bytes()
+            plan.gitignore_missing = _missing_gitignore_rules(current_gi.decode("utf-8-sig", errors="replace"), gitignore_content)
+            if plan.gitignore_missing and merge_gitignore:
+                plan.updated.append(".gitignore")
+                plan.tier3_writes.append((".gitignore", _merge_gitignore(current_gi, plan.gitignore_missing)))
+                plan.gitignore_missing = []
+            else:
+                plan.unchanged.append(".gitignore")
+            rec_bytes = gitignore_content.encode("utf-8")
+            if not rec_gitignore_path.exists():
+                if plan.gitignore_missing:
+                    plan.created.append(rec_gitignore_rel)
+                    plan.tier3_writes.append((rec_gitignore_rel, rec_bytes))
+            else:
+                rec_current = rec_gitignore_path.read_bytes().replace(b"\r\n", b"\n")
+                if rec_current != rec_bytes and rec_current.startswith(GITIGNORE_HEADER.encode("utf-8")):
+                    plan.updated.append(rec_gitignore_rel)
+                    plan.tier3_writes.append((rec_gitignore_rel, rec_bytes))
+                else:
+                    plan.unchanged.append(rec_gitignore_rel)
+
+
+def _plan_state_files(
+    plan: InstallPlan,
+    target_dir: Path,
+    state_rel: str,
+    overlay_rel: str,
+    effective_profile: str,
+    normalized_stacks: List[str],
+    is_isolated: bool,
+    update_mode: bool,
+    dry_run: bool,
+) -> None:
+    """Create the local state, the environment report, and the file for the project's own instructions when absent."""
     manifest_rel = f"{state_rel}/manifest.json"
     manifest_path = assert_safe_target_path(target_dir, manifest_rel, label="consumer state manifest")
     if not manifest_path.exists():
-        created.append(manifest_rel)
+        plan.created.append(manifest_rel)
         manifest_payload = compose.build_initial_manifest_payload(
             project_name=target_dir.name,
             framework_version=FRAMEWORK_VERSION,
             workflow_profile=effective_profile,
         )
-        tier3_writes.append((manifest_rel, (json.dumps(manifest_payload, indent=2) + "\n").encode("utf-8")))
+        plan.tier3_writes.append((manifest_rel, (json.dumps(manifest_payload, indent=2) + "\n").encode("utf-8")))
     else:
-        unchanged.append(manifest_rel)
+        plan.unchanged.append(manifest_rel)
 
     if is_isolated:
         aief_gi_rel = ".aief/.gitignore"
@@ -1506,155 +1049,277 @@ def bootstrap_project(
             b"*.py[cod]\n"
         )
         if not aief_gi_path.exists():
-            created.append(aief_gi_rel)
-            tier3_writes.append((aief_gi_rel, default_aief_gi))
+            plan.created.append(aief_gi_rel)
+            plan.tier3_writes.append((aief_gi_rel, default_aief_gi))
         elif update_mode and aief_gi_path.read_bytes().replace(b"\r\n", b"\n") == legacy_aief_gi:
-            updated.append(aief_gi_rel)
-            tier3_writes.append((aief_gi_rel, default_aief_gi))
+            plan.updated.append(aief_gi_rel)
+            plan.tier3_writes.append((aief_gi_rel, default_aief_gi))
         else:
-            unchanged.append(aief_gi_rel)
+            plan.unchanged.append(aief_gi_rel)
+
+    for self_ignore_rel in compose.missing_self_ignores(target_dir, state_rel) if is_isolated else []:
+        plan.created.append(self_ignore_rel)
+        plan.tier3_writes.append((self_ignore_rel, compose.SELF_IGNORING_GITIGNORE))
 
     if normalized_stacks:
-        gitignore_content = _compose_stack_gitignore(framework_root, normalized_stacks, isolated=is_isolated)
-        gitignore_path = target_dir / ".gitignore"
-        rec_gitignore_rel = ".aief/gitignore.recommended" if is_isolated else ".gitignore.framework-recommended"
-        rec_gitignore_path = target_dir / Path(rec_gitignore_rel)
-
-        if not gitignore_path.exists():
-            created.append(".gitignore")
-            tier3_writes.append((".gitignore", gitignore_content.encode("utf-8")))
-        else:
-            unchanged.append(".gitignore")
-            current_gi = gitignore_path.read_text(encoding="utf-8").replace("\r\n", "\n")
-            if current_gi != gitignore_content:
-                if not rec_gitignore_path.exists():
-                    created.append(rec_gitignore_rel)
-                    tier3_writes.append((rec_gitignore_rel, gitignore_content.encode("utf-8")))
-                else:
-                    unchanged.append(rec_gitignore_rel)
-
         preflight_rel = ".aief/ENVIRONMENT_PREFLIGHT.md" if is_isolated else "docs/ENVIRONMENT_PREFLIGHT.md"
         preflight_path = target_dir / Path(preflight_rel)
         if not preflight_path.exists():
-            created.append(preflight_rel)
+            plan.created.append(preflight_rel)
             if not dry_run:
                 pf_report = preflight.run_preflight_checks(normalized_stacks, project_root=target_dir)
                 pf_md = preflight.render_preflight_markdown(pf_report)
-                tier3_writes.append((preflight_rel, pf_md.encode("utf-8")))
+                plan.tier3_writes.append((preflight_rel, pf_md.encode("utf-8")))
         else:
-            unchanged.append(preflight_rel)
+            plan.unchanged.append(preflight_rel)
 
     custom_inst_rel = validate_safe_rel_path(f"{overlay_rel}/instructions.md", label="custom instructions")
     custom_inst_path = assert_safe_target_path(target_dir, custom_inst_rel, label="custom instructions")
     if not custom_inst_path.exists():
-        created.append(custom_inst_rel)
-        tier3_writes.append((custom_inst_rel, compose.DEFAULT_CUSTOM_INSTRUCTIONS_TEMPLATE.encode("utf-8")))
+        plan.created.append(custom_inst_rel)
+        plan.tier3_writes.append((custom_inst_rel, compose.DEFAULT_CUSTOM_INSTRUCTIONS_TEMPLATE.encode("utf-8")))
     else:
-        unchanged.append(custom_inst_rel)
+        plan.unchanged.append(custom_inst_rel)
 
-    final_lock_payload = _build_v2_lock_payload(
-        platforms=platforms,
-        canonical_packs=canonical_packs,
-        normalized_stacks=normalized_stacks,
-        canonical_digest=canonical_digest,
-        status="completed",
-        projected_skills=projected_skills_summary,
-        managed_files=new_managed_files,
-        last_successful=proj_state.get("last_successful_projection"),
-        pending_entries={},
+
+def _apply_plan(
+    plan: InstallPlan,
+    target_dir: Path,
+    layout: Dict[str, str],
+    state_rel: str,
+    overlay_rel: str,
+    desired_entries: Dict[str, Dict[str, object]],
+    existing_lock: Dict[str, object],
+    pending_recovery: Dict[str, Dict[str, object]],
+    migrated_from: str | None,
+    lock_payload,
+) -> None:
+    """Write the plan in three phases, so that an interrupted run can be recovered from the lock."""
+    is_isolated = layout["mode"] == "isolated"
+    lock_path = target_dir / Path(layout["lock_rel"])
+    lock_backup_rel = f"{state_rel}/lock-backups/framework-lock-v0.3.0.json"
+    final_lock_bytes = (json.dumps(lock_payload("completed", plan.new_managed_files, {}), indent=2) + "\n").encode("utf-8")
+    target_dir.mkdir(parents=True, exist_ok=True)
+    init_dirs = (
+        [
+            f"{state_rel}/handoffs",
+            f"{state_rel}/session-handoffs",
+            f"{state_rel}/scratch",
+            f"{overlay_rel}/rules",
+            f"{overlay_rel}/skills",
+            f"{overlay_rel}/prompts",
+        ]
+        if is_isolated
+        else [
+            "docs/specs",
+            "docs/adr",
+            "docs/plans",
+            "docs/retrospectives",
+            f"{state_rel}/handoffs",
+            f"{state_rel}/scratch",
+        ]
     )
-    final_lock_bytes = (json.dumps(final_lock_payload, indent=2) + "\n").encode("utf-8")
+    for sub in init_dirs:
+        assert_safe_target_path(target_dir, sub, label="init directory").mkdir(parents=True, exist_ok=True)
+
+    # Back up v0.3.0 lockfile cleanly before upgrading to v2.0.0
+    if migrated_from == "0.3.0" and existing_lock["raw_bytes"]:
+        backup_path = assert_safe_target_path(target_dir, lock_backup_rel, label="lockfile backup")
+        if not backup_path.exists():
+            atomic_write_bytes(backup_path, bytes(existing_lock["raw_bytes"]))
+
+    need_lock_write = not lock_path.exists() or existing_lock["raw_bytes"] != final_lock_bytes
+    if plan.writes_to_apply or plan.prunes_to_apply or pending_recovery:
+        # Phase 1: Flush intent lockfile (status = in_progress, pending_entries)
+        intent_payload = lock_payload("in_progress", existing_lock["managed_files"], plan.pending_entries_payload)
+        atomic_write_bytes(lock_path, (json.dumps(intent_payload, indent=2) + "\n").encode("utf-8"))
+
+        # Phase 2: Atomic per-file writes and safe pruning
+        for rel, data in plan.writes_to_apply:
+            dst = assert_safe_target_path(target_dir, rel, label="write destination")
+            atomic_write_bytes(dst, data)
+
+        for old_rel in plan.prunes_to_apply:
+            old_path = assert_safe_target_path(target_dir, old_rel, label="prune destination")
+            if old_path.exists() and not compose.is_reparse_or_symlink(old_path):
+                old_path.unlink()
+        if plan.prunes_to_apply:
+            _cleanup_empty_dirs(target_dir, plan.prunes_to_apply)
+
+    for t3_rel, t3_bytes in plan.tier3_writes:
+        dst = assert_safe_target_path(target_dir, t3_rel, label="tier3 destination")
+        atomic_write_bytes(dst, t3_bytes)
+
+    for del_rel in plan.legacy_deletes:
+        if del_rel in desired_entries:
+            continue
+        del_path = assert_safe_target_path(target_dir, del_rel, label="legacy cleanup destination")
+        if del_path.exists() and not compose.is_reparse_or_symlink(del_path):
+            del_path.unlink()
+
+    # Phase 3: Commit final completed lockfile only if needed (zero-write when idempotent)
+    if need_lock_write or plan.writes_to_apply or plan.prunes_to_apply or pending_recovery:
+        atomic_write_bytes(lock_path, final_lock_bytes)
+
+    if plan.copied_external_skills:
+        compose.compose_consumer(target_dir, dry_run=False)
+
+
+def bootstrap_project(
+    target_dir: Path,
+    platforms: List[str],
+    profile: str | None = None,
+    optional_packs: List[str] | None = None,
+    stacks: List[str] | None = None,
+    update_mode: bool = False,
+    dry_run: bool = False,
+    framework_root: Path = FRAMEWORK_ROOT,
+    legacy_actions: Dict[str, str] | None = None,
+    legacy_move_names: Dict[str, str] | None = None,
+    no_import: bool = False,
+    unify_external_skills: bool = False,
+    move_external_rules: bool = False,
+    merge_gitignore: bool = False,
+    language: Dict[str, object] | None = None,
+) -> Dict[str, object]:
+    """Bootstrap or update the framework in target_dir non-destructively using Lockfile v2.
+
+    On update, profile and language replace the configured values only when given.
+    """
+    normalized_stacks = preflight.normalize_stacks(stacks or [])
+    canonical_packs = normalize_optional_packs(optional_packs if optional_packs is not None else ["auto"], normalized_stacks)
+    target_dir = target_dir.resolve()
+    layout = compose.resolve_consumer_layout(target_dir)
+    is_isolated = layout["mode"] == "isolated"
+    lock_rel = str(layout["lock_rel"])
+    config_rel = str(layout["config_rel"])
+
+    config_path = target_dir / Path(config_rel)
+    existing_cfg_for_plan: Dict[str, object] = {}
+    if config_path.exists() and not compose.is_reparse_or_symlink(config_path):
+        try:
+            loaded_cfg = json.loads(config_path.read_text(encoding="utf-8"))
+            if isinstance(loaded_cfg, dict):
+                existing_cfg_for_plan = loaded_cfg
+        except Exception:
+            existing_cfg_for_plan = {}
+
+    state_rel = compose.resolve_configured_state_dir(existing_cfg_for_plan, default_state_dir=str(layout["state_rel"]))
+    assert_safe_target_path(target_dir, state_rel, label="paths.stateDir")
+
+    lock_path = target_dir / Path(lock_rel)
+    existing_lock = _load_existing_lockfile(lock_path)
+    prev_managed: Dict[str, Dict[str, object]] = dict(existing_lock["managed_files"])
+    proj_state = dict(existing_lock["projection_state"])
+    pending_recovery: Dict[str, Dict[str, object]] = (
+        dict(proj_state.get("pending_entries", {})) if proj_state.get("status") == "in_progress" else {}
+    )
+    migrated_from = "0.3.0" if (existing_lock["version"] == "0.3.0" and update_mode) else None
+
+    plan = InstallPlan()
+    preserved_external: List[str] = []
+
+    controls_pre = compose.normalize_project_controls(
+        existing_cfg_for_plan,
+        default_overlay_dir=str(layout["overlay_default"]),
+    )
+    overlay_rel = str(controls_pre["customizations"]["overlayDir"])
+    _assert_overlay_safe(target_dir, overlay_rel)
+
+    if not existing_lock["exists"] and not update_mode:
+        _plan_legacy_import(
+            plan, target_dir, overlay_rel, is_isolated, dry_run,
+            legacy_actions, legacy_move_names, no_import, unify_external_skills, move_external_rules,
+        )  # fmt: skip
+
+    configured_profile = existing_cfg_for_plan.get("workflowProfile") if update_mode else None
+    effective_profile = profile or str(configured_profile or "standard")
+    if language is not None:
+        existing_cfg_for_plan = {**existing_cfg_for_plan, "language": compose.normalize_language(language)}
+    if normalized_stacks:
+        existing_cfg_for_plan = {**existing_cfg_for_plan, "stacks": normalized_stacks}
+    desired_entries, projected_skills_summary = collect_managed_plan_details(
+        framework_root,
+        platforms,
+        canonical_packs,
+        target_dir=target_dir,
+        config_data=existing_cfg_for_plan,
+        profile=effective_profile,
+        extra_imported=plan.in_memory_imported,
+        layout=layout,
+    )
+    if is_isolated:
+        root_skills_dir = target_dir / "skills"
+        if root_skills_dir.exists() and not compose.is_reparse_or_symlink(root_skills_dir):
+            for ext_skill in sorted(root_skills_dir.glob("*/SKILL.md")):
+                preserved_external.append(ext_skill.relative_to(target_dir).as_posix())
+    agents_rules_dir = target_dir / ".agents" / "rules"
+    if agents_rules_dir.exists() and not compose.is_reparse_or_symlink(agents_rules_dir):
+        for ext_rule in sorted(agents_rules_dir.glob("*.md")):
+            ext_rel = ext_rule.relative_to(target_dir).as_posix()
+            if ext_rel not in desired_entries and ext_rel not in plan.legacy_deletes:
+                preserved_external.append(ext_rel)
+    canonical_digest = sync_adapters.compute_canonical_digest(framework_root)
+
+    # Pre-validate safety on all desired paths and any existing lockfile paths
+    for rel in desired_entries:
+        assert_safe_target_path(target_dir, rel, label="planned destination")
+    for rel in prev_managed:
+        assert_safe_target_path(target_dir, rel, label="locked file")
+    for rel in pending_recovery:
+        assert_safe_target_path(target_dir, rel, label="pending recovery path")
+
+    claude_permissions_missing: List[str] = []
+    settings_entry, settings_path = desired_entries.get(".claude/settings.json"), target_dir / ".claude" / "settings.json"
+    if settings_entry and settings_path.is_file():
+        if not compose.file_matches_locked_hash(settings_path, prev_managed.get(".claude/settings.json", {}).get("sha256")):
+            claude_permissions_missing = _missing_claude_permissions(settings_path.read_bytes(), bytes(settings_entry["bytes"]))
+
+    _plan_managed_files(plan, target_dir, desired_entries, prev_managed, pending_recovery, update_mode)
+    _plan_config(
+        plan, config_path, layout, state_rel, platforms, effective_profile, language,
+        normalized_stacks, _packs_for_config(framework_root, canonical_packs), update_mode,
+    )  # fmt: skip
+    _plan_state_files(
+        plan, target_dir, state_rel, overlay_rel, effective_profile, normalized_stacks, is_isolated, update_mode, dry_run
+    )
+    _plan_gitignore(plan, target_dir, framework_root, normalized_stacks, is_isolated, update_mode, merge_gitignore)
+
+    def lock_payload(status: str, managed: Dict[str, Dict[str, object]], pending: Dict[str, Dict[str, object]]) -> Dict[str, object]:
+        return _build_v2_lock_payload(
+            platforms=platforms,
+            canonical_packs=canonical_packs,
+            normalized_stacks=normalized_stacks,
+            canonical_digest=canonical_digest,
+            status=status,
+            projected_skills=projected_skills_summary,
+            managed_files=managed,
+            last_successful=proj_state.get("last_successful_projection"),  # type: ignore[arg-type]
+            pending_entries=pending,
+        )
 
     if not dry_run:
-        target_dir.mkdir(parents=True, exist_ok=True)
-        init_dirs = (
-            [
-                f"{state_rel}/handoffs",
-                f"{state_rel}/session-handoffs",
-                f"{state_rel}/scratch",
-                f"{overlay_rel}/rules",
-                f"{overlay_rel}/skills",
-                f"{overlay_rel}/prompts",
-            ]
-            if is_isolated
-            else [
-                "docs/specs",
-                "docs/adr",
-                "docs/plans",
-                "docs/retrospectives",
-                f"{state_rel}/handoffs",
-                f"{state_rel}/scratch",
-            ]
+        _apply_plan(
+            plan, target_dir, layout, state_rel, overlay_rel, desired_entries, existing_lock, pending_recovery, migrated_from, lock_payload
         )
-        for sub in init_dirs:
-            assert_safe_target_path(target_dir, sub, label="init directory").mkdir(parents=True, exist_ok=True)
-
-        # Back up v0.3.0 lockfile cleanly before upgrading to v2.0.0
-        if migrated_from == "0.3.0" and existing_lock["raw_bytes"]:
-            backup_path = assert_safe_target_path(target_dir, lock_backup_rel, label="lockfile backup")
-            if not backup_path.exists():
-                _atomic_write_bytes(backup_path, bytes(existing_lock["raw_bytes"]))
-
-        need_lock_write = not lock_path.exists() or existing_lock["raw_bytes"] != final_lock_bytes
-        if writes_to_apply or prunes_to_apply or pending_recovery:
-            # Phase 1: Flush intent lockfile (status = in_progress, pending_entries)
-            intent_payload = _build_v2_lock_payload(
-                platforms=platforms,
-                canonical_packs=canonical_packs,
-                normalized_stacks=normalized_stacks,
-                canonical_digest=canonical_digest,
-                status="in_progress",
-                projected_skills=projected_skills_summary,
-                managed_files=prev_managed,
-                last_successful=proj_state.get("last_successful_projection"),
-                pending_entries=pending_entries_payload,
-            )
-            _atomic_write_bytes(lock_path, (json.dumps(intent_payload, indent=2) + "\n").encode("utf-8"))
-
-            # Phase 2: Atomic per-file writes and safe pruning
-            for rel, data in writes_to_apply:
-                dst = assert_safe_target_path(target_dir, rel, label="write destination")
-                _atomic_write_bytes(dst, data)
-
-            for old_rel in prunes_to_apply:
-                old_path = assert_safe_target_path(target_dir, old_rel, label="prune destination")
-                if old_path.exists() and not _is_reparse_or_symlink(old_path):
-                    old_path.unlink()
-            if prunes_to_apply:
-                _cleanup_empty_dirs(target_dir, prunes_to_apply)
-
-        for t3_rel, t3_bytes in tier3_writes:
-            dst = assert_safe_target_path(target_dir, t3_rel, label="tier3 destination")
-            _atomic_write_bytes(dst, t3_bytes)
-
-        for del_rel in legacy_deletes:
-            if del_rel in desired_entries:
-                continue
-            del_path = assert_safe_target_path(target_dir, del_rel, label="legacy cleanup destination")
-            if del_path.exists() and not _is_reparse_or_symlink(del_path):
-                del_path.unlink()
-
-        # Phase 3: Commit final completed lockfile only if needed (zero-write when idempotent)
-        if need_lock_write or writes_to_apply or prunes_to_apply or pending_recovery:
-            _atomic_write_bytes(lock_path, final_lock_bytes)
-
-        if copied_external_skills:
-            compose.compose_consumer(target_dir, dry_run=False)
 
     return {
-        "created": created,
-        "updated": updated,
-        "unchanged": unchanged,
-        "skipped_modified": skipped_modified,
-        "pruned": pruned,
-        "conflicts_preserved": conflicts_preserved,
-        "unknown_preserved": unknown_preserved,
-        "recovered": recovered,
-        "imported": imported_files,
-        "moved": moved_files,
-        "deleted_legacy": deleted_legacy,
-        "skipped_legacy": skipped_legacy,
-        "copied_external_skills": copied_external_skills,
+        "created": plan.created,
+        "updated": plan.updated,
+        "unchanged": plan.unchanged,
+        "skipped_modified": plan.skipped_modified,
+        "gitignore_missing": plan.gitignore_missing,
+        "language_missing": language is None and not existing_cfg_for_plan.get("language"),
+        "claude_permissions_missing": claude_permissions_missing,
+        "pruned": plan.pruned,
+        "conflicts_preserved": plan.conflicts_preserved,
+        "unknown_preserved": plan.unknown_preserved,
+        "recovered": plan.recovered,
+        "imported": plan.imported_files,
+        "moved": plan.moved_files,
+        "deleted_legacy": plan.deleted_legacy,
+        "skipped_legacy": plan.skipped_legacy,
+        "copied_external_skills": plan.copied_external_skills,
         "preserved_external": preserved_external,
         "migrated_from": migrated_from,
         "layout": layout["mode"],
@@ -1682,7 +1347,7 @@ def detect_project_stacks(target_dir: Path) -> List[str]:
     candidates: List[Path] = [target_dir]
     try:
         for child in sorted(target_dir.iterdir()):
-            if child.is_dir() and child.name not in skip_dirs and not _is_reparse_or_symlink(child):
+            if child.is_dir() and child.name not in skip_dirs and not compose.is_reparse_or_symlink(child):
                 candidates.append(child)
     except OSError:
         pass
@@ -1763,7 +1428,7 @@ def discover_workspace_context(target_dir: Path) -> Dict[str, object]:
 
     for entry_rel, imp_name in LEGACY_INSTRUCTION_SOURCES:
         entry_path = target_dir / Path(entry_rel)
-        if not entry_path.exists() or _is_reparse_or_symlink(entry_path) or not entry_path.is_file():
+        if not entry_path.exists() or compose.is_reparse_or_symlink(entry_path) or not entry_path.is_file():
             continue
         raw_entry = entry_path.read_text(encoding="utf-8").replace("\r\n", "\n")
         if "AUTO-GENERATED" in raw_entry or not raw_entry.strip():
@@ -1784,16 +1449,16 @@ def discover_workspace_context(target_dir: Path) -> Dict[str, object]:
 
     external_skills: List[str] = []
     root_skills_dir = target_dir / "skills"
-    if root_skills_dir.exists() and not _is_reparse_or_symlink(root_skills_dir):
+    if root_skills_dir.exists() and not compose.is_reparse_or_symlink(root_skills_dir):
         for ext_skill in sorted(root_skills_dir.glob("*/SKILL.md")):
-            if not _is_reparse_or_symlink(ext_skill):
+            if not compose.is_reparse_or_symlink(ext_skill):
                 external_skills.append(ext_skill.relative_to(target_dir).as_posix())
 
     external_rules: List[str] = []
     ext_rules_dir = target_dir / ".agents" / "rules"
-    if ext_rules_dir.exists() and not _is_reparse_or_symlink(ext_rules_dir):
+    if ext_rules_dir.exists() and not compose.is_reparse_or_symlink(ext_rules_dir):
         for ext_rule in sorted(ext_rules_dir.glob("*.md")):
-            if ext_rule.name != "framework-core.md" and not _is_reparse_or_symlink(ext_rule):
+            if ext_rule.name != "framework-core.md" and not compose.is_reparse_or_symlink(ext_rule):
                 external_rules.append(ext_rule.relative_to(target_dir).as_posix())
 
     return {
@@ -1837,6 +1502,23 @@ def _parse_wizard_selection(
             continue
         return None
     return selected if selected else None
+
+
+def _stdin_is_terminal() -> bool:
+    """Like sys.stdin.isatty(), but False for the Windows NUL device, which isatty() reports as a terminal."""
+    if not sys.stdin or not sys.stdin.isatty():
+        return False
+    if os.name != "nt":
+        return True
+    try:
+        import ctypes
+        import msvcrt
+
+        mode = ctypes.c_ulong()
+        handle = ctypes.c_void_p(msvcrt.get_osfhandle(sys.stdin.fileno()))
+        return bool(ctypes.windll.kernel32.GetConsoleMode(handle, ctypes.byref(mode)))
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def _enable_windows_ansi() -> bool:
@@ -2042,11 +1724,36 @@ def _tui_select(
             out.flush()
 
 
+def parse_language_option(raw: str) -> Dict[str, object]:
+    """Parse interface=it+en,code=en,docs=it; code defaults to en, docs to the main interface language."""
+    parts = dict(part.split("=", 1) for part in raw.replace(" ", "").split(",") if "=" in part)
+    if "interface" not in parts or set(parts) - {"interface", "code", "docs"}:
+        raise ValueError("--language expects interface=<code>[+<code>...][,code=<code>][,docs=<code>], e.g. interface=it+en,code=en,docs=it")
+    interface = list(dict.fromkeys(parts["interface"].split("+")))
+    language = {"interface": interface, "code": parts.get("code", "en"), "docs": parts.get("docs", interface[0])}
+    return compose.normalize_language(language)  # type: ignore[return-value]
+
+
+def _ask_language(read_line, emit) -> Dict[str, object]:
+    """Ask for the project languages until the answers are valid."""
+    emit("\nProject languages (codes such as it, en, pt-BR):")
+    while True:
+        interface = read_line("  Interface, main one first; more than one makes the project multilingual (e.g. it or it,en): ").strip()
+        main = interface.split(",")[0].strip()
+        code = read_line("  Code and comments [en]: ").strip() or "en"
+        docs = read_line(f"  Documents [{main}]: ").strip() or main
+        try:
+            return parse_language_option(f"interface={interface.replace(',', '+')},code={code},docs={docs}")
+        except ValueError as exc:
+            emit(f"  {exc}")
+
+
 def run_interactive_init_wizard(
     target_dir: Path,
     *,
     cli_platforms: List[str] | None = None,
     cli_optional_packs: List[str] | None = None,
+    cli_language: Dict[str, object] | None = None,
     no_import: bool = False,
     input_fn=None,
     output_fn=None,
@@ -2111,13 +1818,14 @@ def run_interactive_init_wizard(
         "growth-media",
         "backend-dotnet",
     ]
+    recommended = recommended_packs(stacks)
     if cli_optional_packs is not None:
         optional_packs = list(cli_optional_packs)
     elif use_tui:
         picked = _tui_multiselect(
-            "Optional skill packs",
+            "Optional skill packs (recommended ones are selected)",
             pack_order,
-            preselected=set(pack_order),
+            preselected=set(recommended),
             min_selected=0,
             key_fn=key_fn,
         )
@@ -2125,12 +1833,12 @@ def run_interactive_init_wizard(
             return None
         optional_packs = picked
     else:
-        emit("\n[2] Optional skill packs (comma numbers/names, 'all', or 'none'; Enter = all):")
+        emit("\n[2] Optional skill packs (comma numbers/names, 'all', or 'none'; Enter = recommended for this project):")
         for idx, pk in enumerate(pack_order, start=1):
-            emit(f"  {idx}. {pk}")
+            emit(f"  {idx}. {pk}{' (recommended)' if pk in recommended else ''}")
         while True:
-            ans = read_line("  Select packs [all]: ")
-            picked = _parse_wizard_selection(ans, pack_order, pack_order, allow_none=True)
+            ans = read_line("  Select packs [recommended]: ")
+            picked = _parse_wizard_selection(ans, pack_order, recommended, allow_none=True)
             if picked is not None:
                 optional_packs = picked
                 break
@@ -2236,7 +1944,32 @@ def run_interactive_init_wizard(
             ans = read_line("  Choice [1]: ").strip().lower() or "1"
             move_external_rules = ans in {"2", "move", "yes", "y"}
 
+    merge_gitignore = False
+    gitignore_path = target_dir / ".gitignore"
+    if gitignore_path.is_file():
+        missing_rules = _missing_gitignore_rules(
+            gitignore_path.read_text(encoding="utf-8-sig", errors="replace"),
+            _compose_stack_gitignore(SCRIPT_DIR.parent, stacks),
+        )
+        if missing_rules:
+            emit(f"\n[6] Your .gitignore lacks {len(missing_rules)} recommended rule(s): {', '.join(missing_rules)}")
+            if use_tui:
+                chosen = _tui_select(
+                    "Add them to your .gitignore? Your own rules keep priority.",
+                    [("no", "No — leave .gitignore untouched"), ("yes", "Yes — add the missing rules")],
+                    default_index=0,
+                    key_fn=key_fn,
+                )
+                if chosen is None:
+                    return None
+                merge_gitignore = chosen == "yes"
+            else:
+                merge_gitignore = read_line("  Add them? Your own rules keep priority. [y/N]: ").strip().lower() in {"y", "yes"}
+
+    language = cli_language or _ask_language(read_line, emit)
+
     emit("\n--- Setup Summary ---")
+    emit(f"  Languages:            interface {', '.join(language['interface'])}; code {language['code']}; documents {language['docs']}")  # type: ignore[arg-type]
     emit(f"  Platforms:            {', '.join(platforms)}")
     emit(f"  Optional packs:       {', '.join(optional_packs) if optional_packs else 'none'}")
     if legacy_actions:
@@ -2271,7 +2004,23 @@ def run_interactive_init_wizard(
         "legacy_move_names": legacy_move_names,
         "unify_external_skills": unify_external_skills,
         "move_external_rules": move_external_rules,
+        "merge_gitignore": merge_gitignore,
+        "language": language,
     }
+
+
+def _pack_note(packs: List[str], stacks: List[str], update_mode: bool) -> str:
+    """Say which packs were left out, or on update how the installed ones differ from those the stack needs."""
+    left_out = [p for p in OPTIONAL_PACK_DIRS if p not in packs]
+    if not update_mode:
+        return f"  Packs left out:     {', '.join(left_out)} (add one with --update --optional-packs auto,<name>)" if left_out else ""
+    recommended = recommended_packs(stacks)
+    missing = [p for p in recommended if p not in packs]
+    unneeded = [p for p in packs if p not in recommended] if not left_out else []  # every pack: the default before 0.8.0
+    if not (missing or unneeded):
+        return ""
+    parts = [f"missing {', '.join(missing)}"] * bool(missing) + [f"not needed {', '.join(unneeded)}"] * bool(unneeded)
+    return f"  Packs for the stack: {'; '.join(parts)}. To apply: --update --optional-packs auto"
 
 
 def main(argv: List[str] | None = None) -> int:
@@ -2296,13 +2045,19 @@ def main(argv: List[str] | None = None) -> int:
         type=str,
         choices=["full", "standard", "hotfix"],
         default=None,
-        help="Workflow profile in project.framework.json (default: standard)",
+        help="Workflow profile: how much process each task gets (default: standard)",
+    )
+    parser.add_argument(
+        "--language",
+        type=str,
+        default=None,
+        help="Project languages, e.g. interface=it+en,code=en,docs=it (more than one interface language = multilingual)",
     )
     parser.add_argument(
         "--optional-packs",
         type=str,
         default=None,
-        help="Comma-separated optional packs (default: all; options: none,all,communication,context-engineering,agent-architecture,frontend-design/design-ui,growth-media,backend-dotnet/dotnet)",
+        help="Comma-separated optional packs (default: auto = the packs for the detected stack; options: auto,none,all,communication,context-engineering,agent-architecture,frontend-design/design-ui,growth-media,backend-dotnet/dotnet)",
     )
     parser.add_argument(
         "--stacks",
@@ -2314,6 +2069,11 @@ def main(argv: List[str] | None = None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="Preview file operations without writing to disk")
     parser.add_argument("-y", "--yes", action="store_true", help="Skip interactive setup prompts and accept defaults")
     parser.add_argument("-i", "--interactive", action="store_true", help="Run interactive discovery and setup wizard")
+    parser.add_argument(
+        "--merge-gitignore",
+        action="store_true",
+        help="Add the missing recommended rules to an existing .gitignore (never done without this flag or your consent)",
+    )
     parser.add_argument(
         "--no-import",
         action="store_true",
@@ -2366,15 +2126,7 @@ def main(argv: List[str] | None = None) -> int:
             or (str(existing_cfg["workflowProfile"]) if args.update and existing_cfg.get("workflowProfile") else "standard")
         )
 
-        cli_optional_packs: List[str] | None = None
-        if args.optional_packs is not None:
-            raw_packs = [p.strip() for p in args.optional_packs.split(",") if p.strip()]
-            cli_optional_packs = normalize_optional_packs(raw_packs)
-            optional_packs = cli_optional_packs
-        elif args.update and isinstance(existing_lock_raw.get("optional_packs"), list):
-            optional_packs = normalize_optional_packs([str(p) for p in existing_lock_raw["optional_packs"]])
-        else:
-            optional_packs = normalize_optional_packs(["all"])
+        language = parse_language_option(args.language) if args.language is not None else None
 
         if args.stacks is not None:
             raw_stacks_str = args.stacks.strip()
@@ -2390,6 +2142,16 @@ def main(argv: List[str] | None = None) -> int:
         else:
             stacks = detect_project_stacks(target_arg)
 
+        cli_optional_packs: List[str] | None = None
+        if args.optional_packs is not None:
+            raw_packs = [p.strip() for p in args.optional_packs.split(",") if p.strip()]
+            cli_optional_packs = normalize_optional_packs(raw_packs, stacks)
+            optional_packs = cli_optional_packs
+        elif args.update and isinstance(existing_lock_raw.get("optional_packs"), list):
+            optional_packs = normalize_optional_packs([str(p) for p in existing_lock_raw["optional_packs"]])
+        else:
+            optional_packs = recommended_packs(stacks)
+
         legacy_actions: Dict[str, str] | None = None
         legacy_move_names: Dict[str, str] | None = None
         unify_external_skills = False
@@ -2397,21 +2159,28 @@ def main(argv: List[str] | None = None) -> int:
         should_wizard = (
             not args.update
             and not args.yes
-            and (args.interactive or (not args.dry_run and sys.stdin.isatty()))
+            and (args.interactive or (not args.dry_run and _stdin_is_terminal()))
         )
+        merge_gitignore = bool(args.merge_gitignore)
         if should_wizard:
             try:
                 wiz = run_interactive_init_wizard(
                     target_arg,
                     cli_platforms=cli_platforms,
                     cli_optional_packs=cli_optional_packs,
+                    cli_language=language,
                     no_import=args.no_import,
                 )
-            except (KeyboardInterrupt, EOFError):
+            except EOFError:
+                print("\nNOT INSTALLED: no interactive terminal. Run again with --yes to accept the defaults.", file=sys.stderr)
+                return 1
+            except KeyboardInterrupt:
                 wiz = None
             if wiz is None:
-                print("\nSetup cancelled by user. No files modified.")
-                return 0
+                print("\nNOT INSTALLED: setup cancelled. No files modified.")
+                return 1
+            merge_gitignore = merge_gitignore or bool(wiz.get("merge_gitignore"))
+            language = dict(wiz["language"])  # type: ignore[arg-type]
             platforms = list(wiz["platforms"])  # type: ignore[arg-type]
             optional_packs = list(wiz["optional_packs"])  # type: ignore[arg-type]
             legacy_actions = dict(wiz["legacy_actions"])  # type: ignore[arg-type]
@@ -2432,6 +2201,8 @@ def main(argv: List[str] | None = None) -> int:
             no_import=args.no_import,
             unify_external_skills=unify_external_skills,
             move_external_rules=move_external_rules,
+            merge_gitignore=merge_gitignore,
+            language=language,
         )
     except (ValueError, LockfileError) as exc:
         print(f"BOOTSTRAP_ERROR: {exc}", file=sys.stderr)
@@ -2444,6 +2215,9 @@ def main(argv: List[str] | None = None) -> int:
     print(f"  Optional Packs:     {', '.join(optional_packs) if optional_packs else 'none (core-only)'}")
     if stacks:
         print(f"  Stacks (detected):  {', '.join(stacks)}")
+    pack_note = _pack_note(optional_packs, stacks, args.update)
+    if pack_note:
+        print(pack_note)
     print(f"  Created:            {len(summary['created'])}")
     print(f"  Updated:            {len(summary['updated'])}")
     if summary.get("updated") and len(summary["updated"]) <= 15:
@@ -2469,10 +2243,20 @@ def main(argv: List[str] | None = None) -> int:
         print(f"  Recovered Pending:  {len(summary['recovered'])}")
     if summary.get("migrated_from"):
         print(f"  Lockfile Migrated:  {summary['migrated_from']} -> {LOCKFILE_SCHEMA_VERSION}")
+    if summary["language_missing"]:
+        print("  Project Language:   NOT SET (your agent will ask; or run again with --language interface=it,code=en,docs=it)")
     if shutil.which("graphify") is None:
         print("  Graphify CLI:       NOT INSTALLED (optional AST graph; install with 'pipx install graphifyy' or 'pip install graphifyy')")
     else:
         print("  Graphify CLI:       AVAILABLE")
+    if summary["gitignore_missing"]:
+        print(f"\n  Your .gitignore lacks {len(summary['gitignore_missing'])} recommended rule(s): {', '.join(summary['gitignore_missing'])}")
+        print("    To add them, run again with --merge-gitignore.")
+    if summary["claude_permissions_missing"]:
+        print("\n  Your .claude/settings.json was kept. Framework permissions and hooks it does not contain:")
+        for rule in summary["claude_permissions_missing"]:
+            print(f"    - {rule}")
+    compose.print_change_notes(summary, platforms, args.dry_run)
     return 0
 
 

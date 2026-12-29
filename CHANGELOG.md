@@ -5,6 +5,111 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ---
 
+## [0.8.0] - 2026-12-29
+
+**The same work for about half the usage.** Version 0.8.0 rethinks how much process an AI agent really needs: small fixes stay small, reviews go where the risk is, and a new interface starts from your taste instead of the model's habits.
+
+### Lighter on your credits
+
+We ran the same tasks with both versions, in real Claude Code sessions on the same small project:
+
+| Task | 0.7.3 | 0.8.0 | Usage | Time |
+| :--- | ---: | ---: | ---: | :--- |
+| Small fix | 296,000 | 108,000 | **-64%** | 0.9 → 0.4 min |
+| Feature across interface and API | 770,000 | 353,000 | **-54%** | 3.0 → 1.6 min |
+
+Both versions delivered the same working result. Usage is tokens weighted by cost, with one run per case: a tendency, not a guarantee. [Method and limits](https://github.com/Raele24/ai-engineering-framework/blob/v0.8.0/docs/TOKEN_OPTIMIZATION.md#5-measurements-for-080).
+
+### What is new
+
+- **Process that fits the task.** `hotfix`, `standard`, and `full` now really change what happens. A one-line fix no longer calls two reviewers; authentication, data, payments, security, and public APIs always get a deep review.
+- **Design starts with you.** For a new interface, the agent asks four questions, proposes three different directions, and builds one screen. Nothing else starts until you approve real desktop and mobile screenshots. The approved look is saved in `DESIGN.md`, which every agent follows.
+- **Official skills, untouched.** 31 skills are now exact copies of their official repositories, pinned and verified file by file. Eleven had been rewritten or summarized in earlier versions.
+- **A safety net for commands.** Before an agent runs a destructive command, you are asked to confirm (Codex and Gemini CLI refuse it instead). Commits containing keys or `.env` files are stopped.
+- **Native agents on Codex and Gemini CLI.** Every role now has its own agent file there too, as already on Claude Code and Copilot.
+- **Only what your project needs.** Skill packs follow your stack: a Python project installs 1.6 MB instead of 6.7. Projects with an interface install more (12 MB), because the official design skills bring their data.
+- **Your language.** The agent asks once which languages to use for interface, code, and documents, then respects them.
+- **Fewer, better tests.** Logic, contracts, and regressions are tested. Layout and style are checked in the browser.
+
+### Before you update
+
+1. Upgrade the package with `pipx upgrade ai-engineering-framework`, then run `aief update .` in each project. Your customizations and installed skill packs are kept.
+2. Restart your tools: open sessions keep using the old instructions.
+3. On Codex, type `/hooks` once and approve the command guard.
+4. To switch to the packs your stack needs, run `aief update . --optional-packs auto`.
+
+Some skills have new names: `taste-skill` → `design-taste-frontend`, `brand-strategy` → `brand`, `grill-me` → `requirements-interview`, `agent-browser` → `browser-verification`, `web-design-guidelines` → `web-ui-standards`, `canvas-design` → `design-tokens`. The `/grill-me` command and your existing `disabled.skills` entries keep working.
+
+**Not tested yet:** the command guard and native agents were checked with each platform's documented formats, not inside every application. If something does not work in yours, please [open an issue](https://github.com/Raele24/ai-engineering-framework/issues).
+
+<details>
+<summary><strong>Full list of changes</strong></summary>
+
+### Changed
+- **Official skills restored from their repositories:** 31 skills are now unmodified copies pinned to a commit or release. Eleven of them had been rewritten or summarized (`ponytail`, `graphify`, `find-skills`, `seo-audit`, `ai-seo`, `content-strategy`, `pricing`, `video-lens`, `video-use`, `modern-web-guidance`, `taste-skill`).
+- **Renamed to the official names:** `taste-skill` is now `design-taste-frontend`, `brand-strategy` is now `brand`.
+- **Framework skills that shared a name with a different official skill were renamed:** `grill-me` is now `requirements-interview`, `agent-browser` is now `browser-verification`, `web-design-guidelines` is now `web-ui-standards`, `canvas-design` is now `design-tokens`. The `/grill-me` command is unchanged. Existing `disabled.skills` entries keep working.
+- `graphify` is no longer required reading for five roles: the official skill is 52 KB and the query commands are already in the core rules. It stays available on demand.
+- `anti-slop` and `session-handoff` are now labelled as adaptations.
+- **Workflow profiles change the process:** `hotfix` is one regression test and automatic checks, `standard` one approval and one final review, `full` every phase. Rules, risk areas, and review depth are in `core/rules/workflow-profiles.md`, installed in every project.
+- **Lighter review:** one review at the end instead of one per change, deep only for authentication, data, payments, security, and public APIs. The reviewer has one required skill instead of three.
+- **Delegation is no longer triggered by file count:** one session is the default; subagents are used for independent and large enough parts. `disabled.mechanisms: ["delegation"]` turns them off.
+- **Fewer tests:** logic (including URL, state, and saved data in the interface), contracts, and regressions only. No tests for layout, style, or markup, and existing test files are extended first.
+- `DESIGN.md` in the project root replaces `docs/design/05-design-spec.md`.
+- **`ui-ux-pro-max` is a catalog, not required reading:** it is queried for one specific doubt and no longer chooses the look. `design-taste-frontend` is the main guide for art direction.
+- `anti-slop` asks for one distinctive choice per screen that comes from the product, realistic content, and lists the default looks to avoid.
+- **Native subagents on Codex and Gemini CLI:** every role is written to `.codex/agents/*.toml` and `.gemini/agents/*.md`, as already done for Claude Code and Copilot.
+- **Claude Code subagents start with their required skills loaded** (`skills` in the agent file).
+- **Playwright CLI replaces Playwright MCP** for visual checks: screenshots go to files instead of the context.
+- **GitHub MCP template uses GitHub's official server**, read-only by default, instead of the unsupported `@modelcontextprotocol/server-github`.
+- With Codex enabled, `AGENTS.md` stays within 32 KiB, beyond which Codex cuts it.
+- The code reviewer reads a prepared diff (`scripts/review_diff.py`) and returns its findings; it no longer receives instructions its read-only tools cannot follow.
+- **Instructions for one platform each:** `CLAUDE.md` no longer contains the commands of the other tools; `AGENTS.md` holds the common rules, and each platform finds its subagent command in its own file. `AGENTS.md` is about 45% smaller, because it no longer repeats the path of every skill and role.
+- **One or two required skills per role.** The others are in the new `on_demand_skills` key of the role file. Required reading for the 13 roles together went from about 127,600 tokens in 0.7.3 to 18,700. Measurements in `docs/TOKEN_OPTIMIZATION.md`.
+- **Skill packs follow the stack:** `--optional-packs auto` is the new default; `auto,<name>` adds a pack and `all` installs everything as before. Updates keep the installed packs and say when they differ. The Angular skills are installed only in Angular projects once the stack is known.
+- **Graphify:** agents run `graphify query` or use normal search. They never read `graph.json` or the whole report, which can cost up to a million tokens.
+- **Secret scan:** only changed and new files locally, the whole repository in CI or with `validate.py --full-scan`. Files ignored by Git and build folders are skipped.
+- The framework repository no longer tracks its own `graphify-out/`: after cloning, `graphify .` builds it.
+- `scripts/run_tests.py` runs tests in parallel (`--jobs`), including the test files that its list did not name.
+- `bootstrap.py` and `compose.py` share one copy of the functions they had in common, and their two longest functions are split.
+- `minimumTestCoveragePercent`, `enforcePreCommitSecretScan` and `allowActiveSecurityTesting` were removed from the generated config: no script enforced them. Existing configs stay valid.
+
+- Documents aligned with 0.8.0. Test counts are no longer written in them, and a test checks their version.
+
+### Fixed
+- Secret checks also recognize EC, DSA, encrypted, and generic private keys.
+- Antigravity hooks and MCP servers are written to `.agents/hooks.json` and `.agents/mcp_config.json`, the files Antigravity reads. The previous ones under `.aief/adapters/antigravity/` were read by nothing and are removed.
+- MCP servers: Codex received `${VAR}` as literal text instead of the value, and Gemini CLI opened HTTP servers with the wrong transport.
+- Copilot: agents name the current tools (`execute`, `web`, `agent`) and prompts use `agent` instead of `mode`. Gemini CLI settings use `context.fileName`.
+- Handoff packets naming missing files or made-up hashes no longer pass validation.
+- `aief update --profile` is applied instead of ignored.
+- `.aief/state/` and script caches no longer show up as untracked files after switching to a branch without the framework.
+- Files such as `.cs`, `.html` and `LICENSE` checked out with Windows line endings are no longer mistaken for customized files, which blocked their updates.
+- `compose` no longer rewrites `.aief/lock.json` when nothing changed.
+- `.gitignore` rules now exist for every detected stack, plus secrets, editors and operating systems. `--merge-gitignore` adds the missing ones to an existing file.
+- `aief init` no longer starts the wizard on the Windows `NUL` device, and a cancelled setup exits with code 1.
+- `init`, `update` and `compose` name the files they left untouched, list the Claude Code permissions missing from an existing `settings.json`, and say which tools must be restarted.
+- `uvx ai-engineering-framework` works: the package now has an executable with its own name.
+
+### Added
+- **Command guard:** before an agent runs a shell command, `scripts/guard.py` asks for confirmation of destructive ones and refuses commits that contain keys or `.env` files, on all five platforms. Codex needs one approval with `/hooks`. `disabled.mechanisms: ["hooks"]` turns it off. See `docs/SECURITY.md`.
+- **Rules for some files only:** `paths` in `.aief/custom/rules/*.md` keeps a rule out of the instructions loaded at every session.
+- **Visual Spike and `Gate-Design`:** for new or redesigned UI, one screen with fake data is approved from real screenshots before planning, delegation, and tests (`workflows/visual-spike.md`).
+- **Visual brief and directions:** the Visual Spike starts with four questions and three different directions, with typefaces chosen from the references rather than from a generator's defaults, and the agent corrects its own screenshot once before showing it.
+- **`DESIGN.md` in Google's open format**, written after approval and read by every agent before a UI change.
+- **Project language:** `language` in the config (interface, code, documents), asked by the setup wizard, set with `--language`, or asked by the agent before the first change.
+- `multilingual-ui` skill, installed only when the project has more than one interface language.
+- `scripts/handoff.py` writes and checks handoff packets with real file hashes.
+- Copy-and-paste installation prompt for AI agents in the README.
+- `stop-slop`, the unmodified original behind `anti-slop` (41 skills in total).
+- `skills/sources.json`, `scripts/sync_skills.py` (`--check`, `--outdated`, `--update`, `--fetch`) and `docs/SKILL_SOURCES.md`. Framework validation fails if an official skill differs from its original.
+- Release checklist step and non-blocking release warning for official skills with a newer version.
+- Upstream license files next to each official skill, when the official repository has one.
+
+</details>
+
+---
+
 ## [0.7.3] - 2026-11-30
 
 ### Added

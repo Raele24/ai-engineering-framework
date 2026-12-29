@@ -30,6 +30,17 @@
       "type": "string",
       "enum": ["full", "standard", "hotfix"]
     },
+    "language": {
+      "description": "Languages the agents must use. More than one interface language makes the project multilingual; the first is the main one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["interface", "code", "docs"],
+      "properties": {
+        "interface": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "code": { "type": "string" },
+        "docs": { "type": "string" }
+      }
+    },
     "enabledPlatforms": {
       "type": "array",
       "items": {
@@ -102,15 +113,14 @@
       "required": [
         "requireTddRedGreen",
         "requireIndependentCodeReview",
-        "requireGraphifyCheck",
-        "minimumTestCoveragePercent"
+        "requireGraphifyCheck"
       ],
       "properties": {
         "requireTddRedGreen": { "type": "boolean" },
         "requireIndependentCodeReview": { "type": "boolean" },
         "requireGraphifyCheck": { "type": "boolean" },
         "minimumTestCoveragePercent": {
-          "type": "integer",
+          "description": "Ignored since 0.8.0: no script ever enforced it.", "type": "integer",
           "minimum": 0,
           "maximum": 100
         }
@@ -119,13 +129,11 @@
     "security": {
       "type": "object",
       "required": [
-        "enforcePreCommitSecretScan",
-        "allowActiveSecurityTesting",
         "strixProfilePath"
       ],
       "properties": {
-        "enforcePreCommitSecretScan": { "type": "boolean" },
-        "allowActiveSecurityTesting": { "type": "boolean" },
+        "enforcePreCommitSecretScan": { "description": "Ignored since 0.8.0: no script ever enforced it.", "type": "boolean" },
+        "allowActiveSecurityTesting": { "description": "Ignored since 0.8.0: no script ever enforced it.", "type": "boolean" },
         "strixProfilePath": { "type": "string" }
       }
     },
@@ -173,6 +181,7 @@
             "enum": [
               "Gate-01a",
               "Gate-01b",
+              "Gate-Design",
               "Gate-02",
               "Gate-03",
               "Gate-Sec",
@@ -185,7 +194,7 @@
           "type": "array",
           "items": {
             "type": "string",
-            "enum": ["tdd", "handoffs", "graphify", "code-review"]
+            "enum": ["tdd", "handoffs", "graphify", "code-review", "delegation", "hooks"]
           }
         }
       }

@@ -2,6 +2,7 @@
 
 **Canonical Reference:** [`AGENTS.md`](../AGENTS.md) & [`core/rules/engineering-principles.md`](../core/rules/engineering-principles.md) (Phases 13, 14, 15)  
 **Responsible Roles:** [`devops-release-engineer`](../agents/devops-release-engineer.md), [`implementation-engineer`](../agents/implementation-engineer.md), [`planner-orchestrator`](../agents/planner-orchestrator.md)  
+**Profiles:** what each profile keeps of this stage is in [`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md)  
 **Human Approval Gates:** `Gate-04` (Release & Remote Publish Approval), `Gate-05` (Framework Rule/Skill Evolution Approval)  
 
 ---
@@ -15,7 +16,7 @@
 1. Run full validation (and container/pipeline smoke checks when applicable):
    ```bash
    python scripts/sync_adapters.py --check
-   python scripts/validate.py
+   python scripts/validate.py --full-scan
    python -m unittest discover -s tests -v
    ```
 2. Stage and commit changes locally on the appropriate branch (`main` or feature branch).

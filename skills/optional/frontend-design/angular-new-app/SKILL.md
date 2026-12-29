@@ -1,26 +1,11 @@
 ---
 name: angular-new-app
-description: "Creates new modern Angular applications using the Angular CLI with standalone components, signals, and verified workspace defaults."
-version: "1.0.0"
-source: "https://github.com/angular/skills"
-license: "MIT"
-category: "ui-ux-design"
-tier: "optional-frontend"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [run_command, read_file, write_file]
-dependencies: ["node>=20", "@angular/cli"]
-security_scope: "workspace-write"
----
-
-## Framework Provenance, Activation & Security
-
-- **Upstream Source:** `https://github.com/angular/skills` (`MIT` License)
-- **Original File Preserved:** [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md)
-- **Category / Tier:** `ui-ux-design` / `optional-frontend` (Priority: `P1`)
-- **Activation Conditions:** Workflow Phases `[9]` (Progressive disclosure: loads on demand when relevant).
-- **Security Scope:** `workspace-write`
-- **Adaptation Note:** Standardized frontmatter for framework schema validation. Original preserved in UPSTREAM_SKILL.md.
-
+description: Creates a new Angular app using the Angular CLI. This skill should be used whenever a user wants to create a new Angular application and contains important guidelines for how to effectively create a modern Angular application.
+license: MIT
+compatibility: Requires node, npm, and access to the internet
+metadata:
+  author: Angular Team @ Google
+  version: '1.0'
 ---
 
 # Angular New App

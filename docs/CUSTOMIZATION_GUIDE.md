@@ -1,6 +1,6 @@
 # Consumer Customization & Auto-Loading Guide (`CUSTOMIZATION_GUIDE.md`)
 
-**Version:** `0.7.1`  
+**Version:** `0.8.0`  
 
 ---
 
@@ -10,11 +10,11 @@ AI coding platforms do **not** read [`.aief/config.json`](../templates/project.f
 
 | Platform | Files Loaded Automatically on Startup | Composed From |
 | :--- | :--- | :--- |
-| **Google Antigravity** | `GEMINI.md`, `AGENTS.md`, `.agents/rules/framework-core.md`, `.agents/skills.json`, `.agents/skills/` | Framework core + `.aief/custom/` + `disabled.*` |
-| **Claude Code** | `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, `.claude/agents/`, `.claude/commands/`, `.claude/settings.json` | Framework core + `.aief/custom/` + `disabled.*` |
-| **GitHub Copilot** | `.github/copilot-instructions.md`, `.github/instructions/framework.instructions.md`, `AGENTS.md`, `.github/agents/` | Framework core + `.aief/custom/` + `disabled.*` |
-| **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/config.toml` | Framework core + `.aief/custom/` + `disabled.*` |
-| **Gemini CLI** | `GEMINI.md`, `AGENTS.md`, `.agents/skills/`, `.gemini/commands/workflow.toml`, `.gemini/settings.json` | Framework core + `.aief/custom/` + `disabled.*` |
+| **Google Antigravity** | `GEMINI.md`, `AGENTS.md`, `.agents/rules/framework-core.md`, `.agents/skills.json`, `.agents/skills/`, `.agents/hooks.json` | Framework core + `.aief/custom/` + `disabled.*` |
+| **Claude Code** | `CLAUDE.md`, `AGENTS.md`, `.claude/skills/`, `.claude/agents/`, `.claude/commands/`, `.claude/rules/`, `.claude/settings.json` | Framework core + `.aief/custom/` + `disabled.*` |
+| **GitHub Copilot** | `.github/copilot-instructions.md`, `.github/instructions/framework.instructions.md`, `AGENTS.md`, `.github/agents/`, `.github/hooks/` | Framework core + `.aief/custom/` + `disabled.*` |
+| **OpenAI Codex** | `AGENTS.md`, `.agents/skills/`, `.codex/config.toml`, `.codex/agents/`, `.codex/hooks.json` | Framework core + `.aief/custom/` + `disabled.*` |
+| **Gemini CLI** | `GEMINI.md`, `AGENTS.md`, `.agents/skills/`, `.gemini/commands/workflow.toml`, `.gemini/agents/`, `.gemini/settings.json` | Framework core + `.aief/custom/` + `disabled.*` |
 
 Instead of editing generated entry files in five places (which would freeze updates or drift between platforms), place every project customization inside **`.aief/custom/`** (auto-discovered dynamically with zero registry registration) and toggle settings inside **`.aief/config.json`**.  
 Then **`.aief/scripts/compose.py`** (`aief compose .`) acts as a zero-dependency local compiler inside your repository:
@@ -39,7 +39,7 @@ python /path/to/ai-engineering-framework/scripts/bootstrap.py /path/to/my-projec
 
 Defaults applied automatically when flags are omitted:
 - **Platforms:** all `5` (`antigravity`, `copilot`, `claude-code`, `codex`, `gemini-cli`).
-- **Skills:** `all` (`37/37` skills installed under `.aief/skills/` and projected; disable unwanted ones in `.aief/config.json`).
+- **Skills:** `auto`, the packs for the detected stack ([rules](./INSTALLATION.md#42-optional-skill-pack-filtering)); disable unwanted ones in `.aief/config.json`.
 - **Profile:** `standard`.
 - **Stacks (`auto`):** detects `dotnet` (`*.sln`/`*.csproj`/`*.fsproj`), `node-angular` (`angular.json`/`@angular/core`), `node-react` (`react`/`next`), `node-vue` (`vue`/`nuxt`), `node-web` (other `package.json`), `python` (`pyproject.toml`/`requirements.txt`/`setup.py`), `rust` (`Cargo.toml`), `go` (`go.mod`), and `java-kotlin` (`pom.xml`/`build.gradle*`) automatically.
 - **Brownfield Auto-Import:** if the repository has no `.aief/lock.json` yet and already contains pre-existing `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, or `.github/copilot-instructions.md` (without `AUTO-GENERATED`), `bootstrap.py` backs them up under `.aief/custom/imported/` and composes their rules inline into every platform entry point so nothing is lost. Existing host `skills/` and custom `.agents/rules/*.md` stay untouched.
@@ -103,7 +103,19 @@ python .aief/scripts/compose.py
 ```
 
 Result:
-- Your rules appear inline inside `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `.agents/rules/framework-core.md`, `.github/copilot-instructions.md`, and `.github/instructions/framework.instructions.md`.
+- Your rules appear inline in `AGENTS.md` and, with Claude Code, in `CLAUDE.md`. The entry files of the other platforms point to `AGENTS.md`.
+
+**Rules for some files only.** Add `paths` to a file in `.aief/custom/rules/` to keep it out of the instructions loaded at every session:
+
+```markdown
+---
+paths:
+  - "src/Api/**/*.cs"
+---
+- Every endpoint validates its input and returns RFC 9457 errors.
+```
+
+Claude Code loads it by itself when it works on a matching file (`.claude/rules/`). The other platforms get one line in `AGENTS.md` that says when to read it.
 
 ---
 
@@ -155,10 +167,13 @@ description: Authors and verifies reversible SQL schema migrations safely
 phases: [9]
 allowed_tools: [read_file, write_file, edit_file, run_command]
 required_skills: [tdd-cycle]
+on_demand_skills: [tool-design]
 ---
 
 Follow safe expand-and-contract zero-downtime migrations.
 ```
+
+When the file overrides an existing role, `required_skills` are read at every start (keep one or two) and `on_demand_skills` only when the task needs them.
 
 Tool mapping and projection behavior in `.aief/scripts/compose.py`:
 - Canonical `read_file`, `write_file`, `edit_file`, `run_command` are automatically translated to Claude Code tools (`Read, Glob, Grep`, `Write`, `Edit`, `Bash`) in `.claude/agents/db-migrator.md` and Copilot tools (`read`, `search`, `edit`, `terminal`) in `.github/agents/db-migrator.agent.md`.
@@ -186,8 +201,8 @@ Valid keys and behavior ([`core/schemas/framework-config.schema.json`](../core/s
 - **`disabled.skills`:** Removes listed framework/custom skills from `.agents/skills/`, `.claude/skills/`, and `AGENTS.md`, marking `"enabled": false` in `.aief/skills/registry.json`. Custom skill sources stay intact under `.aief/custom/skills/` and framework skills can be re-enabled offline from the `aief` bundle cache (`~/.cache/aief/`) by removing their name and running `python .aief/scripts/compose.py` (or `aief compose .`).
 - **`disabled.agents`:** Omits listed roles from `AGENTS.md` and prunes generated subagents (`.claude/agents/framework-code-reviewer.md`, `.claude/agents/<role>.md`, `.github/agents/<role>.agent.md`, etc.) while keeping `.aief/agents/<role>.md` intact on disk for offline re-enabling and intact `.aief/workflows/` links.
 - **`disabled.phases` (`1..15`):** Excludes those phases from inline stage runbook bullets and rules (disabling `2`/`3` omits Spec-First bullets; disabling `9` disables TDD rule injection; disabling `10` disables code-reviewer subagent generation).
-- **`disabled.gates` (`Gate-01a`, `Gate-01b`, `Gate-02`, `Gate-03`, `Gate-Sec`, `Gate-04`, `Gate-05`):** Omits specified human approval gates from inline gate lists.
-- **`disabled.mechanisms` (`"tdd"`, `"handoffs"`, `"graphify"`, `"code-review"`):** Disables core workflow behaviors cleanly (`qualityGates` booleans `requireTddRedGreen: false`, `requireIndependentCodeReview: false`, `requireGraphifyCheck: false` also toggle the matching mechanism if set to `false`).
+- **`disabled.gates` (`Gate-01a`, `Gate-01b`, `Gate-Design`, `Gate-02`, `Gate-03`, `Gate-Sec`, `Gate-04`, `Gate-05`):** Omits specified human approval gates from inline gate lists.
+- **`disabled.mechanisms` (`"tdd"`, `"handoffs"`, `"graphify"`, `"code-review"`, `"delegation"`, `"hooks"`):** Disables core workflow behaviors cleanly (`qualityGates` booleans `requireTddRedGreen: false`, `requireIndependentCodeReview: false`, `requireGraphifyCheck: false` also toggle the matching mechanism if set to `false`).
 
 ---
 
@@ -206,12 +221,12 @@ Configure `customizations` inside `.aief/config.json`:
 - **`promptInjectionMode`:**
   - `"inline"` *(default)*: embeds all non-empty overlay markdown blocks directly into platform entry files.
   - `"reference"`: keeps entry files minimal and lists paths (`Read .aief/custom/...`) instead of inlining content.
-- **`inlineMaxBytes` (`1024..65536`):** UTF-8 cap for inline overlay content; if exceeded, appends an explicit truncation note pointing agents to remaining files under `overlayDir`.
+- **`inlineMaxBytes` (`1024..65536`):** UTF-8 cap for inline overlay content; if exceeded, appends an explicit truncation note pointing agents to remaining files under `overlayDir`. With Codex enabled the space can be smaller: Codex cuts `AGENTS.md` at 32 KiB, so the composed file stays within it.
 
 ---
 
 ### Recipe 6 — Add Custom Slash Prompts Across Platforms (`.aief/custom/prompts/*.md`)
-Create `.aief/custom/prompts/api-audit.md` (single-segment slug, cannot override built-in `grill-me`, `validate-framework`, or `workflow`):
+Create `.aief/custom/prompts/api-audit.md` (single-segment slug, cannot override built-in `requirements-interview`, `validate-framework`, or `workflow`):
 
 ```markdown
 ---
@@ -233,18 +248,21 @@ Create `.aief/custom/mcp.json` using standard `"mcpServers"` format (`"disabled"
 {
   "mcpServers": {
     "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_PERSONAL_ACCESS_TOKEN}"
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/readonly",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_PERSONAL_ACCESS_TOKEN}"
       }
     }
   }
 }
 ```
 
+This is GitHub's official server in read-only mode; remove `/readonly` from the URL to allow writes. It replaces `@modelcontextprotocol/server-github`, which is no longer supported.
+
 Run `python .aief/scripts/compose.py`:
-- Generates `.mcp.json` (**Claude Code**), `.vscode/mcp.json` (**GitHub Copilot** `"servers"` schema), `[mcp_servers.*]` blocks inside `.codex/config.toml` (**Codex**), `"mcpServers"` inside `.gemini/settings.json` (**Gemini CLI**), and reference snippet `.aief/adapters/antigravity/mcp_config.json` (**Antigravity** manual host import).
+- Generates `.mcp.json` (**Claude Code**), `.vscode/mcp.json` (**GitHub Copilot** `"servers"` schema), `[mcp_servers.*]` blocks inside `.codex/config.toml` (**Codex**), `"mcpServers"` inside `.gemini/settings.json` (**Gemini CLI**), and `.agents/mcp_config.json` (**Antigravity**).
+- Writes `${VAR}` the way each platform expects: `${env:VAR}` for Copilot in VS Code, `bearer_token_env_var` / `env_vars` / `env_http_headers` for Codex (which does not expand `${VAR}`), unchanged elsewhere. Antigravity does not document `${VAR}`: check that the server connects there.
 - Rejects hardcoded tokens/keys fail-closed (`BootstrapSecurityError`), and deleting `.aief/custom/mcp.json` prunes/reverts generated MCP configs automatically.
 
 ---
@@ -262,4 +280,4 @@ Because entry files include the self-maintenance rule (`run python .aief/scripts
 
 1. **Path & Symlink Fail-Closed Guards:** `bootstrap.py`, `compose.py`, and `validate.py` reject `..` traversal, drive/absolute paths, Windows case-insensitive collisions (e.g., `my-skill` vs `My-Skill`), and symlinks or NTFS reparse points inside `overlayDir` or custom skills/agents.
 2. **Untracked Protection:** Keep customizations inside `.aief/custom/`; direct edits to generated root files are preserved (`skipped_modified`) on `--update` and skip future automatic framework rule updates on those files until reconciled.
-3. **Platform Coverage (`v0.7.1`):** Inline composition, schemas, custom prompts/MCP, isolated `.aief/` layout, interactive brownfield wizard, and native skill projections pass for all **5 platforms** (`90/90` automated checks). See [`adapters/compatibility-matrix.md`](../adapters/compatibility-matrix.md) for per-platform asset layouts and prerequisites.
+3. **Platform Coverage:** Inline composition, schemas, custom prompts/MCP, isolated `.aief/` layout, interactive brownfield wizard, and native skill projections are tested offline for all **5 platforms**. See [`adapters/compatibility-matrix.md`](../adapters/compatibility-matrix.md) for per-platform asset layouts and prerequisites.

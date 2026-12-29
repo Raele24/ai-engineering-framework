@@ -49,11 +49,13 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("target", nargs="?", default=".", help="Target repository directory (default: .)")
         p.add_argument("--platforms", type=str, default=None, help="Comma-separated platforms")
         p.add_argument("--profile", type=str, choices=["full", "standard", "hotfix"], default=None, help="Workflow profile")
-        p.add_argument("--optional-packs", type=str, default=None, help="Comma-separated optional skill packs")
+        p.add_argument("--language", type=str, default=None, help="Project languages, e.g. interface=it+en,code=en,docs=it")
+        p.add_argument("--optional-packs", type=str, default=None, help="Optional skill packs: auto (default, from the stack), all, none, or names; auto,<name> adds one")
         p.add_argument("--stacks", type=str, default=None, help="Stacks: auto, none, dotnet, node/angular, python")
         p.add_argument("--dry-run", action="store_true", help="Preview changes without modifying files")
         p.add_argument("-y", "--yes", action="store_true", help="Skip interactive setup prompts and accept defaults")
         p.add_argument("-i", "--interactive", action="store_true", help="Force interactive discovery and setup wizard")
+        p.add_argument("--merge-gitignore", action="store_true", help="Add missing recommended rules to an existing .gitignore")
         p.add_argument("--no-import", action="store_true", help="Skip auto-importing legacy root AI instructions on first init")
 
     p_compose = sub.add_parser("compose", help="Re-compose inline instructions, toggles, prompts, and MCPs")
@@ -87,6 +89,8 @@ def main(argv: List[str] | None = None) -> int:
             cmd_args.extend(["--platforms", args.platforms])
         if args.profile is not None:
             cmd_args.extend(["--profile", args.profile])
+        if args.language is not None:
+            cmd_args.extend(["--language", args.language])
         if args.optional_packs is not None:
             cmd_args.extend(["--optional-packs", args.optional_packs])
         if args.stacks is not None:
@@ -99,6 +103,8 @@ def main(argv: List[str] | None = None) -> int:
             cmd_args.append("--yes")
         if getattr(args, "interactive", False):
             cmd_args.append("--interactive")
+        if getattr(args, "merge_gitignore", False):
+            cmd_args.append("--merge-gitignore")
         if getattr(args, "no_import", False):
             cmd_args.append("--no-import")
         return _run_script(framework_root / "scripts" / "bootstrap.py", cmd_args)

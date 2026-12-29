@@ -51,8 +51,8 @@
       "hooks_support": {
         "state": "documentation_derived",
         "schema_family": "antigravity_lifecycle_hooks",
-        "target_file": "adapters/antigravity/hooks.json",
-        "notes": "Aligned in M9-03 with documented .agents/hooks.json contract (<hook-name>.Stop handler, enabled: false for opt-in safety); runtime hook execution unverified."
+        "target_file": ".agents/hooks.json",
+        "notes": "PreToolUse handler runs scripts/guard.py; decision allow/deny/ask on stdout with exit code 0. Runtime execution unverified."
       },
       "runtime_constraints": {
         "verified_facts": [
@@ -83,9 +83,11 @@
           "read_file": "read",
           "write_file": "edit",
           "edit_file": "edit",
-          "run_command": "terminal"
+          "run_command": "execute",
+          "search_web": "web",
+          "invoke_subagent": "agent"
         },
-        "notes": "Derived from VS Code custom agent (.agent.md) docs; M9-03 updated code-reviewer.agent.md to least-privilege read-only tools ['read', 'search']."
+        "notes": "Tool aliases from the GitHub custom agents reference (execute, read, edit, search, agent, web); unknown names are ignored by Copilot."
       },
       "agent_definition": {
         "state": "documentation_derived",
@@ -111,10 +113,10 @@
         "notes": "Static YAML frontmatter validated; subagent behavior unverified at runtime."
       },
       "hooks_support": {
-        "state": "unsupported",
-        "schema_family": "git_hooks_only",
-        "target_file": null,
-        "notes": "No Copilot-native lifecycle hook JSON contract; relies on Git pre-commit validation."
+        "state": "documentation_derived",
+        "schema_family": "copilot_hooks_json",
+        "target_file": ".github/hooks/aief-guard.json",
+        "notes": "preToolUse handler runs scripts/guard.py. Copilot also reads the hooks in .claude/settings.json. Runtime execution unverified."
       },
       "runtime_constraints": {
         "verified_facts": [
@@ -177,7 +179,7 @@
         "state": "documentation_derived",
         "schema_family": "claude_settings_hooks",
         "target_file": ".claude/settings.json",
-        "notes": "Claude settings.json permissions/hooks contract documented externally; runtime behavior unverified."
+        "notes": "PreToolUse handler in .claude/settings.json runs scripts/guard.py. Runtime behavior unverified."
       },
       "runtime_constraints": {
         "verified_facts": [
@@ -206,11 +208,11 @@
         "notes": "Codex CLI exposes runtime execution tools (functions.exec) rather than static per-agent tool frontmatter IDs."
       },
       "agent_definition": {
-        "state": "verified_runtime",
-        "format": "agents_md_routing",
-        "target_path": "AGENTS.md",
+        "state": "documentation_derived",
+        "format": "codex_agent_toml",
+        "target_path": ".codex/agents/<name>.toml",
         "unsupported_fields": [],
-        "notes": "No .codex/agents/*.md directory; M8-03B proved consumer AGENTS.md with role and 19-skill tables is auto-injected into prompt context."
+        "notes": "Standalone TOML with name, description, developer_instructions. Tools and sandbox are inherited from the session, so a role cannot be made read-only."
       },
       "instruction_entries": {
         "state": "verified_runtime",
@@ -228,10 +230,10 @@
         "notes": "collaboration.* runtime tools detected in prompt-input (M8-03B), but disk handoff execution blocked by Windows sandbox."
       },
       "hooks_support": {
-        "state": "unsupported",
-        "schema_family": "sandbox_policy_only",
-        "target_file": ".codex/config.toml",
-        "notes": "Uses TOML sandbox_mode and approval_policy rather than lifecycle hook scripts."
+        "state": "documentation_derived",
+        "schema_family": "codex_hooks_json",
+        "target_file": ".codex/hooks.json",
+        "notes": "PreToolUse handler runs scripts/guard.py --no-ask (Codex does not support 'ask'). The user must trust the hook with /hooks. Runtime execution unverified."
       },
       "runtime_constraints": {
         "verified_facts": [
@@ -259,16 +261,22 @@
         "notes": "M8-03A verified pre-auth gemini skills list scans ~/.agents/skills and skips untrusted workspace folders; trusted workspace discovery follows geminicli.com docs."
       },
       "tool_id_map": {
-        "state": "unknown",
-        "canonical_to_native": {},
-        "notes": "No per-agent tool frontmatter translation verified for Gemini CLI."
+        "state": "documentation_derived",
+        "canonical_to_native": {
+          "read_file": "read_file",
+          "write_file": "write_file",
+          "edit_file": "replace",
+          "run_command": "run_shell_command",
+          "search_web": "google_web_search"
+        },
+        "notes": "From the Gemini CLI tools reference."
       },
       "agent_definition": {
         "state": "documentation_derived",
-        "format": "toml_commands_only",
-        "target_path": ".gemini/commands/workflow.toml",
+        "format": "gemini_agent_md",
+        "target_path": ".gemini/agents/<name>.md",
         "unsupported_fields": [],
-        "notes": "Maps canonical workflow stages to single-session TOML commands per compatibility-matrix.md."
+        "notes": "Markdown with YAML frontmatter (name, description, tools). Subagents cannot start other subagents."
       },
       "instruction_entries": {
         "state": "verified_static",
@@ -277,7 +285,7 @@
           "AGENTS.md"
         ],
         "scoped_glob": null,
-        "notes": "adapters/gemini-cli/settings.json declares contextFileName [GEMINI.md, AGENTS.md] with top-level description removed in M9-03."
+        "notes": "adapters/gemini-cli/settings.json declares context.fileName [GEMINI.md, AGENTS.md] with top-level description removed in M9-03."
       },
       "workflow_commands": {
         "state": "verified_static",
@@ -287,10 +295,10 @@
         "notes": "GEM-W02 consumer docs/WORKFLOW.md reference fix deferred to M9-02."
       },
       "hooks_support": {
-        "state": "unknown",
+        "state": "documentation_derived",
         "schema_family": "gemini_settings_json",
         "target_file": ".gemini/settings.json",
-        "notes": "Runtime hook contract unverified due to post-auth account block."
+        "notes": "BeforeTool handler in .gemini/settings.json runs scripts/guard.py; only allow and deny are supported. Runtime execution unverified."
       },
       "runtime_constraints": {
         "verified_facts": [

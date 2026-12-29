@@ -1,26 +1,6 @@
 ---
 name: dotnet-backend-patterns
-description: "Master C#/.NET backend development patterns for building APIs, MCP servers, and enterprise applications. Covers async/await, dependency injection, Entity Framework Core, Dapper, configuration, caching, and xUnit testing."
-version: "1.0.0"
-source: "https://github.com/wshobson/agents"
-license: "MIT"
-category: "backend-engineering"
-tier: "optional-backend"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [read_file, write_file, edit_file]
-dependencies: []
-security_scope: "workspace-write"
----
-
-## Framework Provenance, Activation & Security
-
-- **Upstream Source:** `https://github.com/wshobson/agents` (`MIT` License)
-- **Original File Preserved:** [`UPSTREAM_SKILL.md`](./UPSTREAM_SKILL.md)
-- **Category / Tier:** `backend-engineering` / `optional-backend` (Priority: `P1`)
-- **Activation Conditions:** Workflow Phases `[5, 9, 10]` (Progressive disclosure: loads on demand when relevant; `default_enabled: false`).
-- **Security Scope:** `workspace-write`
-- **Adaptation Note:** Standardized frontmatter and preserved bundled `assets/` and `references/`. Original preserved in `UPSTREAM_SKILL.md`.
-
+description: Master C#/.NET backend development patterns for building robust APIs, MCP servers, and enterprise applications. Covers async/await, dependency injection, Entity Framework Core, Dapper, configuration, caching, and testing with xUnit. Use when developing .NET backends, reviewing C# code, or designing API architectures.
 ---
 
 # .NET Backend Development Patterns

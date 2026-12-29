@@ -1,6 +1,6 @@
 ---
 name: tdd-cycle
-description: "Enforces strict Red-Green-Refactor Test-Driven Development during Phase 9 implementation with specification traceability and circuit-breaker recovery."
+description: "Red-Green-Refactor development for logic, contracts, and bug fixes during Phase 9, with specification traceability and circuit-breaker recovery."
 version: "1.0.0"
 source: "first-party"
 license: "Apache-2.0"
@@ -15,7 +15,11 @@ security_scope: "workspace-write"
 # TDD Cycle — Red-Green-Refactor Protocol
 
 ## 1. Purpose
-Guarantee that every line of production code in **Phase 9** is justified by an automated test mapped to an approved acceptance criterion (`AC-xx` in `docs/specs/03-specification.md`).
+Prove the logic, contracts, and bug fixes written in **Phase 9** with a small number of tests mapped to an approved acceptance criterion (`AC-xx` in `docs/specs/03-specification.md`).
+
+**In scope:** business logic, interface logic (URL and state handling, saved data, validation), contracts between modules, every fixed bug (one regression test).
+**Out of scope:** layout, style, markup, static text, library behavior. Check visual results in the browser.
+**Fewer files:** extend the test file of the module you are changing; create a new one only if there is none.
 
 ## 2. Execution Protocol
 

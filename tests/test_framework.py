@@ -25,6 +25,7 @@ if str(SCRIPTS_DIR) not in sys.path:
 
 import bootstrap  # noqa: E402
 import sync_adapters  # noqa: E402
+import compose  # noqa: E402
 import validate  # noqa: E402
 
 
@@ -41,7 +42,7 @@ class TestAIEngineeringFramework(unittest.TestCase):
             "---\n"
             "# Body\n"
         )
-        parsed = sync_adapters.parse_simple_frontmatter(sample)
+        parsed, _ = compose.parse_simple_frontmatter(sample)
         self.assertEqual(parsed["name"], "sample-role")
         self.assertEqual(parsed["title"], "Sample Role")
         self.assertEqual(parsed["phases"], [1, 2, 3])
@@ -68,7 +69,7 @@ class TestAIEngineeringFramework(unittest.TestCase):
         ]:
             self.assertIn(expected_role, agent_names, f"Missing canonical agent '{expected_role}'")
         skills = registry.get("skills", [])
-        self.assertEqual(len(skills), 39, "Expected 39 curated skills in skills/registry.json")
+        self.assertEqual(len(skills), 41, "Expected 41 curated skills in skills/registry.json")
 
         skill_names = {s["name"] for s in skills}
         for must_have in [

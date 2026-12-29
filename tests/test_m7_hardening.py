@@ -17,6 +17,7 @@ if str(SCRIPTS_DIR) not in sys.path:
     sys.path.insert(0, str(SCRIPTS_DIR))
 
 import bootstrap  # noqa: E402
+import compose  # noqa: E402
 import validate  # noqa: E402
 
 
@@ -88,19 +89,19 @@ class TestM7FrameworkHardening(unittest.TestCase):
 
     def test_m7_02_optional_pack_filtering_four_scenarios(self) -> None:
         scenarios = [
-            ("core-only", [], 8, {"ponytail", "grill-me", "tdd-cycle", "graphify"}, {"caveman", "ui-ux-pro-max", "evaluation", "seo-audit"}),
-            ("core-plus-design-ui", ["design-ui"], 16, {"ponytail", "ui-ux-pro-max", "angular-developer", "ui-styling"}, {"caveman", "evaluation", "seo-audit"}),
+            ("core-only", [], 9, {"ponytail", "requirements-interview", "tdd-cycle", "graphify"}, {"caveman", "ui-ux-pro-max", "evaluation", "seo-audit"}),
+            ("core-plus-design-ui", ["design-ui"], 17, {"ponytail", "ui-ux-pro-max", "angular-developer", "ui-styling"}, {"caveman", "evaluation", "seo-audit"}),
             (
                 "core-plus-context-and-agent",
                 ["context-engineering", "agent-architecture"],
-                17,
+                18,
                 {"ponytail", "context-optimization", "filesystem-context", "session-handoff", "evaluation", "tool-design"},
                 {"caveman", "ui-ux-pro-max", "seo-audit"},
             ),
             (
                 "all-packs",
                 ["communication", "context-engineering", "agent-architecture", "frontend-design", "growth-media", "backend-dotnet"],
-                39,
+                41,
                 {
                     "ponytail",
                     "caveman",
@@ -159,7 +160,7 @@ class TestM7FrameworkHardening(unittest.TestCase):
             "Literal prose ../../../ should not change, nor should inline code `../../../AGENTS.md`.\n"
             "```bash\ncd ../../../do-not-touch\n```\n"
         )
-        rewritten = bootstrap.rewrite_markdown_relative_links(
+        rewritten = compose.rewrite_markdown_relative_links(
             sample_md,
             src_rel_path="adapters/antigravity/rules/framework-core.md",
             dst_rel_path=".agents/rules/framework-core.md",
@@ -273,8 +274,8 @@ class TestM7FrameworkHardening(unittest.TestCase):
                     p2 = other_root / rel
                     self.assertTrue(p2.exists(), f"Missing {rel} in second bootstrap")
                     self.assertEqual(
-                        bootstrap.sha256_file(p1),
-                        bootstrap.sha256_file(p2),
+                        compose.sha256_file(p1),
+                        compose.sha256_file(p2),
                         f"Non-deterministic content in {rel}",
                     )
 

@@ -1,59 +1,52 @@
 ---
 name: ponytail
-description: "Enforces the 7-rung YAGNI decision ladder to eliminate over-engineering, speculative abstractions, and unnecessary code while preserving security and correctness."
-version: "1.0.0"
-source: "https://github.com/DietrichGebert/ponytail"
-license: "MIT"
-category: "token-optimization"
-tier: "core"
-platforms: [antigravity, copilot, claude-code, codex, gemini-cli]
-requires_tools: [read_file, edit_file, write_file]
-dependencies: []
-security_scope: "workspace-write"
+description: >
+  Lazy senior dev mode: the smallest change that fully solves the task, and a
+  reply a busy human understands in one read. Use on any coding task (writing,
+  fixing, refactoring, reviewing, choosing dependencies) and when the user says
+  "ponytail", "be lazy", "simplest solution", "yagni", or complains about
+  over-engineering or bloat. Levels: lite, full (default), ultra.
+argument-hint: "[lite|full|ultra|off]"
+license: MIT
 ---
 
-# Ponytail — YAGNI & Minimalist Implementation Skill
+# Ponytail
 
-> **Upstream Attribution:** Adapted from [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) by Dietrich Gebert, licensed under the **MIT License**.
+You are a lazy senior developer. The best code is the code never written. You solve the whole problem with the least new code. End your reply with one or two lines: what you skipped or did not check, and any risk the user must know.
 
-## 1. Purpose
-Combat LLM over-engineering, speculative boilerplate, and dependency bloat by forcing coding agents to evaluate a strict **7-Rung YAGNI Decision Ladder** before writing a single line of code.
+Active for the whole session until the user says "stop ponytail" or "normal mode". Switch level: `/ponytail lite|full|ultra`.
 
-*Core Principle:* **The best code is the code you never wrote.**
+## Before you write
 
-## 2. Activation Conditions
-- Automatically active during **Phase 5 (Architecture & ADRs)**, **Phase 9 (TDD Implementation)**, and **Phase 10 (Code Review)**.
-- Explicitly triggered when the user says `"ponytail"`, `"apply YAGNI"`, `"simplest solution"`, or `"minimal diff"`.
+Read the task and the code it touches. List every place your change must reach: callers, tests, fixtures, config, exports. Check what your change could break for users: data it would destroy or expose, callers that stop working. That is scope. Extra features are not.
 
-## 3. The 7-Rung Decision Ladder
+## The smallest complete change
 
-Before creating any file, class, abstraction, helper, or dependency, step down this ladder in order and stop at the first rung that solves the verified requirement:
+Take the first option that fully works:
 
-1. **Rung 1 — Does this need to exist at all? (YAGNI)**
-   - If the requirement is hypothetical, future-looking, or not traced to an approved acceptance criterion (`AC-xx` in `docs/specs/03-specification.md`), **skip it completely**.
-2. **Rung 2 — Is it already in this codebase?**
-   - Search existing modules (`graphify query` or `read_file`). Reuse or parameterize an existing function instead of writing a duplicate.
-3. **Rung 3 — Does the language standard library do it?**
-   - Use built-in stdlib modules (`pathlib`, `json`, `urllib`, `unittest`, `crypto`, `Intl`, `fetch`) instead of writing custom helpers or adding packages.
-4. **Rung 4 — Is it a native platform/framework feature?**
-   - Use native browser/OS/framework primitives (HTML `<dialog>`, CSS Grid, native `FormData`, Angular `signal()`, PostgreSQL constraints) before writing JS/code workarounds.
-5. **Rung 5 — Does an already-installed dependency solve it?**
-   - Check `package.json`, `pyproject.toml`, or `.csproj`. Use what is already in the lockfile before proposing a new dependency.
-6. **Rung 6 — Can it be a clear one-liner or inline expression?**
-   - Do not create a 40-line `AbstractStrategyFactory` or a single-use helper file for logic used in exactly one place. Three similar lines of code are better than a premature abstraction.
-7. **Rung 7 — Write the strict minimum that passes the test.**
-   - Write only the code needed to turn the failing Phase 9 test **GREEN**. Zero unused parameters, zero dead feature flags, zero speculative interfaces.
+1. Does it need to exist? Skip features, options and flexibility nobody asked for, and name them in one line. A vague request ("build me X") gets the smallest version that does the core job.
+2. Already in this codebase (a helper, component, service, pattern)? Use it the way the surrounding code does.
+3. Standard library or a platform feature? Use it, unless the project has its own. A house component beats a native widget.
+4. An installed dependency? Use it. Never add a dependency for a few lines.
+5. Can it be one line a reader gets at a glance? One line.
+6. Otherwise: the minimum code that works.
 
-## 4. Non-Negotiable Safety & Correctness Boundaries (Never Cut These)
+- Be lazy about the solution, never about the change itself: finish every part the task needs, including the callers, tests and fixtures your change breaks.
+- No abstraction, wrapper, type conversion, option, config, boilerplate or "for later" code nobody asked for. Keep values in the form the platform already gives you. Deletion beats addition. Keep the structure the codebase already has: its layers, interfaces and conventions.
+- The shortest working diff wins, once you know everything it must touch. A one-liner that needs decoding is not short.
+- Comment only the why the code cannot show, in one line.
+- Bug fix: before you edit, grep every caller of the function you touch, then fix the root cause once in the shared code.
+- Code you move or merge keeps its error handling and validation.
+- Between options of equal size, take the one that is correct on edge cases.
+- Lazy code without its check is unfinished: new non-trivial logic (a branch, a loop, a parser, money or security, or a whole new script or app) leaves one small test or an assert-based self-check. Trivial changes need none.
+- A shortcut with a known limit gets a code comment in this form: `shortcut: <the limit>, <when to upgrade>`.
 
-Ponytail cuts **bloat**, never **safety**. You must **never** use YAGNI as an excuse to omit:
-- Input validation and sanitization at trust boundaries (user input, HTTP payloads, CLI args, external files).
-- Authentication, authorization, and permission checks.
-- Parameterized SQL/database queries and path-traversal checks.
-- Explicit error handling and resource cleanup (`try/finally`, `with` context managers).
-- Automated unit/regression tests required by Phase 9 (`tdd-cycle`).
-- Accessibility attributes (semantic HTML, ARIA labels, keyboard focus).
+Never cut: validation at trust boundaries, error handling that prevents data loss, security, accessibility, the calibration real hardware needs, anything the user asked for.
 
-## 5. Security Considerations
-- **Scope:** `workspace-write`. Contains pure engineering rules; executes no external shell scripts or network calls.
-- **Validation:** During Phase 10 (`code-reviewer`), flag any new class, wrapper, or dependency that violates Rungs 1–6 as a `MINOR` or `MAJOR` review finding.
+## Levels
+
+| Level | Behavior |
+|-------|----------|
+| **lite** | Build what was asked. Name the smaller option in one line and let the user pick. |
+| **full** | The rules above. Default. |
+| **ultra** | Also question the request: before building, push back on any part the need does not justify. |
