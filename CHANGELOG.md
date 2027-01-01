@@ -7,20 +7,24 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ## [0.8.1] - 2027-01-01
 
-**Clearer rules for reviews and final checks.** Version 0.8.1 says exactly when a change needs a review, what the reviewer looks at, and when to stop. It does not make everyday tasks faster than 0.8.0: that gain was already there.
+**A shorter final phase on large, delicate changes.** When a change touched stored data, 0.8.0 could review, fix, and review again until the last rare case. Version 0.8.1 reviews once, in full, while the agent checks the app in the browser, then fixes what matters in one round. Small changes and simple features take about as long as with 0.8.0.
 
-### Measured on a real project
+### Measured on real projects
 
-The same requests on the same Angular app, in real Claude Code sessions:
+The same requests from the same starting code, in real Claude Code sessions:
 
-| Task | 0.7.3 | 0.8.0 | 0.8.1 |
+| Task | 0.8.0 | 0.8.1 | Difference |
 | :--- | ---: | ---: | ---: |
-| Two new animations, time | 22.3 min | 6.6 min | 5.1 min |
-| Two new animations, usage | 1,370,000 | 725,000 | 719,000 |
-| One-value change, time | not measured | 1.3 min | 1.4 min |
-| One-value change, usage | not measured | 165,000 | 174,000 |
+| Large change with a database migration, time | 21.6 min | 13.3 min | **-38%** |
+| of which after the code worked | 14 min | 5.5 min | **-61%** |
+| same task, usage | 2,472,000 | 1,841,000 | **-26%** |
+| Feature without risk areas, time | 6.6 min | 5.1 min | within normal variation |
+| same task, usage | 725,000 | 719,000 | same |
+| One-value change, time | 1.3 min | 1.4 min | same |
 
-Every version delivered the requested behavior with all tests passing. The differences between 0.8.0 and 0.8.1 are within what changes from one run to the next. Usage is tokens weighted by cost, with one run per case: a tendency, not a guarantee. About 6 of the 22 minutes on 0.7.3 were a validation that hung, fixed in 0.8.0. Changes that save new data, where the rules differ most, were not measured.
+The large change adds a bank to the imports of a personal finance app. In 0.8.1 the single review found five serious problems, all fixed. We then ran 14 import sequences on both results: every sequence using one file format gave the right balance and movements in both versions. Mixing the bank's two formats, with equal amounts a few days apart, failed in 3 cases with 0.8.1 and in 2 with 0.8.0, which also warned in one of them: the extra reviews did buy some precision on rare cases. To keep them, ask for a second review or use the `full` profile.
+
+Usage is tokens weighted by cost, with one run per case: a tendency, not a guarantee. Changes that only save new data, where the rules also differ, were not measured.
 
 ### What changes
 
