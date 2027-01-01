@@ -7,20 +7,20 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ## [0.8.1] - 2027-01-01
 
-**Less time checking, same care.** On everyday tasks, reviews and tests could take longer than writing the code. Version 0.8.1 matches the checks to the size and risk of the change, and keeps the review a real one.
+**Clearer rules for reviews and final checks.** Version 0.8.1 says exactly when a change needs a review, what the reviewer looks at, and when to stop. It does not make everyday tasks faster than 0.8.0: that gain was already there.
 
 ### Measured on a real project
 
-The same request on the same Angular app, two new animations with their logic, tests, and documents, in real Claude Code sessions:
+The same requests on the same Angular app, in real Claude Code sessions:
 
-| | 0.7.3 | 0.8.1 | Difference |
+| Task | 0.7.3 | 0.8.0 | 0.8.1 |
 | :--- | ---: | ---: | ---: |
-| Total time | 22.3 min | 5.1 min | **-77%** |
-| Usage | 1,370,000 | 719,000 | **-48%** |
+| Two new animations, time | 22.3 min | 6.6 min | 5.1 min |
+| Two new animations, usage | 1,370,000 | 725,000 | 719,000 |
+| One-value change, time | not measured | 1.3 min | 1.4 min |
+| One-value change, usage | not measured | 165,000 | 174,000 |
 
-Both versions delivered the requested behavior with all tests passing, and the 0.8.1 review found a missing test that was added before the end. A one-line behavior change took 1.4 minutes.
-
-Usage is tokens weighted by cost, with one run per version: a tendency, not a guarantee. Part of the gain was already in 0.8.0, which removed the separate QA step and fixed a validation that hung for about 6 minutes here. The same task was not measured on 0.8.0.
+Every version delivered the requested behavior with all tests passing. The differences between 0.8.0 and 0.8.1 are within what changes from one run to the next. Usage is tokens weighted by cost, with one run per case: a tendency, not a guarantee. About 6 of the 22 minutes on 0.7.3 were a validation that hung, fixed in 0.8.0. Changes that save new data, where the rules differ most, were not measured.
 
 ### What changes
 
