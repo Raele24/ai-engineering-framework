@@ -1,7 +1,7 @@
 # Canonical Software Development Workflow (`WORKFLOW.md`)
 
 **Status:** Canonical Source of Truth  
-**Version:** `0.8.0`  
+**Version:** `0.8.1`  
 **Applies To:** All supported AI coding agents and platform adapters  
 
 ---

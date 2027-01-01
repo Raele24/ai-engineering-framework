@@ -1,6 +1,6 @@
 # Consumer Customization & Auto-Loading Guide (`CUSTOMIZATION_GUIDE.md`)
 
-**Version:** `0.8.0`  
+**Version:** `0.8.1`  
 
 ---
 

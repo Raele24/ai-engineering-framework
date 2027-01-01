@@ -1,6 +1,6 @@
 # Installation & Update Guide (`INSTALLATION.md`)
 
-**Version:** `0.8.0`  
+**Version:** `0.8.1`  
 
 ---
 
@@ -44,7 +44,7 @@ uvx --from ai-engineering-framework aief init . # Zero-install run
 
 # Fallback from GitHub main or specific release tag:
 # pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git
-# pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git@v0.8.0
+# pipx install --force git+https://github.com/Raele24/ai-engineering-framework.git@v0.8.1
 
 aief init .                  # Interactive wizard on TTY (or --yes / non-TTY for zero-flag defaults)
 aief init . --yes --no-import # Non-interactive bootstrap without legacy instruction auto-import

@@ -1,6 +1,6 @@
 # Configuration Reference (`CONFIGURATION.md`)
 
-**Version:** `0.8.0`  
+**Version:** `0.8.1`  
 
 ---
 
@@ -18,7 +18,7 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
 ```json
 {
   "$schema": "./core/schemas/framework-config.schema.json",
-  "frameworkVersion": "0.8.0",
+  "frameworkVersion": "0.8.1",
   "projectName": "my-software-project",
   "workflowProfile": "standard",
   "language": { "interface": ["it"], "code": "en", "docs": "it" },
@@ -91,7 +91,7 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
 
 | Field | Type | Default | Description |
 | :--- | :--- | :--- | :--- |
-| `frameworkVersion` | `string` | `"0.8.0"` | SemVer version of the installed AI Engineering Framework |
+| `frameworkVersion` | `string` | `"0.8.1"` | SemVer version of the installed AI Engineering Framework |
 | `projectName` | `string` | Folder name | Identifier used in handoff manifests and reports |
 | `workflowProfile` | `"full"` \| `"standard"` \| `"hotfix"` | `"standard"` | How much process a task gets ([`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md)). Change it with `aief update . --profile <name>`, or edit it and run `aief compose .` |
 | `language` | `object` | Not set | `interface` (list of codes, main one first; more than one installs the `multilingual-ui` skill), `code`, `docs`. Until it is set, agents ask before the first change |

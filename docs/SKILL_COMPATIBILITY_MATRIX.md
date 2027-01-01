@@ -1,6 +1,6 @@
 # Skills Catalog, Installation & Compatibility Matrix (`SKILL_COMPATIBILITY_MATRIX.md`)
 
-**Version:** `0.8.0`
+**Version:** `0.8.1`
 
 ---
 

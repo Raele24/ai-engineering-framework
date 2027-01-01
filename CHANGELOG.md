@@ -5,14 +5,35 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ---
 
-## [Unreleased]
+## [0.8.1] - 2027-01-01
 
-- **Process by size.** In `standard`, a small change skips the spec, and has no reviewer outside the risk areas. Larger changes get one quick review; only larger changes in a risk area get a deep one.
-- **A clearer review.** The reviewer receives the user's request and checks that the change does what was asked, is correct, breaks nothing else, is secure, simple, and consistent with the project. Problems are fixed in one round.
+**Less time checking, same care.** On everyday tasks, reviews and tests could take longer than writing the code. Version 0.8.1 matches the checks to the size and risk of the change, and keeps the review a real one.
+
+### Measured on a real project
+
+The same request on the same Angular app, two new animations with their logic, tests, and documents, in real Claude Code sessions:
+
+| | 0.7.3 | 0.8.1 | Difference |
+| :--- | ---: | ---: | ---: |
+| Total time | 22.3 min | 5.1 min | **-77%** |
+| Usage | 1,370,000 | 719,000 | **-48%** |
+
+Both versions delivered the requested behavior with all tests passing, and the 0.8.1 review found a missing test that was added before the end. A one-line behavior change took 1.4 minutes.
+
+Usage is tokens weighted by cost, with one run per version: a tendency, not a guarantee. Part of the gain was already in 0.8.0, which removed the separate QA step and fixed a validation that hung for about 6 minutes here. The same task was not measured on 0.8.0.
+
+### What changes
+
+- **Process by size.** In `standard`, a small change skips the spec, and has no reviewer outside the risk areas. Larger changes get one quick review; only larger changes in a risk area get a deep one. Two behaviors are never a small change, even in a few lines.
+- **A clearer review.** The reviewer receives the user's request and checks that the change does what was asked, is correct, breaks nothing else, is secure, simple, and consistent with the project. Problems are fixed in one round. If there was no review, the agent says why.
 - **Consistent at any size.** Even the smallest change follows `DESIGN.md` or the existing look, the ADRs, and the code conventions. The agent asks before departing from them.
 - **Less waiting.** The review runs during the browser check. The full suite, build, and validation run once, at the end. A check that hangs is stopped and reported.
 - **No duplicate checks.** Outside `full`, the review also covers security: `security-engineer` no longer runs on top of it.
 - **Narrower risk areas.** Saving new data is no longer one by itself; migrating or deleting stored data is.
+
+### How to update
+
+Run `pipx upgrade ai-engineering-framework`, then `aief update .` in each project, and restart your tools: open sessions keep using the old instructions. Your customizations are kept. To keep the complete process, with separate QA and security, use the `full` profile.
 
 ---
 

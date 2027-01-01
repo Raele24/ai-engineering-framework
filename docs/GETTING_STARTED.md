@@ -1,6 +1,6 @@
 # Getting Started & Consumer Usage (`GETTING_STARTED.md`)
 
-**Version:** `0.8.0`
+**Version:** `0.8.1`
 
 End-to-end guide for installing **AI Engineering Framework** into a project and operating it day-to-day.
 
