@@ -10,24 +10,23 @@
 
 ## Step 1: Phase 10 — Independent Code Review (`code-reviewer`)
 
-- **Required Inputs:** `.framework-state/review/changes.diff` and, for a deep review, the approved specification (`docs/specs/03-specification.md`), architecture decisions (`docs/adr/ADR-*.md`), and [`quality/code-review-rubric.md`](../quality/code-review-rubric.md).
+- **Required Inputs:** the user's request, `.framework-state/review/changes.diff`, [`quality/code-review-rubric.md`](../quality/code-review-rubric.md), and what the change touches among the acceptance criteria (`AC-01..N`), the ADRs, and `DESIGN.md`.
 - **Execution Rules:**
-  0. **When:** `hotfix`: only for a change in a risk area. `standard`: once, when the work is finished. `full`: once per milestone. The reviewer is always a read-only subagent or a fresh session, never the author of the code.
+  0. **When, how deep, and what follows:** section 2 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md). The reviewer is always a read-only subagent or a fresh session, never the author of the code.
   1. The calling agent runs `python scripts/review_diff.py` (add `--base <main branch>` for work already committed on a branch) and passes the file it writes to the reviewer, which has no shell or write access.
-  2. Tell the reviewer which depth to use (quick or deep, section 2 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md)). It checks the diff against the rubric, the acceptance criteria involved (`AC-01..N`), and `skills/core/anti-slop/SKILL.md` (flagging prose filler AND unrequested UI slop such as gratuitous status banners, obvious subtitles, or template helper boxes).
-  3. For a deep review, if `graphify` is installed, the calling agent runs `graphify update .` before the review so the reviewer can check module dependencies and architectural drift.
-  4. The reviewer returns findings classified by severity (`BLOCKER`, `MAJOR`, `MINOR`, `NIT`) with exact `file:line` references.
+  2. Tell the reviewer which depth to use (quick or deep) and what the user asked for. It checks the diff against the rubric.
+  3. For a deep review, if `graphify` is installed, the calling agent runs `graphify update .`, queries the modules involved, and gives the answer to the reviewer, which cannot run it.
+  4. The reviewer returns findings classified by severity (`BLOCKER`, `MAJOR`, `MINOR`) with exact `file:line` references.
 - **Expected Outputs & Gate Behavior:**
   - The calling agent reports the verdict to the user. In `full`, it also writes `.framework-state/10-review-report.md` and the handoff packet (`python scripts/handoff.py`).
-  - Fix `BLOCKER` and `MAJOR` findings and confirm with the tests. Review again only if one of them was in a risk area.
 
 ---
 
 ## Step 2: Phase 11 — Automated Testing & Live Readiness (`qa-engineer`)
 
-- **By profile:** in `hotfix` and `standard`, the main agent runs the existing suites and, for UI, checks the changed screens in the browser, against `DESIGN.md` when it exists, before Step 1. A separate `qa-engineer` runs only in `full`, on the main user journeys.
+- **By profile:** in `hotfix` and `standard`, for UI the main agent checks the changed screens in the browser, against `DESIGN.md` when it exists, while the review runs, then does the final checks (section 3 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md)). A separate `qa-engineer` runs only in `full`, on the main user journeys.
 
-- **Required Inputs:** Passed Phase 10 review handoff, Phase 9 implementation & test suites, and application configuration (`angular.json`, `package.json`, or API launch settings) defining local endpoints.
+- **Required Inputs:** Phase 10 findings fixed (`full`), Phase 9 implementation & test suites, and application configuration (`angular.json`, `package.json`, or API launch settings) defining local endpoints.
 - **Execution Rules:**
   1. Execute full unit, integration, and regression suites (for example `python -m unittest discover -s tests -v`, `dotnet test`, or `npm test -- --watch=false`).
   2. **Windows PowerShell 5.1 Compatibility Rules:**
@@ -55,7 +54,7 @@
 
 ## Step 3: Phase 12 — Security Validation (`security-engineer`)
 
-- **By profile:** `python scripts/validate.py` (secret scan) always runs. A separate `security-engineer` runs in `full`, or when the change touches authentication, payments, or secrets.
+- **By profile:** `python scripts/validate.py` (secret scan) always runs. In `hotfix` and `standard` the review covers the security of the change. A separate `security-engineer` runs only in `full`, or when the user asks.
 
 - **Required Inputs:** Repository tree, Phase 11 test report, dependency manifests, and [`security/pre-commit-secrets.md`](../security/pre-commit-secrets.md).
 - **Execution Rules:**

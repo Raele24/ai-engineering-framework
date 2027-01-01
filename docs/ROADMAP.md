@@ -1,6 +1,6 @@
 # Project Roadmap (`ROADMAP.md`)
 
-**Version:** `0.8.0`  
+**Version:** `0.8.1`  
 
 ---
 
@@ -57,6 +57,7 @@ flowchart LR
 - Visual Spike, `Gate-Design`, and `DESIGN.md` for new or redesigned UI; project language asked once and respected everywhere.
 - Native subagents on Codex and Gemini CLI, and one command guard for all 5 platforms.
 - Required reading of the 13 roles down from about 127,600 to 18,700 tokens ([measurements](./TOKEN_OPTIMIZATION.md#5-measurements-for-080)). Full list in the [`CHANGELOG`](../CHANGELOG.md).
+- **`v0.8.1`:** Reviews and final checks sized to the change and its risk.
 
 ### Later — Ecosystem Distribution *(Planned)*
 - Thin `npx` / `dotnet tool` wrappers above the canonical Python engine.

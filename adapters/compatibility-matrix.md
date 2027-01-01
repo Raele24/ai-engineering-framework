@@ -1,6 +1,6 @@
 # Platform Compatibility Matrix (`compatibility-matrix.md`)
 
-**Version:** `0.8.0`  
+**Version:** `0.8.1`  
 **Source of Truth:** Canonical rules in `core/rules/`, roles in `agents/`, skills in `skills/`, [`scripts/compose.py`](../scripts/compose.py), and [`core/platform-capabilities.json`](../core/platform-capabilities.json)  
 
 ---

@@ -16,7 +16,7 @@ approval_gates: [Gate-03, Gate-05]
 ## 1. Responsibilities
 - Sequence project milestones, dependencies, risk mitigations, and Category A/B/C task matrices (`Phase 6`).
 - Decompose work into atomic, non-overlapping TDD tasks with explicit file ownership (`Phase 7`).
-- Decide between one session (default) and isolated subagents, using `core/rules/workflow-profiles.md` section 3 (`Phase 8`).
+- Decide between one session (default) and isolated subagents, using `core/rules/workflow-profiles.md` section 4 (`Phase 8`).
 - Maintain `.framework-state/manifest.json` and lead post-delivery retrospectives (`Phase 15`).
 
 ## 2. Allowed Activities

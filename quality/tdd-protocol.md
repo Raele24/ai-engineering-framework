@@ -26,10 +26,10 @@
    - Execute the test runner and observe the test fail.
 2. **GREEN — Minimal Implementation:**
    - Write only the production code required to satisfy the failing test.
-   - Re-run the test suite and verify the test passes.
+   - Re-run the tests of that module and verify they pass.
 3. **REFACTOR — Structural Cleanliness:**
    - Eliminate code duplication, extract clear helper functions, verify strict type annotations, and run linters.
-   - Re-run the full test suite to verify zero regressions.
+   - Re-run the tests of that module.
 
 ---
 

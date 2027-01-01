@@ -1,7 +1,7 @@
 # AI Engineering Framework
 
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](./LICENSE)
-[![Version](https://img.shields.io/badge/version-0.8.0-success.svg)](./docs/CONTRIBUTING.md#3-semantic-versioning-semver-200--stability)
+[![Version](https://img.shields.io/badge/version-0.8.1-success.svg)](./docs/CONTRIBUTING.md#3-semantic-versioning-semver-200--stability)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./docs/CONTRIBUTING.md)
 
 **A vendor-neutral engineering workflow, role system, and skill library for AI coding agents.**

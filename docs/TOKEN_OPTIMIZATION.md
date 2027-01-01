@@ -1,7 +1,7 @@
 # Token Efficiency & Context Optimization Guide (`TOKEN_OPTIMIZATION.md`)
 
 **Project:** AI Engineering Framework (`ai-engineering-framework`)  
-**Version:** `0.8.0`  
+**Version:** `0.8.1`  
 **Date:** `2026-12-29`  
 Section 5 has the measurements for `0.8.0`. Sections 3 and 4 are historical: they were taken on the 30 skills of `v0.2.0`.
 

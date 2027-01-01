@@ -31,11 +31,11 @@ Prove the logic, contracts, and bug fixes written in **Phase 9** with a small nu
 ### Step 2: GREEN (Make the Test Pass Minimalistically)
 1. Write the minimum production code necessary to make the failing test pass.
 2. Do not add speculative abstractions or unrequested features.
-3. Run the test suite and confirm the new test and all existing tests pass.
+3. Run the tests of that module and confirm the new and existing ones pass.
 
 ### Step 3: REFACTOR (Clean Up Safely)
 1. Remove duplication, improve naming, enforce strict typing, and satisfy linter rules.
-2. Re-run the full test suite to verify zero regressions.
+2. Re-run the tests of that module. Run the full suite once, when the work is finished.
 
 ## 3. Circuit-Breaker Rule
 If 3 consecutive attempts fail to turn a RED test GREEN:

@@ -21,7 +21,7 @@
 4. Ensure parallel tasks have strictly disjoint `target_files`.
 
 ## Step 3: Phase 8 — Agent Assignment & Delegation
-1. Decide whether to delegate with section 3 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md). If not, implement the tasks in order in this session and skip this step.
+1. Decide whether to delegate with section 4 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md). If not, implement the tasks in order in this session and skip this step.
 2. Write `.framework-state/08-assignments.json` assigning each task to its specialist role (`backend-engineer`, `frontend-engineer`, `data-engineer`, `ai-engineer`, `devops-release-engineer`, or `implementation-engineer` for shared/CLI tasks) and listing the exact `SKILL.md` files to load.
 3. Spawn isolated role subagents using your platform's subagent mechanism (Antigravity: `invoke_subagent`; Copilot: `runSubagent` / `.github/agents/<role>.agent.md`; Claude Code: `Agent` / `.claude/agents/`; Codex: `spawn_agent`); run up to 3–5 workers in parallel only when `target_files` are strictly disjoint.
 4. Write the handoff packet if the profile requires it (`python scripts/handoff.py --phase 8 --from <role> --to <role> --output <file>`).

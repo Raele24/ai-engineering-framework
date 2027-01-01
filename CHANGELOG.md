@@ -5,6 +5,42 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ---
 
+## [0.8.1] - 2027-01-01
+
+**A shorter final phase on large, delicate changes.** When a change touched stored data, 0.8.0 could review, fix, and review again until the last rare case. Version 0.8.1 reviews once, in full, while the agent checks the app in the browser, then fixes what matters in one round. Small changes and simple features take about as long as with 0.8.0.
+
+### Measured on real projects
+
+The same requests from the same starting code, in real Claude Code sessions:
+
+| Task | 0.8.0 | 0.8.1 | Difference |
+| :--- | ---: | ---: | ---: |
+| Large change with a database migration, time | 21.6 min | 13.3 min | **-38%** |
+| of which after the code worked | 14 min | 5.5 min | **-61%** |
+| same task, usage | 2,472,000 | 1,841,000 | **-26%** |
+| Feature without risk areas, time | 6.6 min | 5.1 min | within normal variation |
+| same task, usage | 725,000 | 719,000 | same |
+| One-value change, time | 1.3 min | 1.4 min | same |
+
+The large change adds a bank to the imports of a personal finance app. In 0.8.1 the single review found five serious problems, all fixed. We then ran 14 import sequences on both results: every sequence using one file format gave the right balance and movements in both versions. Mixing the bank's two formats, with equal amounts a few days apart, failed in 3 cases with 0.8.1 and in 2 with 0.8.0, which also warned in one of them: the extra reviews did buy some precision on rare cases. To keep them, ask for a second review or use the `full` profile.
+
+Usage is tokens weighted by cost, with one run per case: a tendency, not a guarantee. Changes that only save new data, where the rules also differ, were not measured.
+
+### What changes
+
+- **Process by size.** In `standard`, a small change skips the spec, and has no reviewer outside the risk areas. Larger changes get one quick review; only larger changes in a risk area get a deep one. Two behaviors are never a small change, even in a few lines.
+- **A clearer review.** The reviewer receives the user's request and checks that the change does what was asked, is correct, breaks nothing else, is secure, simple, and consistent with the project. Problems are fixed in one round. If there was no review, the agent says why.
+- **Consistent at any size.** Even the smallest change follows `DESIGN.md` or the existing look, the ADRs, and the code conventions. The agent asks before departing from them.
+- **Less waiting.** The review runs during the browser check. The full suite, build, and validation run once, at the end. A check that hangs is stopped and reported.
+- **No duplicate checks.** Outside `full`, the review also covers security: `security-engineer` no longer runs on top of it.
+- **Narrower risk areas.** Saving new data is no longer one by itself; migrating or deleting stored data is.
+
+### How to update
+
+Run `pipx upgrade ai-engineering-framework`, then `aief update .` in each project, and restart your tools: open sessions keep using the old instructions. Your customizations are kept. To keep the complete process, with separate QA and security, use the `full` profile.
+
+---
+
 ## [0.8.0] - 2026-12-29
 
 **The same work for about half the usage.** Version 0.8.0 rethinks how much process an AI agent really needs: small fixes stay small, reviews go where the risk is, and a new interface starts from your taste instead of the model's habits.

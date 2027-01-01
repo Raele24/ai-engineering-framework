@@ -122,6 +122,7 @@ def generate_expected_files(root: Path) -> Dict[str, str]:
                 diff_cmd="python scripts/review_diff.py",
                 rubric="`quality/code-review-rubric.md` and `anti-slop`",
             ),
+            compose.final_checks_rule("standard"),
             compose.delegation_rule(role_path="agents/<role>.md", skills=["`tdd-cycle`", "`anti-slop`"]),
             compose.GRAPHIFY_RULE,
         ]

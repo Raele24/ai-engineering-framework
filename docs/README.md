@@ -1,6 +1,6 @@
 # Documentation Index (`docs/README.md`)
 
-**Version:** `0.8.0`
+**Version:** `0.8.1`
 
 Active user guides and canonical specifications included in this repository.
 

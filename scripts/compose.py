@@ -62,7 +62,7 @@ DEFAULT_INJECTION_MODE = "inline"
 DEFAULT_INLINE_MAX_BYTES = 16384
 MAX_INLINE_BYTES_CAP = 65536
 CODEX_DOC_MAX_BYTES = 32768  # Codex cuts AGENTS.md beyond this size (default of project_doc_max_bytes)
-FRAMEWORK_VERSION = "0.8.0"
+FRAMEWORK_VERSION = "0.8.1"
 LOCKFILE_NAME = ISOLATED_LOCK_REL
 LOCKFILE_SCHEMA_VERSION = "2.0.0"
 
@@ -142,7 +142,7 @@ PROFILE_GATES: Dict[str, Set[str]] = {
     "standard": {"Gate-01b", "Gate-Design", "Gate-02", "Gate-Sec", "Gate-04", "Gate-05"},
     "full": set(VALID_GATES),
 }
-RISK_AREAS = "authentication or permissions, stored or personal data, payments, security, public APIs"
+RISK_AREAS = "authentication, permissions, or exposure of personal data; migration or deletion of stored data; payments; security; public APIs"
 LANGUAGE_CODE_RE = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$")
 MULTILINGUAL_SKILL = "multilingual-ui"
 ALL_PLATFORMS: Tuple[str, ...] = ("antigravity", "copilot", "claude-code", "codex", "gemini-cli")
@@ -933,7 +933,7 @@ UI_FILE_GLOB = "**/*.{css,scss,sass,less,html,jsx,tsx,vue,svelte}"
 def render_claude_ui_rule(active_skills: Set[str]) -> str:
     skills = [f"`{s}`" for s in ("web-ui-standards", "anti-slop") if s in active_skills]
     lines = [
-        "- `DESIGN.md`, if present, decides colors, type, spacing, and components. Use its tokens; do not add new values in the file you are editing.",
+        "- `DESIGN.md`, if present, decides colors, type, spacing, and components; otherwise the existing interface does. Use its tokens; do not add new values in the file you are editing.",
         *([f"- Read {' and '.join(skills)} before the first UI edit of the session."] if skills else []),
         "- Check the result in a real browser, desktop (1440 px) and mobile (390 px), as in `browser-verification`.",
     ]
@@ -1418,10 +1418,10 @@ TESTS_RULE = (
 def profile_rule(profile: str, link: str, spec: bool = True) -> str:
     """One-line process for the configured profile."""
     steps = {
-        "hotfix": "reproduce the bug, write one regression test, fix it, run the automatic checks. No spec documents, implementation subagents, or handoffs",
+        "hotfix": "reproduce the bug, write one regression test, fix it, run the final checks. No spec documents, implementation subagents, or handoffs",
         "standard": (
             ("one short spec with its plan, approved together; " if spec else "")
-            + "implementation; automatic checks; one final review. A small isolated fix outside the risk areas follows `hotfix` instead"
+            + "implementation; one review; final checks. A small change (look or text, or one behavior in up to about 100 lines without tests; two behaviors are never small) skips the spec: code, a test if it has logic, final checks"
         ),
         "full": "every active phase, with its gates and handoffs",
     }[profile]
@@ -1437,21 +1437,29 @@ def visual_spike_rule(link: str) -> str:
 
 
 DESIGN_RULE = (
-    "- **UI Changes:** If `DESIGN.md` exists in the project root, read it before any UI change and follow it. Ask the user before departing from it."
+    "- **UI Changes:** If `DESIGN.md` exists in the project root, read it before any UI change and follow it. If not, use the colors, type, spacing, and components the interface already has. Ask the user before departing from them."
 )
 
 
 def review_rule(profile: str, diff_cmd: str, rubric: str) -> str:
     when = {
         "hotfix": "Only if the change touches a risk area",
-        "standard": "Once, when the work is finished",
-        "full": "Once per milestone, when its work is finished",
+        "standard": "None for a small change outside the risk areas. Otherwise once",
+        "full": "Once per milestone",
     }[profile]
     return (
-        f"- **Independent Code Review:** {when}, run `{diff_cmd}` and pass the file it writes to a read-only `code-reviewer` subagent "
-        f"with {rubric}. Ask for a deep review if a risk area changed, a quick one otherwise. "
-        "For UI, check the screens in the browser first. Fix `BLOCKER` and `MAJOR` findings; "
-        "review again only if a risk area had one. Report its verdict."
+        f"- **Independent Code Review:** {when}, as soon as the code works: run `{diff_cmd}` and pass the file it writes and the user's request to a read-only `code-reviewer` subagent "
+        f"with {rubric}. Quick review; deep only for a larger change in a risk area. Meanwhile, check the UI in the browser, then fix what both found in one round. "
+        "Only for serious findings in a risk area, one second look at the fixes. Report its verdict, or why there was no review."
+    )
+
+
+def final_checks_rule(profile: str) -> str:
+    separate = "" if profile == "full" else "No separate `qa-engineer` or `security-engineer`. "
+    return (
+        "- **Final Checks:** While working, run only the tests involved; run the full suite, build, and validation once, after the fixes. "
+        f"{separate}Unless the user asks, do not break the code on purpose to test the tests and do not build simulators. "
+        "If a check hangs or fails for a reason unrelated to the change, stop it, tell the user it did not pass, and go on."
     )
 
 
@@ -1571,6 +1579,7 @@ def _render_inline_rules_bullets(
         )
     else:
         bullets.append(f"- **Independent Code Review:** Disabled by `{config_rel}` (`code-review` / Phase 10 / `code-reviewer`).")
+    bullets.append(final_checks_rule(profile))
 
     if delegation_enabled:
         active_prop_skills = [
