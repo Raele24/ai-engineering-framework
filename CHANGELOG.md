@@ -5,6 +5,17 @@ The format follows [Semantic Versioning 2.0.0](https://semver.org/) ([`docs/CONT
 
 ---
 
+## [Unreleased]
+
+- **Process by size.** In `standard`, a small change skips the spec, and has no reviewer outside the risk areas. Larger changes get one quick review; only larger changes in a risk area get a deep one.
+- **A clearer review.** The reviewer receives the user's request and checks that the change does what was asked, is correct, breaks nothing else, is secure, simple, and consistent with the project. Problems are fixed in one round.
+- **Consistent at any size.** Even the smallest change follows `DESIGN.md` or the existing look, the ADRs, and the code conventions. The agent asks before departing from them.
+- **Less waiting.** The review runs during the browser check. The full suite, build, and validation run once, at the end. A check that hangs is stopped and reported.
+- **No duplicate checks.** Outside `full`, the review also covers security: `security-engineer` no longer runs on top of it.
+- **Narrower risk areas.** Saving new data is no longer one by itself; migrating or deleting stored data is.
+
+---
+
 ## [0.8.0] - 2026-12-29
 
 **The same work for about half the usage.** Version 0.8.0 rethinks how much process an AI agent really needs: small fixes stay small, reviews go where the risk is, and a new interface starts from your taste instead of the model's habits.

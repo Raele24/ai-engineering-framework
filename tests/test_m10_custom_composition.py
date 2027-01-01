@@ -1153,7 +1153,7 @@ class TestM10CustomComposition(unittest.TestCase):
             )
 
             agents_txt = (target / "AGENTS.md").read_text(encoding="utf-8")
-            self.assertIn("Independent Code Review:** Once", agents_txt)
+            self.assertIn("Independent Code Review:** None for a small change", agents_txt)
             self.assertIn(".github/agents/", agents_txt)
             for agy_token in ("invoke_subagent", "define_subagent", "TypeName=", "conversationId", "runSubagent", ".claude/", ".codex/"):
                 self.assertNotIn(agy_token, agents_txt, f"Unexpected Antigravity leak '{agy_token}' in AGENTS.md")

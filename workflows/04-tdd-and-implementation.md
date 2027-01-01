@@ -10,7 +10,7 @@
 ## Step 1: Load Clean Context
 1. Read `docs/specs/03-specification.md`, `docs/adr/ADR-*.md`, the assigned task in `docs/plans/07-task-backlog.json`, and `DESIGN.md` for UI work (those that exist).
 2. Load [`skills/core/tdd-cycle/SKILL.md`](../skills/core/tdd-cycle/SKILL.md), [`skills/core/anti-slop/SKILL.md`](../skills/core/anti-slop/SKILL.md), and any assigned domain skills (e.g., `web-ui-standards`, `angular-developer`).
-3. Work in this session unless section 3 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md) calls for delegation. When it does, give each subagent its `target_files`, `agents/<role>.md`, and only the `SKILL.md` files its task needs, to read BEFORE editing.
+3. Work in this session unless section 4 of [`workflow-profiles.md`](../core/rules/workflow-profiles.md) calls for delegation. When it does, give each subagent its `target_files`, `agents/<role>.md`, and only the `SKILL.md` files its task needs, to read BEFORE editing.
 
 ## Step 2: Execute Red-Green-Refactor Loop
 For each task with logic, contracts, or a bug to fix ([`quality/tdd-protocol.md`](../quality/tdd-protocol.md)):

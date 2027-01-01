@@ -57,7 +57,11 @@ class TestWorkflowRules(unittest.TestCase):
     def test_profile_and_delegation_switch_change_the_process(self) -> None:
         install(self.target, "--yes", "--platforms", "codex")
         standard = self.agents_md()
-        self.assertIn("Review:** Once, when the work is finished", standard)
+        self.assertIn("Review:** None for a small change outside the risk areas", standard)
+        self.assertIn("two behaviors are never small", standard)
+        self.assertIn("or why there was no review", standard)
+        self.assertIn("No separate `qa-engineer`", standard)
+        self.assertIn("skips the spec", standard)
         self.assertIn("Work in one session by default", standard)
         self.assertIn("`Gate-Design`", standard)
         self.assertNotIn("`Gate-03`", standard)
@@ -75,6 +79,7 @@ class TestWorkflowRules(unittest.TestCase):
         self.assertEqual(script(self.target, "compose.py").returncode, 0)
         full = self.agents_md()
         self.assertIn("`Gate-03`", full)
+        self.assertNotIn("No separate `qa-engineer`", full)
         self.assertIn("Delegation:** Disabled", full)
 
     def test_language_is_asked_until_set_and_loads_the_multilingual_skill(self) -> None:

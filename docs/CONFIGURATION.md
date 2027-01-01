@@ -107,7 +107,7 @@ The **AI Engineering Framework** isolates all consumer runtime metadata inside `
 | `customizations.promptInjectionMode` | `"inline"` \| `"reference"` | `"inline"` | `"inline"` embeds overlay instructions directly inside entry files across all 5 platforms; `"reference"` links paths only |
 | `customizations.inlineMaxBytes` | `integer` | `16384` | UTF-8 byte budget (`1024..65536`) for inline overlay sections before truncating with a pointer to `overlayDir`. Smaller when Codex is enabled and `AGENTS.md` would exceed 32 KiB |
 | `qualityGates.requireTddRedGreen` | `boolean` | `true` | Requires failing test creation before implementation in Phase 9 (also acts as mechanism toggle if `false`) |
-| `qualityGates.requireIndependentCodeReview` | `boolean` | `true` | Requires Phase 10 review before Phase 13 release (also toggles `code-review` mechanism if `false`) |
+| `qualityGates.requireIndependentCodeReview` | `boolean` | `true` | Turns on the independent review, which runs by size and risk (also toggles `code-review` mechanism if `false`) |
 | `qualityGates.requireGraphifyCheck` | `boolean` | `true` | Uses `graphify` knowledge graph during architecture and review phases (also toggles `graphify` if `false`) |
 
 ---

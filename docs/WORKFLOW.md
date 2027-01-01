@@ -251,7 +251,7 @@ For new or redesigned UI, before planning and delegation: a four-question visual
 - **Entry Criteria:** Task backlog validated in Phase 7.
 - **Exit Criteria:** Every task is assigned to one of the 13 canonical specialist roles (`implementation-engineer`, `backend-engineer`, `frontend-engineer`, `data-engineer`, `ai-engineer`, `devops-release-engineer`, `ui-ux-designer`, `qa-engineer`, etc.), an explicit list of `SKILL.md` files to load, and an isolation mode (`inherit`, `share`, or `branch`).
 - **Quality Gates:**
-  - **Delegation Rule:** One session is the default. Delegate implementation only when the parts are independent and each is large enough to repay a subagent ([`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md), section 3).
+  - **Delegation Rule:** One session is the default. Delegate implementation only when the parts are independent and each is large enough to repay a subagent ([`core/rules/workflow-profiles.md`](../core/rules/workflow-profiles.md), section 4).
   - **Supervisor Cap:** Never assign more than 3–5 concurrent subagents to a single supervisor turn.
 - **Human Approval Requirements:** Required only if installing a new external skill from a third-party repository (**Category B**).
 - **Failure and Recovery Procedures:**
@@ -296,12 +296,12 @@ For new or redesigned UI, before planning and delegation: a four-question visual
 - **Responsible Agent Role:** `code-reviewer` (**Must be an independent subagent context distinct from Phase 9, reporting `conversationId` + verdict**).
 - **Tools and Skills:** `read_file` only: the reviewer has no shell or write access and returns its findings, which the calling agent records. `anti-slop` skill.
 - **Entry Criteria:** Phase 9 TDD implementation complete and local unit tests passing.
-- **Exit Criteria:** Review report classifies findings into `BLOCKER`, `MAJOR`, `MINOR`, or `NIT`. Zero `BLOCKER` or `MAJOR` findings remain unresolved.
+- **Exit Criteria:** Review report classifies findings into `BLOCKER`, `MAJOR`, or `MINOR`. Every real problem found is fixed or waived by the user.
 - **Quality Gates:**
   - Every `AC-xx` touched by the diff is implemented, with a test for logic and contracts or a browser check for visual results.
   - `graphify update .`, when the CLI is available, confirms no unintended circular dependencies or architectural boundary violations.
   - No hardcoded secrets, debug print leftovers, or swallowed exceptions.
-- **Human Approval Requirements:** Escalates to human if the reviewer and implementation engineer disagree after 2 review rounds, or if the diff alters public contracts.
+- **Human Approval Requirements:** Escalates to human if the reviewer and implementation engineer disagree after the second look, or if the diff alters public contracts.
 - **Failure and Recovery Procedures:**
   - *Failure:* `BLOCKER` or `MAJOR` defects identified.
   - *Recovery:* Transition state back to **Phase 9** with `.aief/state/10-review-report.md` (or `.framework-state/10-review-report.md`) attached as required input.
